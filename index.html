@@ -204,6 +204,10 @@ input{font-size:16px;padding:12px;width:100%;box-sizing:border-box;border:1px so
 .piList{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .piRow{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--line)}
 .piRow:first-child{border-top:none}
+.fdPets{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:4px}
+.fdPet{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:120px;text-align:center}
+.fdPet img,.fdPet span{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:40px}
+.fdTitle{text-align:center;font-size:18px;font-weight:700;margin-top:14px}
 .consentBox{margin-top:10px;max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45}
 .consentBox p{margin:0 0 8px}.consentBox p:last-child{margin:0}
 .consentChk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px;line-height:1.4;cursor:pointer}
@@ -485,7 +489,7 @@ button:active,.pets a:active,.wa:active{transform:scale(.95);transition-duration
 .menuBtn svg path{transition:d .35s var(--spring)}
 /* Avisos verdes/azules: bajan con rebote */
 @keyframes dropIn{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
-#note:not(.hidden),#offline:not(.hidden),#waBox:not(.hidden),#confirm:not(.hidden),#gate:not(.hidden),#setup:not(.hidden),
+#note:not(.hidden),#offline:not(.hidden),#waBox:not(.hidden),#confirm:not(.hidden),#gate:not(.hidden),#found:not(.hidden),#setup:not(.hidden),
 #petEdit:not(.hidden),#schedEdit:not(.hidden),#waEdit:not(.hidden){animation:dropIn .55s var(--spring)}
 /* Botones de mascotas al marcar la comida */
 .chip{transition:transform .4s var(--spring),background-color .2s,color .2s,border-color .2s}
@@ -578,6 +582,8 @@ body::before{animation:drift 28s ease-in-out infinite alternate;will-change:tran
     <p id="setErr" class="muted warn"></p>
     <button class="primary" id="setBtn" onclick="saveSetup()" style="margin-top:10px">Listo</button>
   </section>
+
+  <section id="found" class="card hidden"></section>
 
   <section id="gate" class="card hidden">
     <p style="font-size:18px;margin-top:2px"><b id="gateTitle"></b></p>
@@ -3060,21 +3066,23 @@ function showPetInfo(info) {
       ${row("📞", "Teléfono del dueño", ph ? prettyPhone(ph) : "", "Sin agregar")}
     </div>
     ${ph || info.address ? `<div class="piActs">${ph ? `<a class="btnlike" href="tel:+${esc(ph)}">📞 Llamar</a><a class="btnlike" href="https://wa.me/${esc(ph)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ""}${info.address ? `<a class="btnlike" href="https://maps.google.com/?q=${encodeURIComponent(info.address)}" target="_blank" rel="noopener">🗺️ Mapa</a>` : ""}</div>` : ""}
-    ${!empty && okC ? `<p class="muted" style="font-size:12px;margin-top:10px">🔒 Consentimiento del dueño dado el ${esc(new Date(info._consent.at).toLocaleDateString("es-CL"))} (Ley 21.719). <a href="#" id="piRevoke">Retirar consentimiento</a></p>` : ""}
+    ${!empty && okC ? `<p class="muted" style="font-size:12px;margin-top:10px">👀 Quien encuentre a tu mascota (sin PIN) ve: ${esc(["la mascota", showOf(info).owner && info.owner ? "tu nombre" : "", showOf(info).phone && ph ? "tu teléfono" : "", showOf(info).address && info.address ? "tu dirección" : ""].filter(Boolean).join(", "))}.</p>` : ""}
+    ${!empty && okC ? `<p class="muted" style="font-size:12px;margin-top:6px">🔒 Consentimiento del dueño dado el ${esc(new Date(info._consent.at).toLocaleDateString("es-CL"))} (Ley 21.719). <a href="#" id="piRevoke">Retirar consentimiento</a></p>` : ""}
     ${!empty && !okC ? `<p class="muted warn" style="font-size:13px;margin-top:10px">⚠️ Falta el consentimiento del dueño para guardar estos datos (Ley 21.719).</p><button class="primary" id="piGive" style="width:100%;margin-top:8px">🔒 Dar consentimiento</button>` : ""}
     <div class="grid" style="margin-top:14px"><button onclick="closeModal()">Cerrar</button><button class="primary" id="piEdit">${empty ? "Agregar datos" : "✏️ Editar"}</button></div>`);
   $("piEdit").onclick = () => editPetInfo(info);
   if ($("piRevoke")) $("piRevoke").onclick = e => { e.preventDefault(); revokeConsent(info); };
   if ($("piGive")) $("piGive").onclick = async () => {
     if (!await askConsent()) return showPetInfo(info);
-    const r = await savePetInfo({ owner: info.owner || "", address: info.address || "", phone: info.phone || "" }, true);
+    const r = await savePetInfo({ owner: info.owner || "", address: info.address || "", phone: info.phone || "", show: showOf(info) }, true);
     if (r.ok) { showPetInfo(r.saved); showNote("✅ Consentimiento registrado."); }
     else { showPetInfo(info); showNote(r.msg, true); }
   };
 }
 
 // ---- Consentimiento para guardar los datos del dueño (Ley 21.719) ----
-const CONSENT_VER = "v1-2026-12";
+const CONSENT_VER = "v2-2026-12";
+const showOf = info => { const s = (info && info.show) || {}; return { owner: s.owner !== false, phone: s.phone !== false, address: s.address !== false }; };
 const consentOk = info => !!(info && info._consent && info._consent.version === CONSENT_VER);
 async function askConsent() {
   let r = {}; try { r = await db.rpc("get_contact"); } catch {}
@@ -3084,7 +3092,7 @@ async function askConsent() {
       <p class="muted" style="margin-top:6px">Antes de guardar, necesitamos tu autorización según la <b>Ley 21.719</b> de Protección de Datos Personales.</p>
       <div class="consentBox">
         <p><b>Qué datos:</b> nombre del dueño, dirección y teléfono.</p>
-        <p><b>Para qué:</b> solo para tenerlos a mano en la ficha de tu mascota y poder llamarte, escribirte por WhatsApp o ver la dirección en el mapa. Solo los ve tu familia desde esta app. No se usan para publicidad ni se venden ni se entregan a otras personas.</p>
+        <p><b>Para qué:</b> para tenerlos a mano en la ficha de tu mascota y, si se pierde, para que quien la encuentre pueda contactarte. Tu familia los ve con el PIN. Si alguien <b>sin el PIN</b> acerca su teléfono al colgante, verá solo la foto y el nombre de la mascota y los datos que tú marques como visibles. No se usan para publicidad ni se venden.</p>
         <p><b>Responsable:</b> Comitag${mail ? ` · <a href="mailto:${esc(mail)}">${esc(mail)}</a>` : ""}. Se guardan en un servicio en la nube (Supabase).</p>
         <p><b>Por cuánto tiempo:</b> hasta que los borres o retires tu consentimiento.</p>
         <p><b>Tus derechos:</b> puedes pedir acceso, rectificación, supresión, oposición, portabilidad y bloqueo de tus datos${mail ? " escribiendo al correo de arriba" : " desde ☰ → Ayuda"}. Puedes retirar tu consentimiento cuando quieras en «Datos de la mascota»: los datos se borran.</p>
@@ -3108,6 +3116,7 @@ async function savePetInfo(next, withConsent) {
   if (r.data !== "ok") return { ok: false, msg: "No se pudo guardar. Intenta de nuevo." };
   const saved = {}; if (next.owner) saved.owner = next.owner; if (next.address) saved.address = next.address; if (next.phone) saved.phone = next.phone;
   if (saved.owner || saved.address || saved.phone) {
+    saved.show = showOf(next);
     if (withConsent) saved._consent = { version: CONSENT_VER, at: new Date().toISOString(), holder: next.owner || null };
     else { const prev = (cacheGet().petInfo || {})._consent; if (prev) saved._consent = prev; }
   }
@@ -3137,7 +3146,11 @@ function editPetInfo(info) {
     <input id="piAddr" maxlength="120" autocomplete="street-address" placeholder="Ej: Av. Siempre Viva 742, Talca" value="${esc(info.address || "")}" style="margin-top:6px">
     <p class="eLbl" style="margin-top:12px">Teléfono del dueño</p>
     <input id="piPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+56 9 1234 5678" value="${esc(info.phone ? prettyPhone(info.phone) : "")}" style="margin-top:6px">
-    <p class="muted" style="font-size:12px;margin-top:8px">🔒 Al guardar te pediremos tu consentimiento (Ley 21.719).</p>
+    <p class="eLbl" style="margin-top:16px">Si alguien encuentra a tu mascota y acerca su teléfono al colgante (sin el PIN), podrá ver:</p>
+    <label class="consentChk" style="margin-top:8px"><input type="checkbox" id="shOwner" ${showOf(info).owner ? "checked" : ""}><span>Nombre del dueño</span></label>
+    <label class="consentChk" style="margin-top:8px"><input type="checkbox" id="shPhone" ${showOf(info).phone ? "checked" : ""}><span>Teléfono (llamar y WhatsApp)</span></label>
+    <label class="consentChk" style="margin-top:8px"><input type="checkbox" id="shAddr" ${showOf(info).address ? "checked" : ""}><span>Dirección</span></label>
+    <p class="muted" style="font-size:12px;margin-top:10px">🔒 Al guardar te pediremos tu consentimiento (Ley 21.719).</p>
     <p id="piErr" class="muted warn" style="margin-top:8px"></p>
     <div class="grid" style="margin-top:8px"><button id="piNo">Cancelar</button><button class="primary" id="piOk">Guardar</button></div>`);
   $("piNo").onclick = () => showPetInfo(info);
@@ -3145,7 +3158,7 @@ function editPetInfo(info) {
     const owner = $("piOwner").value.trim(), address = $("piAddr").value.trim(), raw = $("piPhone").value.trim();
     const phone = raw ? cleanPhone(raw) : "";
     if (raw && !phone) { $("piErr").textContent = "Revisa el teléfono. Ej: +56 9 1234 5678"; $("piPhone").focus(); return; }
-    const next = { owner, address, phone };
+    const next = { owner, address, phone, show: { owner: $("shOwner").checked, phone: $("shPhone").checked, address: $("shAddr").checked } };
     const hasData = !!(owner || address || phone);
     let withConsent = false;
     if (hasData && !consentOk(info)) {
@@ -3293,9 +3306,9 @@ async function needsGate() {
   const hp = await (pf.hp || db.rpc("has_pin", { p_code: code }));
   if (hp.error) return false;                      // Supabase sin el SQL del PIN, o sin conexión
   hasPin = hp.data === true; cachePut({ hasPin });
-  if (!hasPin) { showGate("create"); return true; }
+  if (!hasPin) { showFound("create"); return true; }
   const pin = getPin();
-  if (!pin) { showGate("enter"); return true; }
+  if (!pin) { showFound(); return true; }
   const v = await (pf.vp && pin === getPin() ? pf.vp : db.rpc("verify_pin", { p_code: code, p_pin: pin }));
   if (v.error || v.data === "ok") return false;
   savePin("");
@@ -3335,9 +3348,34 @@ async function forgotPin() {
       : "No se pudo enviar el correo. Intenta más tarde.";
   };
 }
+// ---- Ficha de la mascota para quien no tiene el PIN (por ejemplo, si la encontró) ----
+async function showFound(mode = "enter") {
+  $("pet").textContent = plate.pet_name || "Comitag";
+  document.title = `${plate.pet_name || "Mascota"} · Comitag`;
+  const box = $("found");
+  box.innerHTML = `<p class="muted">Cargando…</p>`; box.classList.remove("hidden");
+  let r = {}; try { r = await db.rpc("public_card", { p_code: code }); } catch {}
+  const c = r && !r.error && r.data && typeof r.data === "object" ? r.data : { pet_name: plate.pet_name, pets: plate.pets || [] };
+  const pets = Array.isArray(c.pets) && c.pets.length ? c.pets : [c.pet_name || plate.pet_name];
+  const pp = c.pet_photos || {};
+  const pics = pets.map((n, i) => { const src = pp[n] || (i === 0 ? c.photo : null);
+    return `<div class="fdPet">${src ? `<img src="${esc(src)}" alt="">` : `<span>🐾</span>`}<b>${esc(n)}</b></div>`; }).join("");
+  const ph = c.phone || "";
+  const row = (ic, lbl, val) => `<div class="piRow"><i class="mi">${ic}</i><span><small>${lbl}</small><b>${esc(val)}</b></span></div>`;
+  const any = c.owner || ph || c.address;
+  box.innerHTML = `<div class="fdPets">${pics}</div>
+    <p class="fdTitle">${pets.length > 1 ? "Estas mascotas tienen familia 💙" : "Esta mascota tiene familia 💙"}</p>
+    ${any ? `<p class="muted" style="text-align:center;margin-top:4px">Si la encontraste, por favor avísale a su dueño:</p>
+      <div class="piList">${c.owner ? row("👤", "Dueño", c.owner) : ""}${ph ? row("📞", "Teléfono", prettyPhone(ph)) : ""}${c.address ? row("📍", "Dirección", c.address) : ""}</div>
+      ${ph || c.address ? `<div class="piActs">${ph ? `<a class="btnlike" href="tel:+${esc(ph)}">📞 Llamar</a><a class="btnlike" href="https://wa.me/${esc(ph)}?text=${encodeURIComponent(`Hola, encontré a ${pets.join(" y ")} (Comitag).`)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ""}${c.address ? `<a class="btnlike" href="https://maps.google.com/?q=${encodeURIComponent(c.address)}" target="_blank" rel="noopener">🗺️ Mapa</a>` : ""}</div>` : ""}`
+      : `<p class="muted" style="text-align:center;margin-top:6px">Su familia registra aquí cuándo come.</p>`}
+    <button class="link" id="fdPin" style="display:block;margin:16px auto 0">🔒 Soy de la familia · ${mode === "create" ? "Crear el PIN familiar" : "Entrar con el PIN"}</button>`;
+  $("fdPin").onclick = () => { box.classList.add("hidden"); showGate(mode); };
+}
 let gateMode = "enter";
 function showGate(mode, msg) {
   gateMode = mode;
+  if ($("found")) $("found").classList.add("hidden");
   $("petView").classList.remove("multi");
   const pet = plate.pet_name;
   $("pet").textContent = pet;
