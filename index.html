@@ -3077,7 +3077,7 @@ function showPetInfo(info) {
 const CONSENT_VER = "v1-2026-12";
 const consentOk = info => !!(info && info._consent && info._consent.version === CONSENT_VER);
 async function askConsent() {
-  const r = await db.rpc("get_contact").catch(() => ({}));
+  let r = {}; try { r = await db.rpc("get_contact"); } catch {}
   const mail = r && !r.error && r.data && MAIL_RE.test(String(r.data.contact_email || "")) ? String(r.data.contact_email) : "";
   return new Promise(res => {
     openModal(`<p style="font-size:18px;margin-top:4px"><b>🔒 Tu consentimiento</b></p>
