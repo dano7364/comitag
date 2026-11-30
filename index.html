@@ -204,6 +204,10 @@ input{font-size:16px;padding:12px;width:100%;box-sizing:border-box;border:1px so
 .piList{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .piRow{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--line)}
 .piRow:first-child{border-top:none}
+.consentBox{margin-top:10px;max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45}
+.consentBox p{margin:0 0 8px}.consentBox p:last-child{margin:0}
+.consentChk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px;line-height:1.4;cursor:pointer}
+.consentChk input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--blue)}
 .piRow .mi{font-style:normal;font-size:20px;width:24px;text-align:center;flex:none;line-height:1.3}
 .piRow small{display:block;color:var(--muted);font-size:12px}
 .piRow b{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}
@@ -3046,6 +3050,7 @@ function showPetInfo(info) {
   const many = petsOf().length > 1, ph = info.phone || "";
   const row = (ic, lbl, val, none) => `<div class="piRow"><i class="mi">${ic}</i><span><small>${lbl}</small><b class="${val ? "" : "none"}">${val ? esc(val) : none}</b></span></div>`;
   const empty = !info.owner && !info.address && !ph;
+  const okC = consentOk(info);
   openModal(`<p style="font-size:18px;margin-top:4px"><b>🪪 Datos de la mascota</b></p>
     ${empty ? `<p class="muted" style="margin-top:4px">Guarda aquí los datos del dueño para tenerlos siempre a mano.</p>` : ""}
     <div class="piList">
@@ -3055,8 +3060,73 @@ function showPetInfo(info) {
       ${row("📞", "Teléfono del dueño", ph ? prettyPhone(ph) : "", "Sin agregar")}
     </div>
     ${ph || info.address ? `<div class="piActs">${ph ? `<a class="btnlike" href="tel:+${esc(ph)}">📞 Llamar</a><a class="btnlike" href="https://wa.me/${esc(ph)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ""}${info.address ? `<a class="btnlike" href="https://maps.google.com/?q=${encodeURIComponent(info.address)}" target="_blank" rel="noopener">🗺️ Mapa</a>` : ""}</div>` : ""}
+    ${!empty && okC ? `<p class="muted" style="font-size:12px;margin-top:10px">🔒 Consentimiento del dueño dado el ${esc(new Date(info._consent.at).toLocaleDateString("es-CL"))} (Ley 21.719). <a href="#" id="piRevoke">Retirar consentimiento</a></p>` : ""}
+    ${!empty && !okC ? `<p class="muted warn" style="font-size:13px;margin-top:10px">⚠️ Falta el consentimiento del dueño para guardar estos datos (Ley 21.719).</p><button class="primary" id="piGive" style="width:100%;margin-top:8px">🔒 Dar consentimiento</button>` : ""}
     <div class="grid" style="margin-top:14px"><button onclick="closeModal()">Cerrar</button><button class="primary" id="piEdit">${empty ? "Agregar datos" : "✏️ Editar"}</button></div>`);
   $("piEdit").onclick = () => editPetInfo(info);
+  if ($("piRevoke")) $("piRevoke").onclick = e => { e.preventDefault(); revokeConsent(info); };
+  if ($("piGive")) $("piGive").onclick = async () => {
+    if (!await askConsent()) return showPetInfo(info);
+    const r = await savePetInfo({ owner: info.owner || "", address: info.address || "", phone: info.phone || "" }, true);
+    if (r.ok) { showPetInfo(r.saved); showNote("✅ Consentimiento registrado."); }
+    else { showPetInfo(info); showNote(r.msg, true); }
+  };
+}
+
+// ---- Consentimiento para guardar los datos del dueño (Ley 21.719) ----
+const CONSENT_VER = "v1-2026-12";
+const consentOk = info => !!(info && info._consent && info._consent.version === CONSENT_VER);
+async function askConsent() {
+  const r = await db.rpc("get_contact").catch(() => ({}));
+  const mail = r && !r.error && r.data && MAIL_RE.test(String(r.data.contact_email || "")) ? String(r.data.contact_email) : "";
+  return new Promise(res => {
+    openModal(`<p style="font-size:18px;margin-top:4px"><b>🔒 Tu consentimiento</b></p>
+      <p class="muted" style="margin-top:6px">Antes de guardar, necesitamos tu autorización según la <b>Ley 21.719</b> de Protección de Datos Personales.</p>
+      <div class="consentBox">
+        <p><b>Qué datos:</b> nombre del dueño, dirección y teléfono.</p>
+        <p><b>Para qué:</b> solo para tenerlos a mano en la ficha de tu mascota y poder llamarte, escribirte por WhatsApp o ver la dirección en el mapa. Solo los ve tu familia desde esta app. No se usan para publicidad ni se venden ni se entregan a otras personas.</p>
+        <p><b>Responsable:</b> Comitag${mail ? ` · <a href="mailto:${esc(mail)}">${esc(mail)}</a>` : ""}. Se guardan en un servicio en la nube (Supabase).</p>
+        <p><b>Por cuánto tiempo:</b> hasta que los borres o retires tu consentimiento.</p>
+        <p><b>Tus derechos:</b> puedes pedir acceso, rectificación, supresión, oposición, portabilidad y bloqueo de tus datos${mail ? " escribiendo al correo de arriba" : " desde ☰ → Ayuda"}. Puedes retirar tu consentimiento cuando quieras en «Datos de la mascota»: los datos se borran.</p>
+      </div>
+      <label class="consentChk"><input type="checkbox" id="csChk"><span>Soy el dueño (titular de estos datos) o tengo su autorización, y acepto que Comitag los guarde para lo indicado.</span></label>
+      <div class="grid" style="margin-top:12px"><button id="csNo">No acepto</button><button class="primary" id="csOk" disabled>Acepto</button></div>`, res);
+    $("csChk").onchange = () => { $("csOk").disabled = !$("csChk").checked; };
+    $("csNo").onclick = () => closeModal(false);
+    $("csOk").onclick = () => closeModal(true);
+  });
+}
+function consentMeta() { return { who: (typeof me === "string" && me) || "", client_id: deviceId() || "", ua: navigator.userAgent.slice(0, 200) }; }
+// Guarda los datos; si withConsent, se registra el consentimiento
+async function savePetInfo(next, withConsent) {
+  const args = { p_code: code, p_info: next };
+  if (withConsent) args.p_consent = { accepted: true, version: CONSENT_VER, ...consentMeta() };
+  else args.p_consent = { ...consentMeta() };
+  const r = await rpcPin("set_pet_info", args);
+  if (r.error) return { ok: false, cancelled: !!r.error.cancelled, msg: r.error.code === "PGRST202" ? "Falta actualizar Supabase." : errText(r.error, "No se pudo guardar. Intenta de nuevo.") };
+  if (r.data === "consentimiento requerido") return { ok: false, needConsent: true, msg: "Falta tu consentimiento para guardar estos datos." };
+  if (r.data !== "ok") return { ok: false, msg: "No se pudo guardar. Intenta de nuevo." };
+  const saved = {}; if (next.owner) saved.owner = next.owner; if (next.address) saved.address = next.address; if (next.phone) saved.phone = next.phone;
+  if (saved.owner || saved.address || saved.phone) {
+    if (withConsent) saved._consent = { version: CONSENT_VER, at: new Date().toISOString(), holder: next.owner || null };
+    else { const prev = (cacheGet().petInfo || {})._consent; if (prev) saved._consent = prev; }
+  }
+  cachePut({ petInfo: saved });
+  return { ok: true, saved };
+}
+function revokeConsent(info) {
+  openModal(`<p style="font-size:18px;margin-top:4px"><b>Retirar consentimiento</b></p>
+    <p class="muted" style="margin-top:8px">Se borrarán el nombre del dueño, la dirección y el teléfono de esta mascota. Quedará registrado que retiraste tu consentimiento.</p>
+    <p id="rvErr" class="muted warn" style="margin-top:8px"></p>
+    <div class="grid" style="margin-top:10px"><button id="rvNo">Cancelar</button><button class="danger" id="rvOk">Retirar y borrar</button></div>`);
+  $("rvNo").onclick = () => showPetInfo(info);
+  $("rvOk").onclick = async () => {
+    $("rvOk").disabled = true; $("rvErr").textContent = "Borrando…";
+    const r = await savePetInfo({ owner: "", address: "", phone: "" }, false);
+    if (!$("rvOk")) return;
+    if (!r.ok) { $("rvOk").disabled = false; $("rvErr").textContent = r.msg; return; }
+    showPetInfo({}); showNote("✅ Consentimiento retirado y datos borrados.");
+  };
 }
 function editPetInfo(info) {
   openModal(`<p style="font-size:18px;margin-top:4px"><b>🪪 Datos de la mascota</b></p>
@@ -3067,6 +3137,7 @@ function editPetInfo(info) {
     <input id="piAddr" maxlength="120" autocomplete="street-address" placeholder="Ej: Av. Siempre Viva 742, Talca" value="${esc(info.address || "")}" style="margin-top:6px">
     <p class="eLbl" style="margin-top:12px">Teléfono del dueño</p>
     <input id="piPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+56 9 1234 5678" value="${esc(info.phone ? prettyPhone(info.phone) : "")}" style="margin-top:6px">
+    <p class="muted" style="font-size:12px;margin-top:8px">🔒 Al guardar te pediremos tu consentimiento (Ley 21.719).</p>
     <p id="piErr" class="muted warn" style="margin-top:8px"></p>
     <div class="grid" style="margin-top:8px"><button id="piNo">Cancelar</button><button class="primary" id="piOk">Guardar</button></div>`);
   $("piNo").onclick = () => showPetInfo(info);
@@ -3074,16 +3145,21 @@ function editPetInfo(info) {
     const owner = $("piOwner").value.trim(), address = $("piAddr").value.trim(), raw = $("piPhone").value.trim();
     const phone = raw ? cleanPhone(raw) : "";
     if (raw && !phone) { $("piErr").textContent = "Revisa el teléfono. Ej: +56 9 1234 5678"; $("piPhone").focus(); return; }
-    $("piOk").disabled = true; $("piErr").textContent = "Guardando…";
     const next = { owner, address, phone };
-    const r = await rpcPin("set_pet_info", { p_code: code, p_info: next });
-    if (!$("piOk")) return;
-    $("piOk").disabled = false;
-    if (r.error) { $("piErr").textContent = r.error.code === "PGRST202" ? "Falta correr datos_mascota.sql en Supabase." : errText(r.error, "No se pudo guardar. Intenta de nuevo."); return; }
-    if (r.data !== "ok") { $("piErr").textContent = "No se pudo guardar. Intenta de nuevo."; return; }
-    const saved = {}; if (owner) saved.owner = owner; if (address) saved.address = address; if (phone) saved.phone = phone;
-    cachePut({ petInfo: saved });
-    showPetInfo(saved); showNote("✅ Datos guardados.");
+    const hasData = !!(owner || address || phone);
+    let withConsent = false;
+    if (hasData && !consentOk(info)) {
+      if (!await askConsent()) { editPetInfo({ ...info, ...next }); $("piErr").textContent = "Sin tu consentimiento no podemos guardar estos datos."; return; }
+      withConsent = true;
+      openModal(`<p style="font-size:18px;margin-top:4px"><b>🪪 Datos de la mascota</b></p><p class="muted" style="margin-top:10px">Guardando…</p>`);
+    } else { $("piOk").disabled = true; $("piErr").textContent = "Guardando…"; }
+    let r = await savePetInfo(next, withConsent);
+    if (!r.ok && r.needConsent && !withConsent) {            // el consentimiento se retiró desde otro teléfono
+      if (await askConsent()) r = await savePetInfo(next, true);
+    }
+    if (r.ok) { showPetInfo(r.saved); showNote(withConsent ? "✅ Datos guardados con tu consentimiento." : "✅ Datos guardados."); return; }
+    if (r.cancelled) { editPetInfo({ ...info, ...next }); return; }
+    editPetInfo({ ...info, ...next }); $("piErr").textContent = r.msg;
   };
 }
 

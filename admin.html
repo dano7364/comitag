@@ -237,6 +237,7 @@ input[type=date]{width:100%;font:inherit;padding:12px;border:1px solid var(--bor
         <button class="tile" data-go="sistema" style="--c:#e9a000"><span class="tIc">🚦</span><b>Sistema</b><small id="tSys">Estado de los servicios</small></button>
         <button class="tile" data-go="encuestas" style="--c:#0ea5b7"><span class="tIc">🗳️</span><b>Encuestas</b><small id="tPoll">Pregúntale a las familias</small></button>
         <button class="tile" data-go="actividad" style="--c:#64748b"><span class="tIc">🕘</span><b>Actividad</b><small id="tLog">Lo que hiciste en el panel</small></button>
+        <button class="tile" data-go="consentimientos" style="--c:#16a34a"><span class="tIc">🔒</span><b>Consentimientos</b><small id="tCons">Datos del dueño · Ley 21.719</small></button>
       </div>
       <button class="idle hidden" id="idleBtn"><span style="font-size:24px">😴</span><span style="flex:1"><b id="idleT"></b><small>Toca para verlas y mandarles un mensaje</small></span><span aria-hidden="true">›</span></button>
       <button class="idle hidden" id="maintHome" style="background:var(--badbg)"><span style="font-size:24px">🚧</span><span style="flex:1"><b>Modo mantenimiento activado</b><small>Las familias ven el aviso arriba de su página</small></span><span aria-hidden="true">›</span></button>
@@ -429,6 +430,15 @@ input[type=date]{width:100%;font:inherit;padding:12px;border:1px solid var(--bor
         <div class="row"><h2 style="margin:0">Lo que hiciste en el panel</h2><button class="small" id="logBtn">Actualizar</button></div>
         <p class="muted" style="margin-top:4px">Las últimas 60 acciones: anuncios, respuestas, platos, soporte y cambios.</p>
         <div id="logList" style="margin-top:6px"><p class="muted">Cargando…</p></div>
+      </div>
+    </section>
+
+    <!-- ===== Consentimientos (Ley 21.719) ===== -->
+    <section data-pane="consentimientos" class="hidden">
+      <div class="card">
+        <div class="row"><h2 style="margin:0">Registro de consentimientos</h2><button class="small" id="consBtn">Actualizar</button></div>
+        <p class="muted" style="margin-top:4px">Cada vez que un dueño acepta (o retira) que Comitag guarde su nombre, dirección y teléfono queda anotado aquí, con fecha, hora, mascota, quién lo hizo y desde qué teléfono. Es tu respaldo ante la Ley 21.719.</p>
+        <div id="consList" style="margin-top:6px"><p class="muted">Cargando…</p></div>
       </div>
     </section>
 
@@ -645,7 +655,7 @@ $("psOk").onclick = async () => {
 // ---------- Pestañas ----------
 const loaded = {};
 const TITLES = { anuncios: "📣 Anuncios", mensajes: "💬 Mensajes", platos: "🍽️ Platos", pegatinas: "📟 Dispositivos", numeros: "📊 Números", sistema: "🚦 Sistema",
-  encuestas: "🗳️ Encuestas", actividad: "🕘 Actividad", ficha: "📇 Ficha" };
+  encuestas: "🗳️ Encuestas", actividad: "🕘 Actividad", consentimientos: "🔒 Consentimientos", ficha: "📇 Ficha" };
 function showTab(t, push = true) {
   if (!TITLES[t]) t = "home";
   const home = t === "home";
@@ -662,6 +672,7 @@ function showTab(t, push = true) {
   if (t === "platos" || t === "pegatinas") loadPlates();
   if (t === "encuestas") loadPolls();
   if (t === "actividad") loadLog();
+  if (t === "consentimientos") loadConsents();
   if (t === "ficha") { if (!fichaCode) try { fichaCode = sessionStorage.getItem("comitag_admin_ficha") || ""; } catch {}
     if (!fichaCode) return showTab("home"); loadFicha(); }
   try { sessionStorage.setItem("comitag_admin_tab", t); } catch {}
@@ -1558,6 +1569,34 @@ async function loadLog() {
   }).join("") : '<p class="muted">Todavía no hay actividad registrada.</p>';
 }
 $("logBtn").onclick = loadLog;
+
+// ---------- Consentimientos de datos del dueño (Ley 21.719) ----------
+function uaShort(ua) {
+  ua = String(ua || ""); if (!ua) return "";
+  const os = /iPhone|iPad/.test(ua) ? "iPhone" : /Android/.test(ua) ? "Android" : /Mac/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : "Otro";
+  const br = /CriOS|Chrome/.test(ua) && !/Edg/.test(ua) ? "Chrome" : /Edg/.test(ua) ? "Edge" : /Firefox|FxiOS/.test(ua) ? "Firefox" : /Safari/.test(ua) ? "Safari" : "";
+  return br ? `${os} · ${br}` : os;
+}
+async function loadConsents() {
+  let r; try { r = await api({ action: "consents" }); } catch { return; }
+  if (r.status !== 200) { $("consList").innerHTML = `<p class="muted err">${failTxt(r, "No se pudo cargar el registro.")}</p>`; return; }
+  const list = r.data.items || [];
+  const given = list.filter(c => c.action === "otorgado").length;
+  $("tCons").textContent = list.length ? `${plural(given, "consentimiento", "consentimientos")}` : "Datos del dueño · Ley 21.719";
+  $("consList").innerHTML = list.length ? list.map(c => {
+    const ok = c.action === "otorgado";
+    const when = new Date(c.created_at).toLocaleString("es-CL", { dateStyle: "short", timeStyle: "short" });
+    const pet = c.pet_name ? `${c.pet_name} (${c.plate_code})` : c.plate_code;
+    const det = [
+      ok && c.holder ? `Titular: ${c.holder}` : "",
+      ok && (c.data_types || []).length ? `Datos: ${c.data_types.join(", ")}` : "",
+      c.who ? `Lo hizo: ${c.who}` : "",
+      uaShort(c.user_agent), `Versión ${c.version}`,
+    ].filter(Boolean).join(" · ");
+    return `<div class="logRow"><span class="ic" aria-hidden="true">${ok ? "✅" : "↩️"}</span><div style="flex:1;min-width:0"><div>${ok ? "Dio su consentimiento" : "Retiró su consentimiento"} · <b>${esc(pet)}</b></div><div class="muted" style="font-size:12px;overflow-wrap:anywhere">${esc(det)}</div></div><span class="muted" style="white-space:nowrap;font-size:12px">${esc(when)}</span></div>`;
+  }).join("") : '<p class="muted">Todavía nadie ha dado su consentimiento.</p>';
+}
+$("consBtn").onclick = loadConsents;
 
 function openPanel() {
   let t = "home"; try { t = sessionStorage.getItem("comitag_admin_tab") || t; } catch {}   // se lee antes: entrar muestra el inicio
