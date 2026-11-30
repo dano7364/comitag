@@ -204,6 +204,17 @@ input{font-size:16px;padding:12px;width:100%;box-sizing:border-box;border:1px so
 .piList{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .piRow{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--line)}
 .piRow:first-child{border-top:none}
+.locRow{margin-top:8px}.locRow button{width:100%}
+.mapPick{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 12px)}
+.mpTop b{font-size:18px}.mpTop p{margin:4px 0 8px;font-size:13px}
+.mpSearch{display:flex;gap:8px}.mpSearch input{flex:1 1 auto;min-width:0;width:auto}.mpSearch button{flex:0 0 auto;width:auto;padding:0 16px}
+.mapPick .leaflet-container img{max-width:none!important;max-height:none!important}
+.mpMap{position:relative;flex:1;min-height:240px;margin-top:10px;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+#mpMap{position:absolute;inset:0}
+.mpPin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);font-size:38px;line-height:1;z-index:500;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.mpMe,.mpLayer{position:absolute;z-index:500;bottom:30px;padding:8px 12px;font-size:14px;border-radius:12px;background:var(--card);color:var(--text);border:1px solid var(--line);width:auto}
+.mpMe{right:12px}.mpLayer{left:12px}
+.mpBtns{margin-top:8px}
 .fdPets{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:4px}
 .fdPet{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:120px;text-align:center}
 .fdPet img,.fdPet span{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:40px}
@@ -3051,21 +3062,27 @@ async function openPetInfo() {
   cachePut({ petInfo: info });
   showPetInfo(info);
 }
+// Enlace al mapa: el punto marcado si existe; si no, la dirección escrita
+function mapUrl(info) {
+  const l = info && info.loc;
+  return l && isFinite(l.lat) && isFinite(l.lng) ? `https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lng}`
+    : info && info.address ? `https://maps.google.com/?q=${encodeURIComponent(info.address)}` : "";
+}
 function petInfoNames() { const p = petsOf(); return p.length ? joinNames(p) : (plate && plate.pet_name) || ""; }
 function showPetInfo(info) {
   const many = petsOf().length > 1, ph = info.phone || "";
   const row = (ic, lbl, val, none) => `<div class="piRow"><i class="mi">${ic}</i><span><small>${lbl}</small><b class="${val ? "" : "none"}">${val ? esc(val) : none}</b></span></div>`;
-  const empty = !info.owner && !info.address && !ph;
+  const empty = !info.owner && !info.address && !ph && !info.loc;
   const okC = consentOk(info);
   openModal(`<p style="font-size:18px;margin-top:4px"><b>🪪 Datos de la mascota</b></p>
     ${empty ? `<p class="muted" style="margin-top:4px">Guarda aquí los datos del dueño para tenerlos siempre a mano.</p>` : ""}
     <div class="piList">
       ${row("🐾", many ? "Mascotas" : "Mascota", petInfoNames(), "Sin nombre")}
       ${row("👤", "Dueño", info.owner, "Sin agregar")}
-      ${row("📍", "Dirección", info.address, "Sin agregar")}
+      ${row("📍", "Dirección", info.address || (info.loc ? "Marcada en el mapa" : ""), "Sin agregar")}
       ${row("📞", "Teléfono del dueño", ph ? prettyPhone(ph) : "", "Sin agregar")}
     </div>
-    ${ph || info.address ? `<div class="piActs">${ph ? `<a class="btnlike" href="tel:+${esc(ph)}">📞 Llamar</a><a class="btnlike" href="https://wa.me/${esc(ph)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ""}${info.address ? `<a class="btnlike" href="https://maps.google.com/?q=${encodeURIComponent(info.address)}" target="_blank" rel="noopener">🗺️ Mapa</a>` : ""}</div>` : ""}
+    ${ph || mapUrl(info) ? `<div class="piActs">${ph ? `<a class="btnlike" href="tel:+${esc(ph)}">📞 Llamar</a><a class="btnlike" href="https://wa.me/${esc(ph)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ""}${mapUrl(info) ? `<a class="btnlike" href="${esc(mapUrl(info))}" target="_blank" rel="noopener">🗺️ Mapa</a>` : ""}</div>` : ""}
     ${!empty && okC ? `<p class="muted" style="font-size:12px;margin-top:10px">👀 Quien encuentre a tu mascota (sin PIN) ve: ${esc(["la mascota", showOf(info).owner && info.owner ? "tu nombre" : "", showOf(info).phone && ph ? "tu teléfono" : "", showOf(info).address && info.address ? "tu dirección" : ""].filter(Boolean).join(", "))}.</p>` : ""}
     ${!empty && okC ? `<p class="muted" style="font-size:12px;margin-top:6px">🔒 Consentimiento del dueño dado el ${esc(new Date(info._consent.at).toLocaleDateString("es-CL"))} (Ley 21.719). <a href="#" id="piRevoke">Retirar consentimiento</a></p>` : ""}
     ${!empty && !okC ? `<p class="muted warn" style="font-size:13px;margin-top:10px">⚠️ Falta el consentimiento del dueño para guardar estos datos (Ley 21.719).</p><button class="primary" id="piGive" style="width:100%;margin-top:8px">🔒 Dar consentimiento</button>` : ""}
@@ -3074,14 +3091,14 @@ function showPetInfo(info) {
   if ($("piRevoke")) $("piRevoke").onclick = e => { e.preventDefault(); revokeConsent(info); };
   if ($("piGive")) $("piGive").onclick = async () => {
     if (!await askConsent()) return showPetInfo(info);
-    const r = await savePetInfo({ owner: info.owner || "", address: info.address || "", phone: info.phone || "", show: showOf(info) }, true);
+    const r = await savePetInfo({ owner: info.owner || "", address: info.address || "", phone: info.phone || "", loc: info.loc || null, show: showOf(info) }, true);
     if (r.ok) { showPetInfo(r.saved); showNote("✅ Consentimiento registrado."); }
     else { showPetInfo(info); showNote(r.msg, true); }
   };
 }
 
 // ---- Consentimiento para guardar los datos del dueño (Ley 21.719) ----
-const CONSENT_VER = "v2-2026-12";
+const CONSENT_VER = "v3-2026-12";
 const showOf = info => { const s = (info && info.show) || {}; return { owner: s.owner !== false, phone: s.phone !== false, address: s.address !== false }; };
 const consentOk = info => !!(info && info._consent && info._consent.version === CONSENT_VER);
 async function askConsent() {
@@ -3091,7 +3108,7 @@ async function askConsent() {
     openModal(`<p style="font-size:18px;margin-top:4px"><b>🔒 Tu consentimiento</b></p>
       <p class="muted" style="margin-top:6px">Antes de guardar, necesitamos tu autorización según la <b>Ley 21.719</b> de Protección de Datos Personales.</p>
       <div class="consentBox">
-        <p><b>Qué datos:</b> nombre del dueño, dirección y teléfono.</p>
+        <p><b>Qué datos:</b> nombre del dueño, dirección (con el punto que marques en el mapa) y teléfono.</p>
         <p><b>Para qué:</b> para tenerlos a mano en la ficha de tu mascota y, si se pierde, para que quien la encuentre pueda contactarte. Tu familia los ve con el PIN. Si alguien <b>sin el PIN</b> acerca su teléfono al colgante, verá solo la foto y el nombre de la mascota y los datos que tú marques como visibles. No se usan para publicidad ni se venden.</p>
         <p><b>Responsable:</b> Comitag${mail ? ` · <a href="mailto:${esc(mail)}">${esc(mail)}</a>` : ""}. Se guardan en un servicio en la nube (Supabase).</p>
         <p><b>Por cuánto tiempo:</b> hasta que los borres o retires tu consentimiento.</p>
@@ -3115,13 +3132,83 @@ async function savePetInfo(next, withConsent) {
   if (r.data === "consentimiento requerido") return { ok: false, needConsent: true, msg: "Falta tu consentimiento para guardar estos datos." };
   if (r.data !== "ok") return { ok: false, msg: "No se pudo guardar. Intenta de nuevo." };
   const saved = {}; if (next.owner) saved.owner = next.owner; if (next.address) saved.address = next.address; if (next.phone) saved.phone = next.phone;
-  if (saved.owner || saved.address || saved.phone) {
+  if (next.loc) saved.loc = next.loc;
+  if (saved.owner || saved.address || saved.phone || saved.loc) {
     saved.show = showOf(next);
     if (withConsent) saved._consent = { version: CONSENT_VER, at: new Date().toISOString(), holder: next.owner || null };
     else { const prev = (cacheGet().petInfo || {})._consent; if (prev) saved._consent = prev; }
   }
   cachePut({ petInfo: saved });
   return { ok: true, saved };
+}
+// ---- Marcar la casa en el mapa (Leaflet + OpenStreetMap, sin llave) ----
+const LEAFLET = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet";
+async function loadLeaflet() {
+  if (window.L) return;
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = LEAFLET + ".css"; document.head.appendChild(css);
+  await loadScript(LEAFLET + ".js");
+}
+async function geocode(q) {
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=cl&accept-language=es&q=${encodeURIComponent(q)}`);
+    const j = await r.json(); return j && j[0] ? { lat: +j[0].lat, lng: +j[0].lon } : null;
+  } catch { return null; }
+}
+async function reverseGeo(p) {
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&accept-language=es&lat=${p.lat}&lon=${p.lng}`);
+    const a = (await r.json()).address || {};
+    const street = [a.road, a.house_number].filter(Boolean).join(" ");
+    const city = a.city || a.town || a.village || a.suburb || "";
+    return [street, city].filter(Boolean).join(", ").slice(0, 120);
+  } catch { return ""; }
+}
+// Devuelve { loc, address } o null si se cancela
+function pickLocation(cur, address) {
+  return new Promise(async res => {
+    const ov = document.createElement("div"); ov.className = "mapPick";
+    ov.innerHTML = `<div class="mpTop"><b>📍 Marca la casa</b><p class="muted">Mueve el mapa hasta que el alfiler quede justo sobre la casa. Puedes acercar con dos dedos.</p>
+      <div class="mpSearch"><input id="mpQ" placeholder="Buscar dirección" value="${esc(address || "")}"><button id="mpGo">Buscar</button></div></div>
+      <div class="mpMap"><div id="mpMap"></div><div class="mpPin" aria-hidden="true">📍</div>
+        <button id="mpMe" class="mpMe">🎯 Mi ubicación</button><button id="mpLayer" class="mpLayer">🛰️ Satélite</button></div>
+      <p id="mpMsg" class="muted" style="text-align:center;font-size:13px;margin:8px 0 0;min-height:18px"></p>
+      <div class="grid mpBtns"><button id="mpNo">Cancelar</button><button class="primary" id="mpOk">Usar este punto</button></div>`;
+    document.body.appendChild(ov);
+    const close = v => { ov.remove(); res(v); };
+    $("mpNo").onclick = () => close(null);
+    $("mpMsg").textContent = "Cargando mapa…";
+    try { await loadLeaflet(); } catch { $("mpMsg").textContent = "No se pudo cargar el mapa. Revisa tu conexión."; return; }
+    $("mpMsg").textContent = "";
+    let start = cur && isFinite(cur.lat) ? cur : null, zoom = 18;
+    if (!start && address) start = await geocode(address);
+    if (!start) { start = { lat: -35.4264, lng: -71.6554 }; zoom = 13; }      // Talca
+    const map = L.map("mpMap", { zoomControl: false, attributionControl: true }).setView([start.lat, start.lng], zoom);
+    const street = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
+    const sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "© Esri" });
+    let isSat = false;
+    $("mpLayer").onclick = () => { isSat = !isSat; map.removeLayer(isSat ? street : sat); (isSat ? sat : street).addTo(map); $("mpLayer").textContent = isSat ? "🗺️ Calles" : "🛰️ Satélite"; };
+    setTimeout(() => map.invalidateSize(), 60);
+    const go = async () => {
+      const q = $("mpQ").value.trim(); if (!q) return;
+      $("mpMsg").textContent = "Buscando…";
+      const p = await geocode(q);
+      $("mpMsg").textContent = p ? "Ajusta el alfiler justo sobre la casa." : "No encontré esa dirección. Mueve el mapa a mano.";
+      if (p) map.setView([p.lat, p.lng], 18);
+    };
+    $("mpGo").onclick = go; $("mpQ").onkeydown = e => { if (e.key === "Enter") go(); };
+    $("mpMe").onclick = () => {
+      if (!navigator.geolocation) { $("mpMsg").textContent = "Este teléfono no permite usar la ubicación."; return; }
+      $("mpMsg").textContent = "Buscando tu ubicación…";
+      navigator.geolocation.getCurrentPosition(p => { map.setView([p.coords.latitude, p.coords.longitude], 18); $("mpMsg").textContent = "Ajusta el alfiler justo sobre la casa."; },
+        () => { $("mpMsg").textContent = "No se pudo obtener tu ubicación. Revisa los permisos de ubicación."; }, { enableHighAccuracy: true, timeout: 10000 });
+    };
+    $("mpOk").onclick = async () => {
+      const c = map.getCenter(), loc = { lat: +c.lat.toFixed(6), lng: +c.lng.toFixed(6) };
+      $("mpOk").disabled = true; $("mpMsg").textContent = "Guardando el punto…";
+      const addr = address ? "" : await reverseGeo(loc);
+      close({ loc, address: addr });
+    };
+  });
 }
 function revokeConsent(info) {
   openModal(`<p style="font-size:18px;margin-top:4px"><b>Retirar consentimiento</b></p>
@@ -3131,7 +3218,7 @@ function revokeConsent(info) {
   $("rvNo").onclick = () => showPetInfo(info);
   $("rvOk").onclick = async () => {
     $("rvOk").disabled = true; $("rvErr").textContent = "Borrando…";
-    const r = await savePetInfo({ owner: "", address: "", phone: "" }, false);
+    const r = await savePetInfo({ owner: "", address: "", phone: "", loc: null }, false);
     if (!$("rvOk")) return;
     if (!r.ok) { $("rvOk").disabled = false; $("rvErr").textContent = r.msg; return; }
     showPetInfo({}); showNote("✅ Consentimiento retirado y datos borrados.");
@@ -3144,6 +3231,8 @@ function editPetInfo(info) {
     <input id="piOwner" maxlength="40" autocomplete="name" placeholder="Ej: Daniel Pérez" value="${esc(info.owner || "")}" style="margin-top:6px">
     <p class="eLbl" style="margin-top:12px">Dirección</p>
     <input id="piAddr" maxlength="120" autocomplete="street-address" placeholder="Ej: Av. Siempre Viva 742, Talca" value="${esc(info.address || "")}" style="margin-top:6px">
+    <div class="locRow"><button type="button" id="piMap">🗺️ ${info.loc ? "Cambiar el punto en el mapa" : "Marcar la casa en el mapa"}</button></div>
+    <p id="piLocTxt" class="muted" style="font-size:12px;margin-top:6px">${info.loc ? `📍 Punto marcado en el mapa ✓ · <a href="#" id="piLocDel">Quitar</a>` : "Recomendado: así quien encuentre a tu mascota llega a la casa exacta."}</p>
     <p class="eLbl" style="margin-top:12px">Teléfono del dueño</p>
     <input id="piPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+56 9 1234 5678" value="${esc(info.phone ? prettyPhone(info.phone) : "")}" style="margin-top:6px">
     <p class="eLbl" style="margin-top:16px">Si alguien encuentra a tu mascota y acerca su teléfono al colgante (sin el PIN), podrá ver:</p>
@@ -3153,13 +3242,24 @@ function editPetInfo(info) {
     <p class="muted" style="font-size:12px;margin-top:10px">🔒 Al guardar te pediremos tu consentimiento (Ley 21.719).</p>
     <p id="piErr" class="muted warn" style="margin-top:8px"></p>
     <div class="grid" style="margin-top:8px"><button id="piNo">Cancelar</button><button class="primary" id="piOk">Guardar</button></div>`);
-  $("piNo").onclick = () => showPetInfo(info);
+  $("piNo").onclick = () => showPetInfo(cacheGet().petInfo || info);
+  let loc = info.loc || null;
+  const keep = () => ({ ...info, owner: $("piOwner").value.trim(), address: $("piAddr").value.trim(), phone: cleanPhone($("piPhone").value.trim()) || info.phone || "",
+    show: { owner: $("shOwner").checked, phone: $("shPhone").checked, address: $("shAddr").checked } });
+  $("piMap").onclick = async () => {
+    const cur = keep();
+    const r = await pickLocation(loc, cur.address);
+    if (r) { cur.loc = r.loc; if (!cur.address && r.address) cur.address = r.address; }
+    else cur.loc = loc;
+    editPetInfo(cur);
+  };
+  if ($("piLocDel")) $("piLocDel").onclick = e => { e.preventDefault(); const cur = keep(); cur.loc = null; editPetInfo(cur); };
   $("piOk").onclick = async () => {
     const owner = $("piOwner").value.trim(), address = $("piAddr").value.trim(), raw = $("piPhone").value.trim();
     const phone = raw ? cleanPhone(raw) : "";
     if (raw && !phone) { $("piErr").textContent = "Revisa el teléfono. Ej: +56 9 1234 5678"; $("piPhone").focus(); return; }
-    const next = { owner, address, phone, show: { owner: $("shOwner").checked, phone: $("shPhone").checked, address: $("shAddr").checked } };
-    const hasData = !!(owner || address || phone);
+    const next = { owner, address, phone, loc, show: { owner: $("shOwner").checked, phone: $("shPhone").checked, address: $("shAddr").checked } };
+    const hasData = !!(owner || address || phone || loc);
     let withConsent = false;
     if (hasData && !consentOk(info)) {
       if (!await askConsent()) { editPetInfo({ ...info, ...next }); $("piErr").textContent = "Sin tu consentimiento no podemos guardar estos datos."; return; }
@@ -3362,12 +3462,12 @@ async function showFound(mode = "enter") {
     return `<div class="fdPet">${src ? `<img src="${esc(src)}" alt="">` : `<span>🐾</span>`}<b>${esc(n)}</b></div>`; }).join("");
   const ph = c.phone || "";
   const row = (ic, lbl, val) => `<div class="piRow"><i class="mi">${ic}</i><span><small>${lbl}</small><b>${esc(val)}</b></span></div>`;
-  const any = c.owner || ph || c.address;
+  const any = c.owner || ph || c.address || c.loc;
   box.innerHTML = `<div class="fdPets">${pics}</div>
     <p class="fdTitle">${pets.length > 1 ? "Estas mascotas tienen familia 💙" : "Esta mascota tiene familia 💙"}</p>
     ${any ? `<p class="muted" style="text-align:center;margin-top:4px">Si la encontraste, por favor avísale a su dueño:</p>
-      <div class="piList">${c.owner ? row("👤", "Dueño", c.owner) : ""}${ph ? row("📞", "Teléfono", prettyPhone(ph)) : ""}${c.address ? row("📍", "Dirección", c.address) : ""}</div>
-      ${ph || c.address ? `<div class="piActs">${ph ? `<a class="btnlike" href="tel:+${esc(ph)}">📞 Llamar</a><a class="btnlike" href="https://wa.me/${esc(ph)}?text=${encodeURIComponent(`Hola, encontré a ${pets.join(" y ")} (Comitag).`)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ""}${c.address ? `<a class="btnlike" href="https://maps.google.com/?q=${encodeURIComponent(c.address)}" target="_blank" rel="noopener">🗺️ Mapa</a>` : ""}</div>` : ""}`
+      <div class="piList">${c.owner ? row("👤", "Dueño", c.owner) : ""}${ph ? row("📞", "Teléfono", prettyPhone(ph)) : ""}${c.address || c.loc ? row("📍", "Dirección", c.address || "Marcada en el mapa") : ""}</div>
+      ${ph || mapUrl(c) ? `<div class="piActs">${ph ? `<a class="btnlike" href="tel:+${esc(ph)}">📞 Llamar</a><a class="btnlike" href="https://wa.me/${esc(ph)}?text=${encodeURIComponent(`Hola, encontré a ${pets.join(" y ")} (Comitag).`)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ""}${mapUrl(c) ? `<a class="btnlike" href="${esc(mapUrl(c))}" target="_blank" rel="noopener">🗺️ Mapa</a>` : ""}</div>` : ""}`
       : `<p class="muted" style="text-align:center;margin-top:6px">Su familia registra aquí cuándo come.</p>`}
     <button class="link" id="fdPin" style="display:block;margin:16px auto 0">🔒 Soy de la familia · ${mode === "create" ? "Crear el PIN familiar" : "Entrar con el PIN"}</button>`;
   $("fdPin").onclick = () => { box.classList.add("hidden"); showGate(mode); };
