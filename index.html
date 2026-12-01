@@ -128,8 +128,8 @@ input{font-size:16px;padding:12px;width:100%;box-sizing:border-box;border:1px so
 /* Animación: el celular toca el dispositivo con su parte de arriba */
 .nfcA{display:flex;justify-content:center;margin:2px 0 4px}
 .nfcStage{position:relative;overflow:hidden;width:240px;height:230px}
-.nfcDev{position:absolute;left:50%;top:30px;width:64px;height:76px;margin-left:-32px;border-radius:0;background:none!important;box-shadow:none!important;perspective:500px;display:flex;align-items:center;justify-content:center;animation:none}
-.nfcDev svg{width:46px;height:58px}
+.nfcDev{position:absolute;left:50%;top:36px;width:64px;height:64px;margin-left:-32px;border-radius:50%;background:none!important;display:flex;align-items:center;justify-content:center;animation:nfcGlow 3.2s ease-in-out infinite}
+.nfcDev svg{width:64px;height:64px}
 .nfcRing{position:absolute;left:50%;top:36px;width:64px;height:64px;margin-left:-32px;border-radius:50%;border:3px solid #2f6bff;opacity:0;animation:nfcRing 3.2s ease-out infinite}
 .nfcRing.r2{animation-delay:.22s}
 .nfcPhone{position:absolute;left:50%;bottom:0;z-index:2;width:64px;height:118px;margin-left:-32px;border-radius:14px;background:#1f2430;box-shadow:0 10px 20px rgba(0,0,0,.22);animation:nfcGo 3.2s cubic-bezier(.45,.05,.3,1) infinite}
@@ -3870,7 +3870,7 @@ function introStatus() {
 }
 introFirst();
 // El colgante de la pantalla de configuración, en 3D y girando
-try { const d = document.querySelector(".nfcDev"); if (d) { d.innerHTML = coin3d(introPend, 3); d.querySelector(".c3d").classList.add("c3spin"); } } catch {}
+try { const d = document.querySelector(".nfcDev"); if (d) d.innerHTML = introLogo; } catch {}
 
 load();
 </script>
