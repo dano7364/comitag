@@ -2698,7 +2698,9 @@ function qrSvg(text) {
 // tras una cuenta regresiva de 3 segundos (con botón Cancelar).
 const AUTO_SEG = 3, AUTO_REPETIDA_MIN = 30;
 const autoKey = () => "comitag_auto_" + code;
-function autoGet() { try { return JSON.parse(localStorage.getItem(autoKey())) || null; } catch { return null; } }
+// Por defecto (si la persona nunca lo cambió) se registra la comida; «Nada» se guarda como { kind: "" }
+const AUTO_DEF = { kind: "comida", pet: null };
+function autoGet() { try { const v = JSON.parse(localStorage.getItem(autoKey())); return v && typeof v === "object" ? v : AUTO_DEF; } catch { return AUTO_DEF; } }
 function autoSet(v) { try { v ? localStorage.setItem(autoKey(), JSON.stringify(v)) : localStorage.removeItem(autoKey()); } catch {} }
 
 function openAuto() {
@@ -2707,7 +2709,7 @@ function openAuto() {
     ${document.querySelector("#setup .nfcA") ? document.querySelector("#setup .nfcA").outerHTML : ""}
     <p class="muted">Al acercar <b>este teléfono</b> al dispositivo Comitag se abre la página y se registra al instante. Si fue un error, toca <b>Deshacer</b> en el aviso de abajo.</p>
     <p class="muted" style="margin-top:8px">Si alguien ya le dio comida hace menos de ${AUTO_REPETIDA_MIN} min, te avisa y no registra nada.</p>
-    <p class="muted" style="margin:14px 0 6px"><b>Al acercar este teléfono, registrar:</b></p>
+    <p class="muted" style="margin:14px 0 6px"><b>Al acercar este teléfono, registrar:</b> <span style="font-weight:400">(viene con «Comida»; cámbialo cuando quieras)</span></p>
     <select id="auKind" class="tqSel" aria-label="Qué registrar">
       <option value="">Nada (abrir la página como siempre)</option>
       <option value="comida"${cfg.kind === "comida" ? " selected" : ""}>🍽️ Comida</option>
@@ -2720,7 +2722,7 @@ function openAuto() {
     <p class="muted" style="font-size:12px;margin-top:12px">Se activa solo en este teléfono: cada persona lo elige en el suyo. En iPhone, al acercarlo aparece un aviso arriba: tócalo y se registra.</p>`);
   $("auSave").onclick = () => {
     const kind = $("auKind").value, pet = $("auPet") ? $("auPet").value : "";
-    autoSet(kind ? { kind, pet: pet || null } : null);
+    autoSet({ kind, pet: pet || null });
     closeModal();
     showNote(kind ? `📲 Listo: al acercar este teléfono se registrará ${kind === "comida" ? "comida" : kind === "agua" ? "agua" : "comida y agua"}.` : "📲 Registrar al acercar: desactivado.");
   };
@@ -2809,7 +2811,9 @@ function autoChoose(kind, msg, pre) {
 
 function autoRun() {
   const cfg = autoGet();
-  if (!cfg || !me || isSupport() || !openedFromTag()) return;
+  // Lo predeterminado solo corre con dispositivos que se reconocen con seguridad (no al abrir un link compartido)
+  if (cfg === AUTO_DEF && !FROM_NFC) return;
+  if (!cfg.kind || !me || isSupport() || !openedFromTag()) return;
   try { sessionStorage.setItem("comitag_auto_hecho_" + code, "1"); } catch {}
   const both = cfg.kind === "ambas", kind = both ? "comida" : cfg.kind, pets = petsOf();
   // "Comida y agua": primero la comida (con sus horarios y avisos) y después el agua
