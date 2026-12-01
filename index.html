@@ -639,17 +639,45 @@ body::before{animation:drift 28s ease-in-out infinite alternate;will-change:tran
 @keyframes nfcGlow{0%,38%,90%,100%{box-shadow:0 8px 18px rgba(0,0,0,.14)}48%,70%{box-shadow:0 8px 18px rgba(0,0,0,.14),0 0 0 7px rgba(120,113,104,.18)}}
 #intro .iRing{border-color:var(--blue)}
 #intro.walk + #introWalk svg g,#introWalk svg g{fill:var(--blue)}
+
+/* ===== Diseño sobrio y amigable: iconos de línea, botones grandes, estado y huellitas suaves ===== */
+.ic{width:20px;height:20px;display:inline-block;vertical-align:-4px;flex:none}
+.mi .ic{width:21px;height:21px;color:var(--text)}
+.mi{font-style:normal;display:inline-flex;align-items:center;justify-content:center}
+.mdanger .mi .ic{color:var(--danger,#dc2626)}
+b.ttl{display:inline-flex;align-items:center;gap:8px}.ic.tic{width:22px;height:22px;vertical-align:-5px}
+.ic.sic{width:15px;height:15px;margin-right:4px;vertical-align:-2px}
+#actions{gap:10px}
+.actBig{display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 8px 14px!important;border-radius:20px!important;background:var(--card)!important;color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:0 2px 10px rgba(0,0,0,.04)!important}
+.actBig .ic.big{width:34px;height:34px;margin-bottom:4px;color:var(--text)}
+.actBig b{font-size:16px}.actBig small{font-size:12px;color:var(--muted)}
+.actBig:active{transform:scale(.96)}
+.stChip{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:5px 12px;border-radius:99px;font-size:13px;font-weight:600}
+.stChip svg{width:13px;height:12px}
+.stChip.ok{background:#dcefe2;color:#1f5f3a}.stChip.soon{background:var(--chip);color:var(--text)}.stChip.warn{background:#f6e7c8;color:#7a4b08}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .stChip.ok{background:#17301f;color:#9be0b1}:root:not([data-theme=light]) .stChip.warn{background:#3a2a0b;color:#f3c76b}}
+:root[data-theme=dark] .stChip.ok{background:#17301f;color:#9be0b1}:root[data-theme=dark] .stChip.warn{background:#3a2a0b;color:#f3c76b}
+.secT{font-size:12px!important;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0}
+.empty{text-align:center;color:var(--muted);padding:6px 0}
+.empty .emptyArt{width:150px;height:125px;color:var(--muted);opacity:.85}.empty .emptyArt.sm{width:96px;height:80px}
+.empty.home{margin:8px 0 -4px}
+/* huellitas casi invisibles de fondo */
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'%3E%3Cg fill='%231c1b1a' transform='rotate(-18 46 46)'%3E%3Cg transform='translate(10 12) scale(.28)'%3E%3Cellipse cx='60' cy='70' rx='13' ry='11'/%3E%3Ccircle cx='42' cy='55' r='6.5'/%3E%3Ccircle cx='52' cy='43.5' r='6.5'/%3E%3Ccircle cx='68' cy='43.5' r='6.5'/%3E%3Ccircle cx='78' cy='55' r='6.5'/%3E%3C/g%3E%3Cg transform='translate(54 54) scale(.2)'%3E%3Cellipse cx='60' cy='70' rx='13' ry='11'/%3E%3Ccircle cx='42' cy='55' r='6.5'/%3E%3Ccircle cx='52' cy='43.5' r='6.5'/%3E%3Ccircle cx='68' cy='43.5' r='6.5'/%3E%3Ccircle cx='78' cy='55' r='6.5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");background-size:92px 92px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body::after{filter:invert(1);opacity:.035}}
+:root[data-theme=dark] body::after{filter:invert(1);opacity:.035}
 </style>
 </head>
 <body>
 <main>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-bowl" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15h24a12 9 0 0 1-24 0z"/><path d="M9 25h14"/><circle cx="12" cy="11" r="1.6"/><circle cx="17" cy="9.5" r="1.6"/><circle cx="21.5" cy="11.5" r="1.6"/></g></symbol><symbol id="i-drop" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4c5 6.5 8 10.5 8 15a8 8 0 0 1-16 0c0-4.5 3-8.5 8-15z"/><path d="M12.5 19.5a3.5 3.5 0 0 0 3 3.3"/></g></symbol><symbol id="i-tap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M3 9a6 6 0 0 0 0 6M21 9a6 6 0 0 1 0 6"/></g></symbol><symbol id="i-id" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M15 10h3M15 13.5h3"/></g></symbol><symbol id="i-fam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><circle cx="17" cy="9" r="2.3"/><path d="M15.5 14.6c2.3-.4 4.2.9 5 3.4"/></g></symbol><symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></g></symbol><symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18.5 5.3 15A7.5 7.5 0 1 1 9 18.7z"/><path d="M9 11.5h.01M12.5 11.5h.01M16 11.5h.01"/></g></symbol><symbol id="i-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></g></symbol><symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></g></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17h6M10 20.5h4"/><path d="M8.5 14.5A6 6 0 1 1 15.5 14.5c-.6.6-1 1.4-1 2.5h-5c0-1.1-.4-1.9-1-2.5z"/></g></symbol><symbol id="i-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.8c0 1.7-2.4 2-2.4 3.6"/><path d="M12 16.8h.01"/></g></symbol><symbol id="i-theme" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></g></symbol><symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M10 4h4M6.5 7l.9 12a1.5 1.5 0 0 0 1.5 1.4h6.2a1.5 1.5 0 0 0 1.5-1.4L17.5 7"/><path d="M10 11v6M14 11v6"/></g></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></g></symbol><symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/></g></symbol></defs></svg>
   <div class="brand">COMITAG<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="#141414"/><circle cx="60" cy="60" r="38" fill="none" stroke="#f4f4f4" stroke-width="8"/><g fill="#f4f4f4" transform="translate(13.2 9.6) scale(.78)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg></div>
   <div id="maintBar" class="maint hidden" role="status"><span aria-hidden="true">🚧</span><span id="maintText"></span></div>
   <nav id="pets" class="pets hidden" aria-label="Mis mascotas"></nav>
   <div id="photoBox" class="photoBox hidden">
     <button class="photo" id="photoBtn" onclick="photoTap(null)" aria-label="Agregar o cambiar la foto de la mascota" title="Toca para agregar o cambiar la foto">
       <img id="photoImg" class="hidden" alt="">
-      <span id="photoEmpty"><span style="font-size:34px">🐾</span><br>Agregar foto</span>
+      <span id="photoEmpty"><svg viewBox="28 30 64 54" width="34" height="30" aria-hidden="true" style="color:var(--muted)"><g fill="currentColor"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg><br>Agregar foto</span>
     </button>
     <div id="petRow" class="petRow hidden"></div>
     <p id="photoMsg" class="muted"></p>
@@ -658,6 +686,7 @@ body::before{animation:drift 28s ease-in-out infinite alternate;will-change:tran
   <div class="petHead" id="petView">
     <h1 id="pet" onclick="if (ready && !petsOf().length && plate && plate.pet_name) openPetEditor(plate.pet_name)" title="Cambiar nombre y horarios">Cargando…</h1>
     <button class="link hidden" id="petEditBtn" onclick="addPetRow()">Agregar mascota</button>
+    <div id="stChip" class="stChip hidden"></div>
   </div>
   <section id="petEdit" class="card hidden">
     <p><b>Mascotas de este plato</b></p>
@@ -754,8 +783,8 @@ body::before{animation:drift 28s ease-in-out infinite alternate;will-change:tran
       <div class="card"><p class="muted">Último registro de agua</p><p class="big" id="wT">--</p><p class="muted" id="wB"></p><p class="enote" id="wN"></p></div>
     </div>
     <div class="grid" id="actions">
-      <button class="primary" onclick="ask('comida')">Ya le di comida</button>
-      <button onclick="ask('agua')">Cambié el agua</button>
+      <button class="actBig" onclick="ask('comida')"><svg class="ic big" aria-hidden="true"><use href="#i-bowl"/></svg><b>Comida</b><small>Ya le di comida</small></button>
+      <button class="actBig" onclick="ask('agua')"><svg class="ic big" aria-hidden="true"><use href="#i-drop"/></svg><b>Agua</b><small>Cambié el agua</small></button>
     </div>
     <div class="card hidden" id="confirm">
       <p id="cMsg"></p>
@@ -767,9 +796,9 @@ body::before{animation:drift 28s ease-in-out infinite alternate;will-change:tran
       </div>
     </div>
     <div class="card" style="margin-top:12px">
-      <div class="head"><p><b>Horarios de comida</b></p><button class="link" id="schedEditBtn" onclick="editSched()">✏️ Editar</button></div>
+      <div class="head"><p class="secT">Horarios de comida</p><button class="link" id="schedEditBtn" onclick="editSched()"><svg class="ic sic" aria-hidden="true"><use href="#i-pencil"/></svg>Editar</button></div>
       <div id="sched"></div>
-      <button class="bellSw hidden" id="bellBtn" role="switch" aria-checked="false" onclick="toggleBell()"><span id="bellLbl">🔔 Avisarme si se olvida</span><span class="sw" aria-hidden="true"></span></button>
+      <button class="bellSw hidden" id="bellBtn" role="switch" aria-checked="false" onclick="toggleBell()"><span id="bellLbl">Avisarme si se olvida</span><span class="sw" aria-hidden="true"></span></button>
       <p class="muted hidden" id="bellMsg" style="margin-top:8px"></p>
       <div id="schedEdit" class="hidden">
         <p class="muted" style="margin-bottom:10px">Pon las horas en que hay que darle comida cada día.</p>
@@ -783,7 +812,7 @@ body::before{animation:drift 28s ease-in-out infinite alternate;will-change:tran
         </div>
       </div>
     </div>
-    <div class="card"><p><b>Últimos 7 días</b></p><div id="weekCtl" class="wkCtl hidden"></div><div id="week"></div><div id="weekInfo" class="wkInfo hidden" aria-live="polite"></div><button class="histBtn hidden" id="histBtn" aria-expanded="false" aria-controls="histBox" onclick="toggleHist()"><span>📋 <b>Ver historial</b> <small id="histN"></small></span><i aria-hidden="true">›</i></button>
+    <div class="card"><p class="secT">Últimos 7 días</p><div id="weekCtl" class="wkCtl hidden"></div><div id="week"></div><div id="weekInfo" class="wkInfo hidden" aria-live="polite"></div><button class="histBtn hidden" id="histBtn" aria-expanded="false" aria-controls="histBox" onclick="toggleHist()"><span><b>Ver historial</b> <small id="histN"></small></span><i aria-hidden="true">›</i></button>
       <div id="histBox" class="hidden"><div id="hist" style="margin-top:8px"></div>
       <button class="link clearAll hidden" id="clearAllBtn" onclick="askClearAll()">🗑️ Borrar todo el historial</button></div></div>
     <button class="notifBtn" id="notifBtn" aria-label="Notificaciones" onclick="openNotifs()">
@@ -802,24 +831,24 @@ body::before{animation:drift 28s ease-in-out infinite alternate;will-change:tran
         <span class="profTxt"><b id="profName"></b><small id="profRole"></small></span>
       </div>
       <div id="menuList" class="menuList" role="menu">
-        <button role="menuitem" onclick="menuDo(openAuto)"><i class="mi">📲</i><span>Registrar al acercar</span></button>
-        <button role="menuitem" onclick="menuDo(openPetInfo)"><i class="mi">🪪</i><span>Datos de la mascota</span></button>
-        <button role="menuitem" onclick="menuDo(openInvite)"><i class="mi">👨‍👩‍👧</i><span>Invitar a la familia</span></button>
-        <button role="menuitem" onclick="menuDo(openNotifGuide)"><i class="mi">🔔</i><span>Activar notificaciones</span></button>
-        <button role="menuitem" onclick="menuDo(openWaMenu)"><i class="mi">💬</i><span>Avisos por WhatsApp</span></button>
-        <button role="menuitem" onclick="menuDo(openAddPet)"><i class="mi">＋</i><span>Agregar otra mascota</span></button>
-        <button role="menuitem" onclick="menuDo(openPinSettings)"><i class="mi">🔒</i><span id="pinLink">PIN familiar</span></button>
-        <button role="menuitem" onclick="menuDo(() => startTour(true))"><i class="mi">💡</i><span>Ver tutorial</span></button>
-        <button role="menuitem" onclick="menuDo(openHelp)"><i class="mi">🆘</i><span>Contacto y ayuda</span></button>
-        <button role="menuitem" onclick="cycleTheme()"><i class="mi">🌓</i><span class="themeLbl">Tema</span></button>
-        <button role="menuitem" class="mdanger" onclick="menuDo(askRemoveHere)"><i class="mi">🗑️</i><span>Quitar de este teléfono</span></button>
+        <button role="menuitem" onclick="menuDo(openAuto)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-tap"/></svg></i><span>Registrar al acercar</span></button>
+        <button role="menuitem" onclick="menuDo(openPetInfo)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-id"/></svg></i><span>Datos de la mascota</span></button>
+        <button role="menuitem" onclick="menuDo(openInvite)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-fam"/></svg></i><span>Invitar a la familia</span></button>
+        <button role="menuitem" onclick="menuDo(openNotifGuide)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></i><span>Activar notificaciones</span></button>
+        <button role="menuitem" onclick="menuDo(openWaMenu)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></i><span>Avisos por WhatsApp</span></button>
+        <button role="menuitem" onclick="menuDo(openAddPet)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></i><span>Agregar otra mascota</span></button>
+        <button role="menuitem" onclick="menuDo(openPinSettings)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></i><span id="pinLink">PIN familiar</span></button>
+        <button role="menuitem" onclick="menuDo(() => startTour(true))"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg></i><span>Ver tutorial</span></button>
+        <button role="menuitem" onclick="menuDo(openHelp)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg></i><span>Contacto y ayuda</span></button>
+        <button role="menuitem" onclick="cycleTheme()"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-theme"/></svg></i><span class="themeLbl">Tema</span></button>
+        <button role="menuitem" class="mdanger" onclick="menuDo(askRemoveHere)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></i><span>Quitar de este teléfono</span></button>
       </div>
       <button class="link menuClose" onclick="toggleMenu(false)">Cerrar</button>
       </div>
     </div>
     <div id="waModal" class="overlay hidden" onclick="if (event.target === this) closeWaMenu()">
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="waTitle">
-      <p id="waTitle" style="font-size:18px;margin-top:4px"><b>💬 Avisos por WhatsApp</b></p>
+      <p id="waTitle" style="font-size:18px;margin-top:4px"><b class="ttl"><svg class="ic tic" aria-hidden="true"><use href="#i-chat"/></svg>Avisos por WhatsApp</b></p>
       <p class="muted" style="margin:-2px 0 12px">Después de registrar, Comitag te ofrece avisarles por WhatsApp a estas personas.</p>
       <div id="waList"></div>
       <button id="waEditBtn" style="width:100%;margin-top:14px" onclick="editWa()">＋ Agregar contactos</button>
@@ -1001,6 +1030,7 @@ async function load() {
     $("pet").textContent = "¡Hola!";
     $("err").classList.remove("warn");
     $("err").style.textAlign = "center";
+    $("err").insertAdjacentHTML("beforebegin", `<div class="empty home"><svg class="emptyArt" viewBox="0 0 120 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M30 70c-6-18 2-40 24-44 18-3 34 6 38 22 3 12-1 24-10 30"/><path d="M38 34c-10-8-20-6-22 4-2 9 6 14 12 10"/><path d="M82 30c8-9 19-8 21 2 1 9-7 13-13 9"/><circle cx="50" cy="52" r="2.2" fill="currentColor"/><circle cx="72" cy="52" r="2.2" fill="currentColor"/><path d="M58 62c2 3 6 3 8 0"/><path d="M61 59h4"/><path d="M26 82h70"/><path d="M40 82c0-6 4-9 9-9s9 3 9 9"/></g></svg></div>`);
     $("err").after($("pets"));
     $("err").textContent = getPets().length
       ? "Elige una mascota, o acerca tu celular a otro dispositivo Comitag."
@@ -1144,7 +1174,7 @@ function openNotifs() {
   const list = notifItems(), seen = notifSeen();
   const hasReply = list.some(x => x.reply);
   const when = d => d.toDateString() === todayKey() ? fmt(d) : d.toLocaleDateString("es-CL", { weekday: "short", day: "numeric", month: "short" }) + ", " + fmt(d);
-  openModal(`<p style="font-size:18px;margin-top:4px"><b>🔔 Notificaciones${hasReply ? "" : " de hoy"}</b></p>
+  openModal(`<p style="font-size:18px;margin-top:4px"><b class="ttl"><svg class="ic tic" aria-hidden="true"><use href="#i-bell"/></svg>Notificaciones${hasReply ? "" : " de hoy"}</b></p>
     <div class="nlist" style="margin-top:6px">${list.length ? list.map((x, i) => `<div class="ni${seen.has(x.key) ? "" : " new"}" role="button" tabindex="0" data-n="${i}"><span class="ic" aria-hidden="true">${x.ic}</span><div style="flex:1;min-width:0">
       <p class="nt">${esc(x.t)}</p><p class="nb">${esc(x.b)}</p>
       <div class="nh">${when(x.at)}</div></div><button class="hx nDel" data-del="${i}" title="Borrar" aria-label="Borrar esta notificación">✕</button></div>`).join("")
@@ -1369,7 +1399,7 @@ function tourSteps() {
     { el: many ? $("petRow") : $("photoBtn"), round: !many, pad: many ? 10 : 8, t: many ? "Sus fotos" : "Su foto", d: many ? "Toca la foto de cada mascota para ponerla o cambiarla." : "Toca la foto para ponerla o cambiarla." },
     { el: $("actions"), t: "Registra en un toque", d: "Cuando le des comida o cambies el agua, toca aquí. Toda la familia lo ve al instante." },
     { el: card("fT") && card("fT").parentElement, t: "¿Ya comió?", d: "Aquí ves cuándo comió y tomó agua por última vez, y quién se lo dio." },
-    { el: card("sched"), t: "Horarios y avisos", d: "Pon sus horarios de comida y toca 🔔 Avisarme: te llega un aviso si a alguien se le olvida." },
+    { el: card("sched"), t: "Horarios y avisos", d: "Pon sus horarios de comida y toca «Avisarme si se olvida»: te llega un aviso si a alguien se le olvida." },
     { el: $("menuBtn"), pad: 6, t: "Más opciones", d: "En el menú ☰ puedes invitar a tu familia con un QR, registrar solo con acercar el teléfono, configurar avisos por WhatsApp, cambiar el PIN y más." },
     { el: $("notifBtn"), pad: 6, t: "Notificaciones", d: "En la campana ves los avisos del día: si alguien olvidó una comida o hay novedades de Comitag. Se borran solas a las 00:00." },
     { t: "¡Listo! 🎉", d: "La próxima vez, acerca el teléfono al dispositivo Comitag y se abre esta página. Puedes ver este tutorial de nuevo en el menú ☰.", last: true },
@@ -1496,6 +1526,16 @@ function render() {
     return Date.now() >= to && miss.length ? { s: it.d, to, pets: miss.filter(Boolean) } : null;
   }).filter(Boolean);
   notifUpdate();
+  // Etiqueta de estado bajo el nombre: ya comió / le toca / pendiente
+  {
+    const chip = $("stChip"), PAWI = `<svg viewBox="28 30 64 54" aria-hidden="true"><g fill="currentColor"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg>`;
+    const nextSlot = items.find(it => it.d > Date.now());
+    let cls = "", txt = "";
+    if (missedToday.length) { cls = "warn"; txt = `Pendiente desde las ${fmt(missedToday[missedToday.length - 1].s)}`; }
+    else if (today.length) { cls = "ok"; txt = `${pets.length > 1 ? "Comieron" : "Ya comió"} · ${fmt(today[today.length - 1].t)}`; }
+    else if (nextSlot) { cls = "soon"; txt = `Le toca a las ${fmt(nextSlot.d)}`; }
+    chip.className = "stChip" + (txt ? " " + cls : " hidden"); chip.innerHTML = txt ? PAWI + esc(txt) : "";
+  }
   // Línea de tiempo: un punto por horario y las fotos de las mascotas que se encienden al comer
   const shortDiff = (t, slot) => { const m = Math.round((t - slot) / 60000); if (!m) return "a la hora";
     const a = Math.abs(m), h = Math.floor(a / 60), r = a % 60; return `${h ? `${h} h${r ? ` ${r}` : ""}` : `${a} min`} ${m < 0 ? "antes" : "después"}`; };
@@ -1530,7 +1570,7 @@ function render() {
       ${sum ? `<p class="tlSum">${sum}</p>` : ""}
       ${more && many ? `<div class="tlMore">${more}</div>` : ""}
     </div>`;
-  }).join("")}</div>` : `<p class="muted">Aún no hay horarios. Toca “Editar” para agregarlos.</p>`;
+  }).join("")}</div>` : `<div class="empty"><svg class="emptyArt sm" viewBox="0 0 120 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M30 70c-6-18 2-40 24-44 18-3 34 6 38 22 3 12-1 24-10 30"/><path d="M38 34c-10-8-20-6-22 4-2 9 6 14 12 10"/><path d="M82 30c8-9 19-8 21 2 1 9-7 13-13 9"/><circle cx="50" cy="52" r="2.2" fill="currentColor"/><circle cx="72" cy="52" r="2.2" fill="currentColor"/><path d="M58 62c2 3 6 3 8 0"/><path d="M61 59h4"/><path d="M26 82h70"/><path d="M40 82c0-6 4-9 9-9s9 3 9 9"/></g></svg><p class="muted">Aún no hay horarios.<br>Toca “Editar” para agregar a qué hora come.</p></div>`;
 
   // Cada vez que se marca la comida cuenta una sola vez, aunque sea para varias mascotas
   const events = e => new Set(e.map(x => x.created_at + "|" + x.who)).size;
@@ -2059,7 +2099,7 @@ function renderPets() {
   }
   nav.innerHTML = l.map(p =>
     `<a href="/p/${encodeURIComponent(p.code)}"${p.code === code ? ' class="on" aria-current="page"' : ""}>${esc(p.name)}</a>`
-  ).join("") + (asList && l.length ? `<button class="link" onclick="toggleEditPets()">✏️ Editar lista</button>` : "");
+  ).join("") + (asList && l.length ? `<button class="link" onclick="toggleEditPets()"><svg class="ic sic" aria-hidden="true"><use href="#i-pencil"/></svg>Editar lista</button>` : "");
 }
 let editingPets = false, confirmPet = null;
 function toggleEditPets() { editingPets = !editingPets; confirmPet = null; renderPets(); }
@@ -2483,7 +2523,7 @@ async function rpcPin(fn, args) {
 }
 function askPin(msg) {
   return new Promise(res => {
-    openModal(`<p style="font-size:18px;margin-top:4px"><b>🔒 PIN familiar</b></p>
+    openModal(`<p style="font-size:18px;margin-top:4px"><b class="ttl"><svg class="ic tic" aria-hidden="true"><use href="#i-lock"/></svg>PIN familiar</b></p>
       <p class="muted">Para hacer cambios en ${esc(plate.pet_name)} se necesita el PIN de la familia.</p>
       <input id="pinIn" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" style="margin-top:12px" aria-label="PIN">
       <p id="pinErr" class="muted warn" style="margin-top:8px">${esc(msg || "")}</p>
@@ -2517,7 +2557,7 @@ function openPinSettings() {
     <p id="pinErr" class="muted warn" style="margin-top:8px"></p>
     <div class="grid" style="margin-top:12px"><button onclick="closeModal()">${saved ? "Cerrar" : "Cancelar"}</button><button class="primary" id="pinSave">${saved ? "Cambiar PIN" : "Guardar"}</button></div>
     ${saved ? `<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px">
-      <p style="margin:0"><b>📧 Correo de recuperación</b></p>
+      <p style="margin:0"><b class="ttl"><svg class="ic tic" aria-hidden="true"><use href="#i-mail"/></svg>Correo de recuperación</b></p>
       <p id="pmHint" class="muted" style="margin-top:4px">Cargando…</p>
       <input id="pmMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="tucorreo@gmail.com" style="margin-top:8px">
       <button id="pmSave" style="width:100%;margin-top:8px">Guardar correo</button>
@@ -2672,7 +2712,7 @@ function autoSet(v) { try { v ? localStorage.setItem(autoKey(), JSON.stringify(v
 
 function openAuto() {
   const cfg = autoGet() || {}, pets = petsOf();
-  openModal(`<p style="font-size:18px;margin-top:4px"><b>📲 Registrar al acercar</b></p>
+  openModal(`<p style="font-size:18px;margin-top:4px"><b class="ttl"><svg class="ic tic" aria-hidden="true"><use href="#i-tap"/></svg>Registrar al acercar</b></p>
     ${document.querySelector("#setup .nfcA") ? document.querySelector("#setup .nfcA").outerHTML : ""}
     <p class="muted">Al acercar <b>este teléfono</b> al dispositivo Comitag se abre la página y se registra al instante. Si fue un error, toca <b>Deshacer</b> en el aviso de abajo.</p>
     <p class="muted" style="margin-top:8px">Si alguien ya le dio comida hace menos de ${AUTO_REPETIDA_MIN} min, te avisa y no registra nada.</p>
@@ -2853,7 +2893,7 @@ async function autoSave(kind, sel, extra) {
 async function openInvite() {
   const url = `${location.origin}/p/${code}`, pet = plate.pet_name;
   const text = `Registra aquí cuándo le das comida a ${pet} 🐾`;
-  openModal(`<p style="font-size:18px;margin-top:4px"><b>👨‍👩‍👧 Invitar a la familia</b></p>
+  openModal(`<p style="font-size:18px;margin-top:4px"><b class="ttl"><svg class="ic tic" aria-hidden="true"><use href="#i-fam"/></svg>Invitar a la familia</b></p>
     <p class="muted">Que escaneen este código con la cámara del celular, o compárteles el link. Así ven a ${esc(pet)} sin acercarse al plato.</p>
     <div class="qr" id="qrBox"><span class="muted">Cargando…</span></div>
     <p class="muted" style="text-align:center;overflow-wrap:anywhere;font-size:12px">${esc(url)}</p>
@@ -2915,7 +2955,7 @@ function bellUI() {
   const on = bellOn();
   $("bellBtn").classList.toggle("hidden", !(plate.schedule || []).length && !on);
   $("bellBtn").classList.toggle("on", on); $("bellBtn").setAttribute("aria-checked", on);
-  $("bellLbl").textContent = "🔔 Avisarme si se olvida";
+  $("bellLbl").textContent = "Avisarme si se olvida";
 }
 async function toggleBell() {
   const say = t => { $("bellMsg").textContent = t; $("bellMsg").classList.remove("hidden"); };
@@ -3041,7 +3081,7 @@ async function sendMsg(kind, body, reply) {
   return r.data === "ok" ? true : "No se pudo enviar. Intenta de nuevo.";
 }
 async function openHelp() {
-  openModal(`<p style="font-size:18px;margin-top:4px"><b>🆘 Contacto y ayuda</b></p>
+  openModal(`<p style="font-size:18px;margin-top:4px"><b class="ttl"><svg class="ic tic" aria-hidden="true"><use href="#i-help"/></svg>Contacto y ayuda</b></p>
     <p class="muted">¿Tienes un problema o una duda? Escríbenos.</p>
     <div id="hpDirect" style="margin-top:12px"></div>
     <p class="eLbl" style="margin-top:14px">O cuéntanos aquí qué pasó</p>
@@ -3072,7 +3112,7 @@ async function openHelp() {
 
 // ================= Datos de la mascota (dueño, dirección y teléfono) =================
 async function openPetInfo() {
-  openModal(`<p style="font-size:18px;margin-top:4px"><b>🪪 Datos de la mascota</b></p><p class="muted" id="piLoad" style="margin-top:10px">Cargando…</p>`);
+  openModal(`<p style="font-size:18px;margin-top:4px"><b class="ttl"><svg class="ic tic" aria-hidden="true"><use href="#i-id"/></svg>Datos de la mascota</b></p><p class="muted" id="piLoad" style="margin-top:10px">Cargando…</p>`);
   const r = await rpcPin("get_pet_info", { p_code: code });
   if (!$("piLoad")) return;
   if (r.error) {
@@ -3096,7 +3136,7 @@ function showPetInfo(info) {
   const row = (ic, lbl, val, none) => `<div class="piRow"><i class="mi">${ic}</i><span><small>${lbl}</small><b class="${val ? "" : "none"}">${val ? esc(val) : none}</b></span></div>`;
   const empty = !info.owner && !info.address && !ph && !info.loc;
   const okC = consentOk(info);
-  openModal(`<p style="font-size:18px;margin-top:4px"><b>🪪 Datos de la mascota</b></p>
+  openModal(`<p style="font-size:18px;margin-top:4px"><b class="ttl"><svg class="ic tic" aria-hidden="true"><use href="#i-id"/></svg>Datos de la mascota</b></p>
     ${empty ? `<p class="muted" style="margin-top:4px">Guarda aquí los datos del dueño para tenerlos siempre a mano.</p>` : ""}
     <div class="piList">
       ${row("🐾", many ? "Mascotas" : "Mascota", petInfoNames(), "Sin nombre")}
@@ -3108,7 +3148,7 @@ function showPetInfo(info) {
     ${!empty && okC ? `<p class="muted" style="font-size:12px;margin-top:10px">👀 Quien encuentre a tu mascota (sin PIN) ve: ${esc(["la mascota", showOf(info).owner && info.owner ? "tu nombre" : "", showOf(info).phone && ph ? "tu teléfono" : "", showOf(info).address && info.address ? "tu dirección" : ""].filter(Boolean).join(", "))}.</p>` : ""}
     ${!empty && okC ? `<p class="muted" style="font-size:12px;margin-top:6px">🔒 Consentimiento del dueño dado el ${esc(new Date(info._consent.at).toLocaleDateString("es-CL"))} (Ley 21.719). <a href="#" id="piRevoke">Retirar consentimiento</a></p>` : ""}
     ${!empty && !okC ? `<p class="muted warn" style="font-size:13px;margin-top:10px">⚠️ Falta el consentimiento del dueño para guardar estos datos (Ley 21.719).</p><button class="primary" id="piGive" style="width:100%;margin-top:8px">🔒 Dar consentimiento</button>` : ""}
-    <div class="grid" style="margin-top:14px"><button onclick="closeModal()">Cerrar</button><button class="primary" id="piEdit">${empty ? "Agregar datos" : "✏️ Editar"}</button></div>`);
+    <div class="grid" style="margin-top:14px"><button onclick="closeModal()">Cerrar</button><button class="primary" id="piEdit">${empty ? "Agregar datos" : "Editar"}</button></div>`);
   $("piEdit").onclick = () => editPetInfo(info);
   if ($("piRevoke")) $("piRevoke").onclick = e => { e.preventDefault(); revokeConsent(info); };
   if ($("piGive")) $("piGive").onclick = async () => {
@@ -3127,7 +3167,7 @@ async function askConsent() {
   let r = {}; try { r = await db.rpc("get_contact"); } catch {}
   const mail = r && !r.error && r.data && MAIL_RE.test(String(r.data.contact_email || "")) ? String(r.data.contact_email) : "";
   return new Promise(res => {
-    openModal(`<p style="font-size:18px;margin-top:4px"><b>🔒 Tu consentimiento</b></p>
+    openModal(`<p style="font-size:18px;margin-top:4px"><b class="ttl"><svg class="ic tic" aria-hidden="true"><use href="#i-lock"/></svg>Tu consentimiento</b></p>
       <p class="muted" style="margin-top:6px">Antes de guardar, necesitamos tu autorización según la <b>Ley 21.719</b> de Protección de Datos Personales.</p>
       <div class="consentBox">
         <p><b>Qué datos:</b> nombre del dueño, dirección (con el punto que marques en el mapa) y teléfono.</p>
@@ -3247,7 +3287,7 @@ function revokeConsent(info) {
   };
 }
 function editPetInfo(info) {
-  openModal(`<p style="font-size:18px;margin-top:4px"><b>🪪 Datos de la mascota</b></p>
+  openModal(`<p style="font-size:18px;margin-top:4px"><b class="ttl"><svg class="ic tic" aria-hidden="true"><use href="#i-id"/></svg>Datos de la mascota</b></p>
     <p class="muted" style="margin-top:4px">${esc(petInfoNames()) || "Tu mascota"} · el nombre se cambia tocándolo en la página.</p>
     <p class="eLbl" style="margin-top:14px">Nombre del dueño</p>
     <input id="piOwner" maxlength="40" autocomplete="name" placeholder="Ej: Daniel Pérez" value="${esc(info.owner || "")}" style="margin-top:6px">
@@ -3286,7 +3326,7 @@ function editPetInfo(info) {
     if (hasData && !consentOk(info)) {
       if (!await askConsent()) { editPetInfo({ ...info, ...next }); $("piErr").textContent = "Sin tu consentimiento no podemos guardar estos datos."; return; }
       withConsent = true;
-      openModal(`<p style="font-size:18px;margin-top:4px"><b>🪪 Datos de la mascota</b></p><p class="muted" style="margin-top:10px">Guardando…</p>`);
+      openModal(`<p style="font-size:18px;margin-top:4px"><b class="ttl"><svg class="ic tic" aria-hidden="true"><use href="#i-id"/></svg>Datos de la mascota</b></p><p class="muted" style="margin-top:10px">Guardando…</p>`);
     } else { $("piOk").disabled = true; $("piErr").textContent = "Guardando…"; }
     let r = await savePetInfo(next, withConsent);
     if (!r.ok && r.needConsent && !withConsent) {            // el consentimiento se retiró desde otro teléfono
@@ -3451,7 +3491,7 @@ async function forgotPin() {
     $("gateErr").textContent = "Este plato no tiene correo de recuperación. Pídele a alguien de la familia que lo vea en su teléfono: menú ☰ → Ver o cambiar PIN.";
     return;
   }
-  openModal(`<p style="font-size:18px;margin-top:4px"><b>📧 Recuperar el PIN</b></p>
+  openModal(`<p style="font-size:18px;margin-top:4px"><b class="ttl"><svg class="ic tic" aria-hidden="true"><use href="#i-mail"/></svg>Recuperar el PIN</b></p>
     <p class="muted">Te enviaremos un enlace a <b>${esc(h.data)}</b> para crear un PIN nuevo. Sirve una sola vez y vence en 1 hora.</p>
     <p id="fpMsg" class="muted" style="margin-top:8px"></p>
     <div class="grid" style="margin-top:14px" id="fpBtns"><button onclick="closeModal()">Cancelar</button><button class="primary" id="fpSend">Enviar correo</button></div>`);
