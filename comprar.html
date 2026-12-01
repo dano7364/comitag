@@ -27,7 +27,7 @@ h2{font-size:clamp(28px,5vw,42px);font-weight:800}
 h3{font-size:19px;font-weight:700}
 .lead{font-size:clamp(18px,2.3vw,21px);color:var(--text2);margin:16px 0 0}
 .eyebrow{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
-section{padding:72px 0}
+section{padding:72px 0;scroll-margin-top:62px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:700;font-size:17px;border-radius:99px;padding:15px 26px;border:none;cursor:pointer;text-decoration:none;transition:transform .15s}
 .btn:active{transform:scale(.97)}
 .btn.ink{background:var(--ink);color:var(--on-ink)}
@@ -382,6 +382,17 @@ footer .brand{justify-content:center;margin-bottom:10px;color:var(--text)}
 <div class="mbar" id="mbar"><div><b>Comitag</b><small>$14.990 · sin mensualidad</small></div><a href="#pedido">Comprar</a></div>
 
 <script>
+// Siempre empezar arriba: sin recordar la posición ni saltar por un #pedido viejo en la dirección
+try { history.scrollRestoration = "manual"; } catch {}
+if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+scrollTo(0, 0);
+addEventListener("load", () => scrollTo(0, 0));
+// Los botones bajan a su sección sin cambiar la dirección
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  const t = document.querySelector(a.getAttribute("href")); if (!t) return;
+  e.preventDefault(); t.scrollIntoView({ behavior: "smooth", block: "start" });
+});
 const SB = "https://nwenbwkpvmfozzfwjsuq.supabase.co", KEY = "sb_publishable_bo4ntmZshkQk9lSiadueKg_ANPjpuRa";
 const $ = id => document.getElementById(id);
 const clp = n => "$" + n.toLocaleString("es-CL");
