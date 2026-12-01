@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Comitag</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='42' fill='none' stroke='%232563eb' stroke-width='10'/%3E%3Cg fill='%232563eb'%3E%3Cellipse cx='60' cy='70' rx='13' ry='11'/%3E%3Ccircle cx='42' cy='55' r='6.5'/%3E%3Ccircle cx='52' cy='43.5' r='6.5'/%3E%3Ccircle cx='68' cy='43.5' r='6.5'/%3E%3Ccircle cx='78' cy='55' r='6.5'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cstyle%3E.b%7Bfill:%23141414%7D%40media %28prefers-color-scheme:dark%29%7B.b%7Bfill:%232a4fd6%7D%7D%3C/style%3E%3Ccircle class='b' cx='60' cy='60' r='58'/%3E%3Ccircle cx='60' cy='60' r='38' fill='none' stroke='%23f4f4f4' stroke-width='8'/%3E%3Cg fill='%23f4f4f4' transform='translate%2813.2 9.6%29 scale%28.78%29'%3E%3Cellipse cx='60' cy='70' rx='13' ry='11'/%3E%3Ccircle cx='42' cy='55' r='6.5'/%3E%3Ccircle cx='52' cy='43.5' r='6.5'/%3E%3Ccircle cx='68' cy='43.5' r='6.5'/%3E%3Ccircle cx='78' cy='55' r='6.5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/icon.png?v=2">
 <meta name="apple-mobile-web-app-title" content="Comitag">
 <meta name="theme-color" content="#f4f3ef">
 <link rel="manifest" href="/manifest.json">
@@ -15,7 +15,9 @@ try { const t = localStorage.getItem("comitag_tema"); if (t === "light" || t ===
 </script>
 <style>
 /* Colores del colgante real: cuerpo negro y relieve azul rey */
-:root{--cuerpo:#141414;--rey:#2a4fd6}
+:root{--cuerpo:#141414;--rey:#2a4fd6;--logo:#141414}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--logo:#2a4fd6}}
+:root[data-theme=dark]{--logo:#2a4fd6}
 :root{--bg:#f4f3ef;--card:#fff;--text:#222;--muted:#777;--line:#eee;--border:#ccc;--chip:#e2dfd8;--blue:#2563eb;--on-blue:#fff;
 --ok-bg:#dcfce7;--ok:#166534;--pend-bg:#fef3c7;--pend:#92400e;--warn:#b45309;--red:#b91c1c;--red-border:#fecaca;--danger:#dc2626;
 --off-bg:#eef2ff;--off:#3730a3;--brand:#a29d92;--photo-bg:#e7e5df;--shadow:rgba(0,0,0,.12);--scrim:rgba(20,18,14,.45);--wa-text:#128c4b;color-scheme:light}
@@ -673,12 +675,13 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 .modal,.overlay,.consentBox,.menuList{overflow-x:hidden;overscroll-behavior-x:none}
 .modal,.consentBox{touch-action:pan-y pinch-zoom}
 .menuList button{box-sizing:border-box;width:100%}
+.modal{overscroll-behavior-y:contain}
 </style>
 </head>
 <body>
 <main>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-bowl" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15h24a12 9 0 0 1-24 0z"/><path d="M9 25h14"/><circle cx="12" cy="11" r="1.6"/><circle cx="17" cy="9.5" r="1.6"/><circle cx="21.5" cy="11.5" r="1.6"/></g></symbol><symbol id="i-drop" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4c5 6.5 8 10.5 8 15a8 8 0 0 1-16 0c0-4.5 3-8.5 8-15z"/><path d="M12.5 19.5a3.5 3.5 0 0 0 3 3.3"/></g></symbol><symbol id="i-tap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M3 9a6 6 0 0 0 0 6M21 9a6 6 0 0 1 0 6"/></g></symbol><symbol id="i-id" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M15 10h3M15 13.5h3"/></g></symbol><symbol id="i-fam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><circle cx="17" cy="9" r="2.3"/><path d="M15.5 14.6c2.3-.4 4.2.9 5 3.4"/></g></symbol><symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></g></symbol><symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18.5 5.3 15A7.5 7.5 0 1 1 9 18.7z"/><path d="M9 11.5h.01M12.5 11.5h.01M16 11.5h.01"/></g></symbol><symbol id="i-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></g></symbol><symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></g></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17h6M10 20.5h4"/><path d="M8.5 14.5A6 6 0 1 1 15.5 14.5c-.6.6-1 1.4-1 2.5h-5c0-1.1-.4-1.9-1-2.5z"/></g></symbol><symbol id="i-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.8c0 1.7-2.4 2-2.4 3.6"/><path d="M12 16.8h.01"/></g></symbol><symbol id="i-theme" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></g></symbol><symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M10 4h4M6.5 7l.9 12a1.5 1.5 0 0 0 1.5 1.4h6.2a1.5 1.5 0 0 0 1.5-1.4L17.5 7"/><path d="M10 11v6M14 11v6"/></g></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></g></symbol><symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/></g></symbol></defs></svg>
-  <div class="brand">COMITAG<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="#141414"/><circle cx="60" cy="60" r="38" fill="none" stroke="#f4f4f4" stroke-width="8"/><g fill="#f4f4f4" transform="translate(13.2 9.6) scale(.78)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg></div>
+  <div class="brand">COMITAG<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" style="fill:var(--logo,#141414)"/><circle cx="60" cy="60" r="38" fill="none" stroke="#f4f4f4" stroke-width="8"/><g fill="#f4f4f4" transform="translate(13.2 9.6) scale(.78)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg></div>
   <div id="maintBar" class="maint hidden" role="status"><span aria-hidden="true">🚧</span><span id="maintText"></span></div>
   <nav id="pets" class="pets hidden" aria-label="Mis mascotas"></nav>
   <div id="photoBox" class="photoBox hidden">
@@ -3332,6 +3335,30 @@ function toggleMenu(open) {
   $("menuBtn").setAttribute("aria-expanded", show);
   $("menuBtn").classList.toggle("open", show);
 }
+// ---- Con una ventana o el menú abiertos, la página de atrás queda quieta (también en iPhone) ----
+(() => {
+  let locked = false, y = 0;
+  const html = document.documentElement, b = document.body;
+  const sync = () => {
+    const open = !!document.querySelector(".overlay:not(.hidden), .mapPick");
+    if (open && !locked) {
+      locked = true; y = window.scrollY;
+      Object.assign(b.style, { position: "fixed", top: `-${y}px`, left: "0", right: "0", width: "100%" });
+      html.style.overscrollBehavior = "none";
+    } else if (!open && locked) {
+      locked = false;
+      Object.assign(b.style, { position: "", top: "", left: "", right: "", width: "" });
+      html.style.overscrollBehavior = "";
+      window.scrollTo(0, y);
+    }
+  };
+  new MutationObserver(sync).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+  // Si se toca el fondo oscuro (fuera de la ventana), no se mueve nada
+  document.addEventListener("touchmove", e => {
+    if (!locked) return;
+    if (!e.target.closest(".modal, .consentBox, .mapPick")) e.preventDefault();
+  }, { passive: false });
+})();
 function menuDo(fn) { toggleMenu(false); fn(); }
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("menuSheet").classList.contains("hidden")) toggleMenu(false); });
 
@@ -3802,7 +3829,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && re
 // Al volver (mascota ya configurada): huellitas hasta su foto. Una vez por sesión.
 const INTRO_SEEN = "comitag_intro_visto", INTRO_SES = "comitag_hola_sesion";
 const reduceMotion = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } };
-const introLogo = `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="#141414"/><circle cx="60" cy="60" r="38" fill="none" stroke="#f4f4f4" stroke-width="8"/><g fill="#f4f4f4" transform="translate(13.2 9.6) scale(.78)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg>`;
+const introLogo = `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" style="fill:var(--logo,#141414)"/><circle cx="60" cy="60" r="38" fill="none" stroke="#f4f4f4" stroke-width="8"/><g fill="#f4f4f4" transform="translate(13.2 9.6) scale(.78)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg>`;
 // Colgante en 3D: n capas negras apiladas (el canto), cara con el relieve azul rey, reverso liso y un reflejo
 function coin3d(face, thick) {
   const m = face.match(/<svg[^>]*>/)[0];
