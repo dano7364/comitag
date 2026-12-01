@@ -760,6 +760,7 @@ input,select,textarea{font-size:max(16px,1em)}
   <section id="found" class="card hidden"></section>
 
   <section id="gate" class="card hidden">
+    <button class="link hidden" id="gateBack" onclick="gateBackToCard()" style="display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:15px;color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver a la ficha</button>
     <p style="font-size:18px;margin-top:2px"><b id="gateTitle"></b></p>
     <p id="gateText" class="muted"></p>
     <input id="gatePin" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="PIN" style="margin-top:14px">
@@ -772,6 +773,7 @@ input,select,textarea{font-size:max(16px,1em)}
     <button class="primary" id="gateBtn" onclick="submitGate()" style="margin-top:8px"></button>
     <button class="link hidden" id="gateForgot" onclick="forgotPin()" style="display:block;margin:12px auto 0">¿Olvidaste el PIN?</button>
     <button class="link" onclick="openHelp()" style="display:block;margin:6px auto 0;font-size:14px;color:var(--muted)">¿Necesitas ayuda? Contáctanos</button>
+    <button class="hidden" id="gateBack2" onclick="gateBackToCard()" style="width:100%;margin-top:14px">No soy de la familia · Volver</button>
     <p id="gateHint" class="muted" style="margin-top:12px;font-size:12px"></p>
   </section>
 
@@ -3669,11 +3671,29 @@ async function showFound(mode = "enter") {
       ${ph || mapUrl(c) ? `<div class="piActs">${ph ? `<a class="btnlike" href="tel:+${esc(ph)}">📞 Llamar</a><a class="btnlike" href="https://wa.me/${esc(ph)}?text=${encodeURIComponent(`Hola, encontré a ${pets.join(" y ")} (Comitag).`)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ""}${mapUrl(c) ? `<a class="btnlike" href="${esc(mapUrl(c))}" target="_blank" rel="noopener">🗺️ Mapa</a>` : ""}</div>` : ""}`
       : `<p class="muted" style="text-align:center;margin-top:6px">Su familia registra aquí cuándo come.</p>`}
     <button class="link" id="fdPin" style="display:block;margin:16px auto 0">🔒 Soy de la familia · ${mode === "create" ? "Crear el PIN familiar" : "Entrar con el PIN"}</button>`;
-  $("fdPin").onclick = () => { box.classList.add("hidden"); showGate(mode); };
+  $("fdPin").onclick = () => {
+    box.classList.add("hidden"); showGate(mode, "", true);
+    // Así el gesto o botón «atrás» del teléfono también vuelve a la ficha
+    try { history.pushState({ comitagGate: 1 }, ""); } catch {}
+  };
 }
 let gateMode = "enter";
-function showGate(mode, msg) {
+// Si entró a «Soy de la familia» desde la ficha por error, puede volver
+let gateFromCard = false;
+function gateBackToCard() {
+  if (!gateFromCard) return;
+  gateFromCard = false;
+  $("gate").classList.add("hidden");
+  ["gateBack", "gateBack2"].forEach(id => $(id).classList.add("hidden"));
+  $("gateErr").textContent = "";
+  showFound(gateMode === "create" ? "create" : "enter");
+  window.scrollTo(0, 0);
+}
+window.addEventListener("popstate", () => { if (gateFromCard && !$("gate").classList.contains("hidden")) gateBackToCard(); });
+function showGate(mode, msg, fromCard = false) {
   gateMode = mode;
+  gateFromCard = !!fromCard;
+  ["gateBack", "gateBack2"].forEach(id => $(id) && $(id).classList.toggle("hidden", !fromCard));
   if ($("found")) $("found").classList.add("hidden");
   $("petView").classList.remove("multi");
   const pet = plate.pet_name;
@@ -3712,10 +3732,10 @@ async function submitGate() {
     return;
   }
   if (r.data === "PIN bloqueado") { $("gateErr").textContent = "Demasiados intentos. Espera 15 minutos."; return; }
-  if (gateMode === "reset" && r.data !== "ok") { showGate("enter", "Este enlace ya se usó o venció. Si lo necesitas, pide otro con “¿Olvidaste el PIN?”."); return; }
+  if (gateMode === "reset" && r.data !== "ok") { showGate("enter", "Este enlace ya se usó o venció. Si lo necesitas, pide otro con “¿Olvidaste el PIN?”.", gateFromCard); return; }
   if (r.data !== "ok") {
     // Al crear: si otro familiar ya creó un PIN justo antes, hay que escribir ese
-    if (gateMode === "create") { showGate("enter", "Alguien de la familia ya creó el PIN. Escríbelo para entrar."); return; }
+    if (gateMode === "create") { showGate("enter", "Alguien de la familia ya creó el PIN. Escríbelo para entrar.", gateFromCard); return; }
     $("gateErr").textContent = "PIN incorrecto. Intenta de nuevo.";
     $("gatePin").value = ""; $("gatePin").focus();
     return;
