@@ -2964,6 +2964,7 @@ function bellUI() {
 }
 async function toggleBell() {
   const say = t => { $("bellMsg").textContent = t; $("bellMsg").classList.remove("hidden"); };
+  const sayH = h => { $("bellMsg").innerHTML = h; $("bellMsg").classList.remove("hidden"); $("bellMsg").scrollIntoView({ behavior: "smooth", block: "center" }); };
   if (bellOn()) {
     try {
       const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
@@ -2976,17 +2977,36 @@ async function toggleBell() {
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || typeof Notification === "undefined")
     return say("Este navegador no permite avisos. Prueba con Chrome o Safari actualizados.");
   if (!navigator.onLine) return say("Necesitas internet para activar los avisos.");
-  const perm = await Notification.requestPermission();
-  if (perm !== "granted") return say("No se activaron: hay que permitir las notificaciones de Comitag en los ajustes del teléfono.");
+  const lock = isAndroid ? "Toca el <b>candado</b> (o los controles) junto a la dirección → <b>Permisos</b> → <b>Notificaciones</b> → <b>Permitir</b>, y vuelve a tocar este botón."
+    : "Ajustes → Notificaciones → Comitag → Permitir.";
+  if (Notification.permission === "denied")
+    return sayH(`Las notificaciones están <b>bloqueadas</b> para Comitag en este teléfono. ${lock}`);
+  let perm;
+  try { perm = await Notification.requestPermission(); } catch { perm = Notification.permission; }
+  if (perm === "denied") return sayH(`Se tocó <b>Bloquear</b>. ${lock}`);
+  if (perm !== "granted") return sayH(`El teléfono no mostró la pregunta o se cerró sin responder. ${isAndroid ? "En Chrome a veces aparece solo una campanita tachada en la barra de dirección: tócala y elige <b>Permitir</b>. Si no, " + lock.charAt(0).toLowerCase() + lock.slice(1) : lock}`);
   try {
-    const reg = await navigator.serviceWorker.ready;
-    const sub = (await reg.pushManager.getSubscription())
-      || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC) });
+    // A veces el servicio en segundo plano tarda en quedar listo la primera vez
+    const reg = await Promise.race([navigator.serviceWorker.ready,
+      new Promise((_, no) => setTimeout(() => no(new Error("sw-timeout")), 10000))]);
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      try { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC) }); }
+      catch (e) {
+        console.error(e);
+        return sayH(isAndroid
+          ? "Este teléfono no pudo registrarse para recibir avisos. Suele pasar si <b>Google Play Services</b> está desactivado o desactualizado (por ejemplo, en algunos Huawei), o si se abrió en un navegador que no es <b>Chrome</b>. Abre comitag.vercel.app en Chrome e inténtalo de nuevo."
+          : "Este teléfono no pudo registrarse para recibir avisos. Intenta de nuevo en un rato.");
+      }
+    }
     const r = await rpcP("save_push", { p_code: code, p_sub: sub.toJSON() });
     const error = r.error || (pinStatus(r) ? { code: "PIN" } : null);
     if (error) return say(error.code === "PGRST202" ? "Falta configurar los avisos en Supabase (parte 2)." : "No se pudo activar. Intenta de nuevo.");
     lsSet(bellKey(), true); bellUI();
-  } catch (e) { console.error(e); say("No se pudo activar los avisos en este teléfono."); }
+  } catch (e) {
+    console.error(e);
+    say(e && e.message === "sw-timeout" ? "La página todavía se está preparando. Recárgala y vuelve a tocar el botón." : "No se pudo activar los avisos en este teléfono.");
+  }
 }
 
 // ================= Guía para activar las notificaciones (iPhone / Android) =================
