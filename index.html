@@ -202,9 +202,16 @@ input{font-size:16px;padding:12px;width:100%;box-sizing:border-box;border:1px so
 #intro.back .iT2{top:300px;animation:iRise .45s 1.35s ease-out forwards}
 #intro .iSt{position:absolute;left:24px;right:24px;top:342px;border-radius:16px;padding:12px 14px;text-align:center;font-size:15px;font-weight:600;opacity:0;animation:iRise .45s .05s ease-out forwards}
 #intro .iSt.ok{background:rgba(27,175,122,.14);color:#12805a}#intro .iSt.no{background:rgba(233,160,0,.16);color:#9a6400}
-#intro .iGo{position:absolute;left:50%;top:345px;width:64px;height:64px;margin-left:-32px;border-radius:50%;border:none;padding:0;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;box-shadow:0 8px 22px rgba(47,107,255,.35)}
+#intro .iGo{position:absolute;left:50%;top:345px;width:64px;height:64px;margin-left:-32px;border-radius:50%;border:none!important;padding:0;background:var(--blue)!important;color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;
+  -webkit-appearance:none;appearance:none;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;transition:none!important;-webkit-tap-highlight-color:transparent;overflow:visible}
+#intro .iGo::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 0 rgba(47,107,255,.45);animation:iPulse 1.8s 1s ease-out infinite}
+@keyframes iPulse{0%{box-shadow:0 0 0 0 rgba(47,107,255,.45)}100%{box-shadow:0 0 0 16px rgba(47,107,255,0)}}
+#intro .iGo svg{animation:iNudge 1.4s .6s ease-in-out infinite}
+#intro .iType{position:absolute;left:12px;right:12px;top:128px;text-align:center;font-size:22px;font-weight:700;line-height:1.3;color:var(--text);min-height:58px}
+#intro .iType .cur{display:inline-block;width:2px;height:1.05em;margin-left:2px;vertical-align:-3px;background:var(--blue);animation:iBlink .9s steps(1) infinite}
+@keyframes iBlink{50%{opacity:0}}
 #intro .iGo svg{width:30px;height:30px}
-#intro.ready .iGo{pointer-events:auto;animation:iRise .45s ease-out forwards,iNudge 1.4s .6s ease-in-out infinite}
+#intro.ready .iGo{pointer-events:auto;animation:iRise .45s ease-out forwards}
 #intro .iGoTxt{position:absolute;left:0;right:0;top:418px;text-align:center;font-size:13px;color:var(--muted);opacity:0}
 #intro.ready .iGoTxt{animation:iFade .4s .3s forwards}
 @keyframes iNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}
@@ -3705,8 +3712,8 @@ function skipToArrow(o) {
   o.querySelectorAll("*").forEach(e => { e.style.animationDuration = "0s"; e.style.animationDelay = "0s"; });
   o.querySelectorAll(".iPhone,.iRing,.iLogo").forEach(e => e.style.opacity = "0");
   o.querySelectorAll(".iWm,.iT1,.iT2").forEach(e => { e.style.animation = "none"; e.style.opacity = "1"; });
-  introReady();
-  o.querySelectorAll(".iGo,.iGoTxt").forEach(e => { e.style.animationDuration = ""; e.style.animationDelay = ""; });
+  introReady(); introType(true);
+  o.querySelectorAll(".iGo,.iGoTxt,.iGo svg").forEach(e => { e.style.animationDuration = ""; e.style.animationDelay = ""; });
 }
 function introEnd() {
   const o = $("intro"); if (!o || o.classList.contains("bye")) return;
@@ -3720,21 +3727,36 @@ function introShow(cls, html, ms) {
   document.body.appendChild(o);
   try { sessionStorage.setItem(INTRO_SES, "1"); } catch {}
   introTimer = ms ? setTimeout(introEnd, ms) : setTimeout(introReady, 3000);
+  if (cls === "first") typeTimer = setTimeout(() => introType(false), 2700);
   return true;
 }
 function introFirst() {
   try { if (localStorage.getItem(INTRO_SEEN)) return false; localStorage.setItem(INTRO_SEEN, "1"); } catch { return false; }
   return introShow("first", `<div class="iWm">COMITAG${introLogo}</div><div class="iRing"></div><div class="iRing r2"></div>
     <div class="iLogo">${introLogo}</div><div class="iPhone"></div>
-    <div class="iT1">¡Hola!</div><div class="iT2">${code ? "Bienvenido a Comitag" : "Registra su comida con un solo toque"}</div>
+    <div class="iType" id="iType"></div>
+    <div class="iT1">¡Hola!</div><div class="iT2">Bienvenido a Comitag</div>
     <button class="iGo" id="iGo" aria-label="Comenzar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     <div class="iGoTxt">${code ? "Toca para comenzar" : "Toca para comenzar"}</div>`, 0);
 }
 // Al final de la bienvenida aparece la flecha; al tocarla, huellitas caminan y destapan la página
 function introReady() { const o = $("intro"); if (o && o.classList.contains("first")) o.classList.add("ready"); }
+// "Registra tu comida con tan solo un Tap" se escribe letra por letra en el espacio libre
+const INTRO_PHRASE = "Registra tu comida con tan solo un Tap";
+let typeTimer = null;
+function introType(instant) {
+  const el = $("iType"); if (!el) return;
+  clearTimeout(typeTimer);
+  let i = instant ? INTRO_PHRASE.length : 0;
+  const tick = () => {
+    el.innerHTML = esc(INTRO_PHRASE.slice(0, i)) + '<span class="cur"></span>';
+    if (i++ < INTRO_PHRASE.length) typeTimer = setTimeout(tick, INTRO_PHRASE[i - 1] === " " ? 40 : 65);
+  };
+  tick();
+}
 function introWalk() {
   const o = $("intro"); if (!o || o.classList.contains("walk")) return;
-  clearTimeout(introTimer);
+  clearTimeout(introTimer); introType(true);
   o.classList.add("ready", "walk");
   const w = document.createElement("div"); w.id = "introWalk";
   const W = innerWidth, H = innerHeight, n = Math.max(7, Math.round(W / 55));
