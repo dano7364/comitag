@@ -185,7 +185,7 @@ input{font-size:16px;padding:12px;width:100%;box-sizing:border-box;border:1px so
 @keyframes introOut{to{opacity:0;transform:scale(1.04)}}
 #intro .iStage{position:absolute;left:50%;top:44%;width:320px;height:440px;margin:-220px 0 0 -160px;overflow:hidden}
 #intro .iWm{position:absolute;left:0;right:0;top:30px;display:flex;justify-content:center;align-items:center;gap:10px;letter-spacing:9px;font-size:24px;font-weight:600;color:var(--muted);opacity:0;padding-left:9px}
-#intro .iWm svg{width:38px;height:38px}
+#intro .iWm svg{width:34px;height:34px}
 #intro .iLogo{position:absolute;left:50%;top:104px;width:104px;height:130px;margin-left:-52px;z-index:2;perspective:600px}
 #intro .iLogo .c3d{transform:rotateY(-25deg) rotateX(8deg)}
 #intro.first .iLogo .c3d{animation:iCoin 1.25s .05s cubic-bezier(.2,.7,.25,1) forwards}
@@ -273,7 +273,7 @@ input{font-size:16px;padding:12px;width:100%;box-sizing:border-box;border:1px so
 .add{margin:4px 0 12px}
 .brand{text-align:center;font-size:12px;font-weight:600;letter-spacing:.42em;color:var(--brand);margin:10px 0 4px;padding-left:.42em}
 .brand{display:flex;align-items:center;justify-content:center}
-.brand .logo{width:22px;height:22px;margin-left:2px}
+.brand .logo{width:20px;height:20px;margin-left:3px}
 .pets{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}
 .pets a{text-decoration:none;font-size:14px;padding:7px 14px;border-radius:999px;background:var(--card);color:var(--text);border:1px solid var(--chip)}
 .pets a.on{background:var(--blue);color:var(--on-blue);border-color:var(--blue)}
@@ -628,7 +628,7 @@ body::before{animation:drift 28s ease-in-out infinite alternate;will-change:tran
 </head>
 <body>
 <main>
-  <div class="brand">COMITAG</div>
+  <div class="brand">COMITAG<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="#141414"/><circle cx="60" cy="60" r="38" fill="none" stroke="#2a4fd6" stroke-width="8"/><g fill="#2a4fd6" transform="translate(13.2 9.6) scale(.78)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg></div>
   <div id="maintBar" class="maint hidden" role="status"><span aria-hidden="true">🚧</span><span id="maintText"></span></div>
   <nav id="pets" class="pets hidden" aria-label="Mis mascotas"></nav>
   <div id="photoBox" class="photoBox hidden">
@@ -3749,7 +3749,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && re
 // Al volver (mascota ya configurada): huellitas hasta su foto. Una vez por sesión.
 const INTRO_SEEN = "comitag_intro_visto", INTRO_SES = "comitag_hola_sesion";
 const reduceMotion = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } };
-const introLogo = `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="var(--cuerpo)"/><circle cx="60" cy="60" r="38" fill="none" stroke="var(--rey)" stroke-width="8"/><g fill="var(--rey)" transform="translate(13.2 9.6) scale(.78)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg>`;
+const introLogo = `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="#141414"/><circle cx="60" cy="60" r="38" fill="none" stroke="#2a4fd6" stroke-width="8"/><g fill="#2a4fd6" transform="translate(13.2 9.6) scale(.78)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg>`;
 // Colgante en 3D: n capas negras apiladas (el canto), cara con el relieve azul rey, reverso liso y un reflejo
 function coin3d(face, thick) {
   const m = face.match(/<svg[^>]*>/)[0];
@@ -3789,7 +3789,7 @@ function introShow(cls, html, ms) {
 }
 function introFirst() {
   try { if (localStorage.getItem(INTRO_SEEN)) return false; localStorage.setItem(INTRO_SEEN, "1"); } catch { return false; }
-  return introShow("first", `<div class="iWm">COMITAG</div><div class="iRing"></div><div class="iRing r2"></div>
+  return introShow("first", `<div class="iWm">COMITAG${introLogo}</div><div class="iRing"></div><div class="iRing r2"></div>
     <div class="iLogo">${coin3d(introPend, 6)}</div><div class="iPhone"></div>
     <div class="iType" id="iType"></div>
     <div class="iT1">¡Hola!</div><div class="iT2">Bienvenido a Comitag</div>
@@ -3854,7 +3854,7 @@ function introBack() {
   const pic = (first && c.petPhotos && c.petPhotos[first]) || c.photo || null;
   const steps = [[8, 86, -25], [26, 74, -5], [18, 60, -25], [36, 48, -5], [30, 36, -20]]
     .map(([x, y, r], i) => `<div class="iPaw" style="left:${x}%;top:${y}%;--r:${r}deg;animation-delay:${i * .14}s">${introPaw}</div>`).join("");
-  introShow("back", `<div class="iWm">COMITAG</div>${steps}
+  introShow("back", `<div class="iWm">COMITAG${introLogo}</div>${steps}
     <div class="iPic">${pic ? `<img src="${esc(pic)}" alt="">` : introLogo}</div>
     <div class="iT1">¡Hola de nuevo${me && me !== "Soporte Comitag" ? `, ${esc(String(me).split(" ")[0])}` : ""}!</div>
     <div class="iT2">${esc(names)} ${pets.length > 1 ? "te esperaban" : "te esperaba"} 🐾</div><div class="iSt hidden" id="iSt"></div>`, 2700);
