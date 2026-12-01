@@ -165,6 +165,45 @@ input{font-size:16px;padding:12px;width:100%;box-sizing:border-box;border:1px so
 .tour .tbar .btns{display:flex;gap:8px;align-items:center}
 .tour .tbar button{width:auto;padding:10px 16px}
 @media (prefers-reduced-motion:reduce){.tour .hole,.tour .tip{transition:none}}
+/* ===== Animaciones de entrada: primera vez y al volver ===== */
+#intro{position:fixed;inset:0;z-index:2000;background:var(--bg);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#intro.bye{animation:introOut .45s ease-in forwards}
+@keyframes introOut{to{opacity:0;transform:scale(1.04)}}
+#intro .iStage{position:absolute;left:50%;top:44%;width:320px;height:440px;margin:-220px 0 0 -160px;overflow:hidden}
+#intro .iWm{position:absolute;left:0;right:0;top:40px;display:flex;justify-content:center;align-items:center;gap:8px;letter-spacing:8px;font-size:14px;color:var(--muted);opacity:0}
+#intro .iWm svg{width:24px;height:24px}
+#intro .iLogo{position:absolute;left:50%;top:130px;width:104px;height:104px;margin-left:-52px;z-index:2;border-radius:50%;background:var(--bg)}
+#intro .ipaws{transform-origin:60px 60px}
+#intro .iRing{position:absolute;left:50%;top:182px;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:2.5px solid var(--blue);opacity:0}
+#intro .iPhone{position:absolute;z-index:1;left:50%;bottom:-170px;width:88px;height:150px;margin-left:-44px;border-radius:18px;border:3px solid var(--text);background:var(--card);opacity:.9}
+#intro .iT1,#intro .iT2{position:absolute;left:0;right:0;text-align:center;opacity:0}
+#intro .iT1{top:236px;font-size:32px;font-weight:800;padding:0 10px}
+#intro .iT2{top:282px;font-size:16px;color:var(--muted)}
+#intro.first .iPhone{animation:iUp 1.1s cubic-bezier(.2,.8,.3,1) .2s forwards,iAway .45s 1.55s ease-in forwards}
+#intro.first .iRing{animation:iRing 1s 1.2s ease-out forwards}#intro.first .iRing.r2{animation-delay:1.45s}
+#intro.first .ipaws{animation:iLit .5s 1.2s ease-out}
+#intro.first .iLogo{animation:iShrink .7s 2s cubic-bezier(.3,1.4,.5,1) forwards,iGone .2s 2.65s forwards}
+#intro.first .iWm{animation:iFade .5s 2.4s ease-out forwards}
+#intro.first .iT1{animation:iRise .5s 2.5s ease-out forwards}#intro.first .iT2{animation:iRise .5s 2.7s ease-out forwards}
+@keyframes iUp{to{bottom:100px}}@keyframes iAway{to{bottom:-170px}}
+@keyframes iRing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.4)}}
+@keyframes iLit{50%{transform:scale(1.25)}}
+@keyframes iShrink{to{transform:translate(64px,-130px) scale(.23)}}
+@keyframes iGone{to{opacity:0}}
+@keyframes iFade{to{opacity:1}}
+@keyframes iRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#intro .iPaw{position:absolute;width:26px;height:24px;opacity:0;animation:iStep .9s ease-out forwards}
+@keyframes iStep{0%{opacity:0;transform:scale(.4) rotate(var(--r,0deg))}30%{opacity:1;transform:scale(1) rotate(var(--r,0deg))}100%{opacity:0;transform:rotate(var(--r,0deg))}}
+#intro .iPic{position:absolute;left:50%;top:90px;width:132px;height:132px;margin-left:-66px;border-radius:50%;background:var(--chip);overflow:hidden;display:flex;align-items:center;justify-content:center;transform:scale(0);animation:iPop .6s .85s cubic-bezier(.3,1.6,.5,1) forwards}
+#intro .iPic img{width:100%;height:100%;object-fit:cover}#intro .iPic svg{width:70%;height:70%}
+@keyframes iPop{to{transform:scale(1)}}
+#intro.back .iWm{animation:iFade .4s .1s forwards}
+#intro.back .iT1{top:242px;font-size:24px;line-height:1.2;animation:iRise .45s 1.2s ease-out forwards}
+#intro.back .iT2{top:300px;animation:iRise .45s 1.35s ease-out forwards}
+#intro .iSt{position:absolute;left:24px;right:24px;top:342px;border-radius:16px;padding:12px 14px;text-align:center;font-size:15px;font-weight:600;opacity:0;animation:iRise .45s .05s ease-out forwards}
+#intro .iSt.ok{background:rgba(27,175,122,.14);color:#12805a}#intro .iSt.no{background:rgba(233,160,0,.16);color:#9a6400}
+@media (prefers-reduced-motion:reduce){#intro{display:none}}
+
 .tqSel{font-size:16px;padding:12px 10px;width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text)}
 .trow .x{width:44px;padding:10px;color:var(--red)}
 .add{margin:4px 0 12px}
@@ -929,6 +968,7 @@ async function load() {
 
 async function start() {
   ready = true;
+  introBack();
   $("foot").classList.add("hidden");
   $("pet").textContent = plate.pet_name;
   document.title = `${plate.pet_name} · Comitag`;
@@ -937,6 +977,7 @@ async function start() {
   $("petEditBtn").classList.remove("hidden");
   renderWa();
   await refresh();
+  introLogOk = true; introStatus();
   showName();
   loadWa();
   $("photoBox").classList.remove("hidden");
@@ -3638,6 +3679,56 @@ async function saveSetup() {
 
 setInterval(() => ready && refresh(), 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && ready) { refresh(); loadPhoto(); loadMembers(); } });
+// ================= Animaciones de entrada =================
+// Primera vez en este teléfono: el teléfono toca el colgante y despierta Comitag.
+// Al volver (mascota ya configurada): huellitas hasta su foto. Una vez por sesión.
+const INTRO_SEEN = "comitag_intro_visto", INTRO_SES = "comitag_hola_sesion";
+const reduceMotion = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } };
+const introLogo = `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="42" fill="none" stroke="var(--blue)" stroke-width="9"/><g class="ipaws" fill="var(--blue)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg>`;
+const introPaw = `<svg viewBox="28 30 64 54" aria-hidden="true"><g fill="var(--blue)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg>`;
+let introTimer = null;
+function introEnd() {
+  const o = $("intro"); if (!o || o.classList.contains("bye")) return;
+  clearTimeout(introTimer); o.classList.add("bye"); setTimeout(() => o.remove(), 460);
+}
+function introShow(cls, html, ms) {
+  if (reduceMotion() || $("intro")) return false;
+  const o = document.createElement("div"); o.id = "intro"; o.className = cls; o.setAttribute("aria-hidden", "true");
+  o.innerHTML = `<div class="iStage">${html}</div>`; o.onclick = introEnd;
+  document.body.appendChild(o);
+  try { sessionStorage.setItem(INTRO_SES, "1"); } catch {}
+  introTimer = setTimeout(introEnd, ms);
+  return true;
+}
+function introFirst() {
+  try { if (localStorage.getItem(INTRO_SEEN)) return false; localStorage.setItem(INTRO_SEEN, "1"); } catch { return false; }
+  return introShow("first", `<div class="iWm">COMITAG${introLogo}</div><div class="iRing"></div><div class="iRing r2"></div>
+    <div class="iLogo">${introLogo}</div><div class="iPhone"></div>
+    <div class="iT1">¡Hola!</div><div class="iT2">${code ? "Bienvenido a Comitag" : "Registra su comida con un solo toque"}</div>`, 3600);
+}
+function introBack() {
+  try { if (sessionStorage.getItem(INTRO_SES)) return; } catch { return; }
+  const pets = petsOf(), names = pets.length ? joinNames(pets) : (plate && plate.pet_name) || "";
+  const c = cacheGet(), first = pets[0];
+  const pic = (first && c.petPhotos && c.petPhotos[first]) || c.photo || null;
+  const steps = [[8, 86, -25], [26, 74, -5], [18, 60, -25], [36, 48, -5], [30, 36, -20]]
+    .map(([x, y, r], i) => `<div class="iPaw" style="left:${x}%;top:${y}%;--r:${r}deg;animation-delay:${i * .14}s">${introPaw}</div>`).join("");
+  introShow("back", `<div class="iWm">COMITAG${introLogo}</div>${steps}
+    <div class="iPic">${pic ? `<img src="${esc(pic)}" alt="">` : introLogo}</div>
+    <div class="iT1">¡Hola de nuevo${me && me !== "Soporte Comitag" ? `, ${esc(String(me).split(" ")[0])}` : ""}!</div>
+    <div class="iT2">${esc(names)} ${pets.length > 1 ? "te esperaban" : "te esperaba"} 🐾</div><div class="iSt hidden" id="iSt"></div>`, 2700);
+  setTimeout(introStatus, 1150);
+}
+// El estado de hoy, apenas lleguen los registros
+let introLogOk = false;
+function introStatus() {
+    const el = $("iSt"); if (!el || !introLogOk) return;
+    const f = log.find(e => e.kind === "comida"), hoy = new Date().toDateString();
+    if (f && f.t.toDateString() === hoy) { el.className = "iSt ok"; el.textContent = `✓ Ya comió hoy a las ${f.t.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", hour12: false })}`; }
+    else { el.className = "iSt no"; el.textContent = "Hoy todavía no registra comida"; }
+}
+introFirst();
+
 load();
 </script>
 </body>
