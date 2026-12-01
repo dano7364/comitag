@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Comitag</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cstyle%3E.b%7Bfill:%23141414%7D%40media %28prefers-color-scheme:dark%29%7B.b%7Bfill:%232a4fd6%7D%7D%3C/style%3E%3Ccircle class='b' cx='60' cy='60' r='58'/%3E%3Ccircle cx='60' cy='60' r='38' fill='none' stroke='%23f4f4f4' stroke-width='8'/%3E%3Cg fill='%23f4f4f4' transform='translate%2813.2 9.6%29 scale%28.78%29'%3E%3Cellipse cx='60' cy='70' rx='13' ry='11'/%3E%3Ccircle cx='42' cy='55' r='6.5'/%3E%3Ccircle cx='52' cy='43.5' r='6.5'/%3E%3Ccircle cx='68' cy='43.5' r='6.5'/%3E%3Ccircle cx='78' cy='55' r='6.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="/icon.png?v=2">
@@ -673,9 +673,14 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 @supports (overflow:clip){html,body{overflow-x:clip}}
 .modal,.overlay,.consentBox,.menuList{overflow-x:hidden;overscroll-behavior-x:none}
-.modal,.consentBox{touch-action:pan-y pinch-zoom}
+.modal,.consentBox{touch-action:pan-y}
 .menuList button{box-sizing:border-box;width:100%}
 .modal{overscroll-behavior-y:contain}
+/* App fija: sin zoom (ni con dos dedos, ni doble toque, ni al escribir) */
+html,body{touch-action:pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,input,select,textarea,label,.chip{touch-action:manipulation}
+input,select,textarea{font-size:max(16px,1em)}
+.leaflet-container{touch-action:none}
 </style>
 </head>
 <body>
@@ -902,6 +907,9 @@ const SUPABASE_KEY = "sb_publishable_bo4ntmZshkQk9lSiadueKg_ANPjpuRa";
 // Si no hay internet y la librería no cargó, la página igual funciona con lo guardado.
 const db = window.supabase ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
   : { rpc: async () => ({ data: null, error: { message: "sin conexión", code: "" } }) };
+// App fija: iPhone ignora "user-scalable=no", así que se bloquea el zoom a mano
+["gesturestart", "gesturechange", "gestureend"].forEach(t => document.addEventListener(t, e => { if (!e.target.closest || !e.target.closest(".leaflet-container")) e.preventDefault(); }, { passive: false }));
+document.addEventListener("touchmove", e => { if (e.touches.length > 1 && !e.target.closest(".leaflet-container")) e.preventDefault(); }, { passive: false });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 const code = (location.pathname.split("/p/")[1] || "").replace(/\/$/, "");
 // ¿Se abrió desde el dispositivo? Los dispositivos grabados con "?d=1" lo dicen seguro.
