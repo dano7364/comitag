@@ -731,7 +731,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     </div>
     <div id="setMailBox" style="margin-top:12px"><p class="muted">Correo de recuperación <span style="opacity:.8">(opcional)</span></p>
       <input id="setMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="tucorreo@gmail.com" style="margin-top:6px">
-      <p class="muted" style="font-size:12px;margin-top:4px">Si alguien olvida el PIN, te llegará un enlace para crear uno nuevo.</p></div>
+      <p class="muted" style="font-size:12px;margin-top:4px">Te enviaremos un código para confirmarlo. Si alguien olvida el PIN, te llegará ahí un enlace para crear uno nuevo.</p></div>
     <div id="setMeBox" style="margin-top:18px">
       <p><b>Tu perfil</b></p>
       <p class="muted">Así la familia sabe quién registró. La foto es opcional.</p>
@@ -752,7 +752,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
       <input id="gatePin2" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Repite el PIN" style="margin-top:6px"></div>
     <div id="gateMailBox" style="margin-top:12px"><p class="muted">Correo de recuperación <span style="opacity:.8">(opcional)</span></p>
       <input id="gateMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="tucorreo@gmail.com" style="margin-top:6px">
-      <p class="muted" style="font-size:12px;margin-top:4px">Si alguien olvida el PIN, te llegará un enlace para crear uno nuevo.</p></div>
+      <p class="muted" style="font-size:12px;margin-top:4px">Te enviaremos un código para confirmarlo. Si alguien olvida el PIN, te llegará ahí un enlace para crear uno nuevo.</p></div>
     <p id="gateErr" class="muted warn" style="margin-top:8px"></p>
     <button class="primary" id="gateBtn" onclick="submitGate()" style="margin-top:8px"></button>
     <button class="link hidden" id="gateForgot" onclick="forgotPin()" style="display:block;margin:12px auto 0">¿Olvidaste el PIN?</button>
@@ -2560,7 +2560,7 @@ function openPinSettings() {
       <p style="margin:0"><b class="ttl"><svg class="ic tic" aria-hidden="true"><use href="#i-mail"/></svg>Correo de recuperación</b></p>
       <p id="pmHint" class="muted" style="margin-top:4px">Cargando…</p>
       <input id="pmMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="tucorreo@gmail.com" style="margin-top:8px">
-      <button id="pmSave" style="width:100%;margin-top:8px">Guardar correo</button>
+      <button id="pmSave" style="width:100%;margin-top:8px">Verificar y guardar correo</button>
       <p id="pmMsg" class="muted" style="margin-top:6px"></p></div>` : ""}`);
   if (saved) {
     const hint = h => { $("pmHint").innerHTML = h
@@ -2573,12 +2573,7 @@ function openPinSettings() {
     $("pmSave").onclick = async () => {
       const m = $("pmMail").value.trim();
       if (!MAIL_RE.test(m)) { $("pmMsg").textContent = "Escribe un correo válido."; return; }
-      $("pmSave").disabled = true;
-      const ok = await saveRecoveryEmail(m, saved);
-      $("pmSave").disabled = false;
-      if (ok !== true) { $("pmMsg").textContent = ok; return; }
-      $("pmMail").value = ""; $("pmMsg").textContent = "✅ Correo guardado.";
-      const h = await db.rpc("recovery_hint", { p_code: code }); if (!h.error) hint(h.data);
+      await verifyEmail(m, saved);
     };
   }
   if (saved && !sup) $("pinEye").onclick = () => {
@@ -3478,10 +3473,52 @@ async function needsGate() {
   return true;
 }
 // ---- Correo de recuperación del PIN ----
-async function saveRecoveryEmail(mail, pin) {
-  const r = await db.rpc("set_recovery_email", { p_code: code, p_email: mail, p_pin: pin || getPinFor(code) || null });
-  return r.error ? (netErr(r.error) ? "No hay internet." : r.error.code === "PGRST202" ? "Falta correr recuperar_pin.sql en Supabase." : "No se pudo guardar.")
-    : r.data === "ok" ? true : r.data === "correo inválido" ? "Revisa el correo." : "El PIN no es correcto.";
+// Se manda un código de 6 números al correo; recién al escribirlo bien, el correo queda guardado
+async function sendEmailCode(mail, pin) {
+  let r; try { r = await db.functions.invoke("recuperar", { body: { action: "verify_send", code, email: mail, pin: pin || getPinFor(code) || null } }); } catch (e) { r = { error: e }; }
+  const st = r && r.data && r.data.status;
+  if (st === "enviado") return true;
+  if (r && r.error && netErr(r.error)) return "No hay internet.";
+  return st === "espera" ? "Ya mandamos varios códigos. Espera un rato e intenta de nuevo."
+    : st === "correo inválido" ? "Revisa el correo." : st === "PIN incorrecto" || st === "PIN requerido" ? "El PIN no es correcto."
+    : "No se pudo enviar el código. Intenta más tarde.";
+}
+function verifyEmail(mail, pin) {
+  return new Promise(async res => {
+    openModal(`<p style="font-size:18px;margin-top:4px"><b class="ttl"><svg class="ic tic" aria-hidden="true"><use href="#i-mail"/></svg>Confirma tu correo</b></p>
+      <p class="muted" id="veTxt">Enviando un código a <b>${esc(mail)}</b>…</p>
+      <input id="veCode" class="pin" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="Código de 6 números" style="margin-top:12px;letter-spacing:.5em;text-align:center" disabled>
+      <p id="veMsg" class="muted warn" style="margin-top:8px"></p>
+      <div class="grid" style="margin-top:8px"><button id="veNo">Ahora no</button><button class="primary" id="veOk" disabled>Verificar</button></div>
+      <button class="link" id="veAgain" style="display:block;margin:12px auto 0" disabled>Reenviar código</button>`, res);
+    const send = async () => {
+      $("veAgain").disabled = true; $("veMsg").textContent = "";
+      const ok = await sendEmailCode(mail, pin);
+      if (!$("veTxt")) return;
+      if (ok !== true) { $("veTxt").innerHTML = `No pudimos enviar el código a <b>${esc(mail)}</b>.`; $("veMsg").textContent = ok; $("veAgain").disabled = false; return; }
+      $("veTxt").innerHTML = `Te enviamos un código de 6 números a <b>${esc(mail)}</b>. Escríbelo aquí para confirmar que el correo es tuyo. Si no llega, mira en <b>Spam</b>.`;
+      $("veCode").disabled = false; $("veOk").disabled = false; $("veCode").focus();
+      setTimeout(() => { if ($("veAgain")) $("veAgain").disabled = false; }, 30000);
+    };
+    $("veNo").onclick = () => closeModal(false);
+    $("veAgain").onclick = send;
+    $("veCode").oninput = () => { $("veCode").value = $("veCode").value.replace(/\D/g, "").slice(0, 6); $("veMsg").textContent = ""; };
+    $("veCode").onkeydown = e => { if (e.key === "Enter") $("veOk").click(); };
+    $("veOk").onclick = async () => {
+      const otp = $("veCode").value.trim();
+      if (!/^\d{6}$/.test(otp)) { $("veMsg").textContent = "El código tiene 6 números."; return; }
+      $("veOk").disabled = true; $("veMsg").textContent = "Verificando…";
+      const r = await db.rpc("confirm_recovery_email", { p_code: code, p_email: mail, p_otp: otp, p_pin: pin || getPinFor(code) || null });
+      if (!$("veOk")) return;
+      $("veOk").disabled = false;
+      if (r.error) { $("veMsg").textContent = netErr(r.error) ? "No hay internet." : "No se pudo verificar. Intenta de nuevo."; return; }
+      if (r.data === "ok") { closeModal(true); showNote("✓ Correo verificado. Si alguien olvida el PIN, el enlace llegará ahí."); return; }
+      $("veMsg").textContent = r.data === "código incorrecto" ? "El código no es correcto. Revísalo."
+        : r.data === "demasiados intentos" ? "Demasiados intentos. Toca «Reenviar código»."
+        : r.data === "código vencido" ? "El código venció. Toca «Reenviar código»." : "El PIN no es correcto.";
+    };
+    send();
+  });
 }
 async function forgotPin() {
   $("gateErr").textContent = "";
@@ -3584,11 +3621,11 @@ async function submitGate() {
     return;
   }
   savePin(pin); hasPin = true; cachePut({ hasPin });
-  if (mail) await saveRecoveryEmail(mail, pin);
   $("gate").classList.add("hidden");
   $("petEditBtn").classList.remove("hidden");
   if (gateMode !== "enter") setTimeout(() => showNote(gateMode === "reset" ? "🔑 PIN nuevo guardado. Díselo a tu familia." : "🔒 PIN familiar guardado. Compártelo solo con tu familia."), 600);
   start();
+  if (mail) setTimeout(() => verifyEmail(mail, pin), 1200);
 }
 $("gatePin").onkeydown = $("gatePin2").onkeydown = e => { if (e.key === "Enter") submitGate(); };
 
@@ -3649,6 +3686,7 @@ function showSetup() {
   readSetProf = profileFields("setProf");
   $("setup").classList.remove("hidden");
 }
+let pendingMail = null;
 async function saveSetup() {
   const names = readNames("setRows0"), pet = joinNames(names), pets = names.length > 1 ? names : [];
   const prof = readSetProf ? readSetProf() : { name: me || "" }, who = prof.name;
@@ -3674,7 +3712,7 @@ async function saveSetup() {
   if (!r.error || r.error.code !== "PGRST202") {
     if (r.error || pinStatus(r)) { $("setErr").textContent = "No se pudo guardar el PIN. Intenta de nuevo."; return; }
     hasPin = true; savePin(pin); cachePut({ hasPin });
-    if (mail) await saveRecoveryEmail(mail, pin);
+    if (mail) pendingMail = { mail, pin };
   }
   me = who; localStorage.setItem("comitag_nombre", who);
   // Fotos de las mascotas (cada una sigue a su nombre)
@@ -3695,6 +3733,7 @@ async function saveSetup() {
   plate.schedule = times;
   $("setup").classList.add("hidden");
   start();
+  if (pendingMail) { const m = pendingMail; pendingMail = null; setTimeout(() => verifyEmail(m.mail, m.pin), 1200); }
   if (photoFail) setTimeout(() => showNote("Algunas fotos no se pudieron guardar. Puedes ponerlas tocando la foto de la mascota."), 1400);
 }
 
