@@ -14,6 +14,9 @@
 try { const t = localStorage.getItem("comitag_tema"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
 </script>
 <style>
+:root{--logo:#141414}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--logo:#ecebe7}}
+:root[data-theme=dark]{--logo:#ecebe7}
 :root{--bg:#f4f3ef;--card:#fff;--text:#222;--muted:#777;--line:#eee;--border:#ccc;--chip:#e2dfd8;--blue:#2563eb;--on-blue:#fff;
 --ok-bg:#dcfce7;--ok:#166534;--pend-bg:#fef3c7;--pend:#92400e;--warn:#b45309;--red:#b91c1c;--red-border:#fecaca;--danger:#dc2626;
 --off-bg:#eef2ff;--off:#3730a3;--brand:#a29d92;--photo-bg:#e7e5df;--shadow:rgba(0,0,0,.12);--scrim:rgba(20,18,14,.45);--wa-text:#128c4b;color-scheme:light}
@@ -170,7 +173,7 @@ input{font-size:16px;padding:12px;width:100%;box-sizing:border-box;border:1px so
 #intro.bye{animation:introOut .45s ease-in forwards}
 @keyframes introOut{to{opacity:0;transform:scale(1.04)}}
 #intro .iStage{position:absolute;left:50%;top:44%;width:320px;height:440px;margin:-220px 0 0 -160px;overflow:hidden}
-#intro .iWm{position:absolute;left:0;right:0;top:30px;display:flex;justify-content:center;align-items:center;gap:10px;letter-spacing:9px;font-size:24px;font-weight:600;color:var(--muted);opacity:0;padding-left:9px}
+#intro .iWm{position:absolute;left:0;right:0;top:30px;display:flex;justify-content:center;align-items:center;gap:10px;letter-spacing:9px;font-size:24px;font-weight:600;color:var(--blue);opacity:0;padding-left:9px}
 #intro .iWm svg{width:38px;height:38px}
 #intro .iLogo{position:absolute;left:50%;top:130px;width:104px;height:104px;margin-left:-52px;z-index:2;border-radius:50%;background:var(--bg)}
 #intro .ipaws{transform-origin:60px 60px}
@@ -219,7 +222,7 @@ input{font-size:16px;padding:12px;width:100%;box-sizing:border-box;border:1px so
 @keyframes iWrite{0%{opacity:1;clip-path:inset(0 100% 0 0)}100%{opacity:1;clip-path:inset(-20% -10% -20% -10%)}}
 @keyframes iTapOut{from{opacity:1;clip-path:inset(-20% -10% -20% -10%);transform:rotate(-6deg) scale(1)}to{opacity:0;clip-path:inset(-20% -10% -20% -10%);transform:rotate(-6deg) scale(.3)}}
 #intro .iType .tlogo{position:absolute;inset:0;width:76px;height:76px;overflow:visible}
-#intro .iType .rc{fill:none;stroke:var(--blue);stroke-width:9;stroke-linecap:round;stroke-dasharray:264;stroke-dashoffset:264;transform:rotate(-90deg);transform-origin:60px 60px}
+#intro .iType .rc{fill:none;stroke:var(--logo);stroke-width:9;stroke-linecap:round;stroke-dasharray:264;stroke-dashoffset:264;transform:rotate(-90deg);transform-origin:60px 60px}
 #intro .iType.go .rc{animation:iDraw .65s 2.6s ease-out forwards}
 @keyframes iDraw{to{stroke-dashoffset:0}}
 #intro .iType .tpaw{opacity:0;transform:scale(0);transform-origin:60px 62px}
@@ -251,7 +254,7 @@ input{font-size:16px;padding:12px;width:100%;box-sizing:border-box;border:1px so
 .tqSel{font-size:16px;padding:12px 10px;width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text)}
 .trow .x{width:44px;padding:10px;color:var(--red)}
 .add{margin:4px 0 12px}
-.brand{text-align:center;font-size:12px;font-weight:600;letter-spacing:.42em;color:var(--brand);margin:10px 0 4px;padding-left:.42em}
+.brand{text-align:center;font-size:12px;font-weight:600;letter-spacing:.42em;color:var(--blue);margin:10px 0 4px;padding-left:.42em}
 .brand{display:flex;align-items:center;justify-content:center}
 .brand .logo{width:22px;height:22px;margin-left:2px}
 .pets{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}
@@ -608,7 +611,7 @@ body::before{animation:drift 28s ease-in-out infinite alternate;will-change:tran
 </head>
 <body>
 <main>
-  <div class="brand">COMITAG<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="42" fill="none" stroke="var(--blue)" stroke-width="9"/><g fill="var(--blue)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg></div>
+  <div class="brand">COMITAG<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="42" fill="none" stroke="var(--logo)" stroke-width="9"/><g fill="var(--logo)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg></div>
   <div id="maintBar" class="maint hidden" role="status"><span aria-hidden="true">🚧</span><span id="maintText"></span></div>
   <nav id="pets" class="pets hidden" aria-label="Mis mascotas"></nav>
   <div id="photoBox" class="photoBox hidden">
@@ -644,7 +647,7 @@ body::before{animation:drift 28s ease-in-out infinite alternate;will-change:tran
     <div class="nfcA" aria-hidden="true">
       <div class="nfcStage">
         <div class="nfcRing r1"></div><div class="nfcRing r2"></div>
-        <div class="nfcDev"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="42" fill="none" stroke="#2f6bff" stroke-width="9"/><g fill="#2f6bff"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg></div>
+        <div class="nfcDev"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="42" fill="none" stroke="var(--logo)" stroke-width="9"/><g fill="var(--logo)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg></div>
         <div class="nfcPhone"><div class="nfcScreen"><div class="nfcPaw"><svg viewBox="0 0 120 120" width="34" height="34"><g fill="#fff"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg></div><div class="nfcOk">✓</div></div><div class="nfcNotch"></div></div>
       </div>
     </div>
@@ -3728,7 +3731,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && re
 // Al volver (mascota ya configurada): huellitas hasta su foto. Una vez por sesión.
 const INTRO_SEEN = "comitag_intro_visto", INTRO_SES = "comitag_hola_sesion";
 const reduceMotion = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } };
-const introLogo = `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="42" fill="none" stroke="var(--blue)" stroke-width="9"/><g class="ipaws" fill="var(--blue)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg>`;
+const introLogo = `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="42" fill="none" stroke="var(--logo)" stroke-width="9"/><g class="ipaws" fill="var(--logo)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg>`;
 const introPaw = `<svg viewBox="28 30 64 54" aria-hidden="true"><g fill="var(--blue)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg>`;
 let introTimer = null;
 // Tocar antes de tiempo salta directo al final (con la flecha)
@@ -3791,7 +3794,7 @@ function introType(instant) {
   el.dataset.done = "1";
   el.innerHTML = `<div class="l1"><span class="rv" style="--s:0s;--d:.9s">Registra tu comida</span></div>
     <div class="l2"><span class="rv" style="--s:1s;--d:.75s">con tan solo un</span><span class="tapw"><span class="tx">Tap</span>
-      <svg class="tlogo" viewBox="0 0 120 120" aria-hidden="true"><circle class="rc" cx="60" cy="60" r="42"/><g class="tpaw" fill="var(--blue)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg></span></div>`;
+      <svg class="tlogo" viewBox="0 0 120 120" aria-hidden="true"><circle class="rc" cx="60" cy="60" r="42"/><g class="tpaw" fill="var(--logo)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></svg></span></div>`;
   if (instant) { el.classList.add("go", "now"); return; }
   // Huellitas sobre cada línea, al ritmo en que aparecen las palabras
   const er = el.getBoundingClientRect(), [r1, r2] = [...el.querySelectorAll(".rv")].map(x => x.getBoundingClientRect());
