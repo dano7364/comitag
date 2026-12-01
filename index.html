@@ -838,6 +838,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
         <button role="menuitem" onclick="menuDo(openWaMenu)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></i><span>Avisos por WhatsApp</span></button>
         <button role="menuitem" onclick="menuDo(openAddPet)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></i><span>Agregar otra mascota</span></button>
         <button role="menuitem" onclick="menuDo(openPinSettings)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></i><span id="pinLink">PIN familiar</span></button>
+        <button role="menuitem" onclick="menuDo(openRecoveryMail)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></i><span>Correo de recuperación</span></button>
         <button role="menuitem" onclick="menuDo(() => startTour(true))"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg></i><span>Ver tutorial</span></button>
         <button role="menuitem" onclick="menuDo(openHelp)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg></i><span>Contacto y ayuda</span></button>
         <button role="menuitem" onclick="cycleTheme()"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-theme"/></svg></i><span class="themeLbl">Tema</span></button>
@@ -2556,26 +2557,8 @@ function openPinSettings() {
     <input id="pinNew" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="PIN nuevo">
     <p id="pinErr" class="muted warn" style="margin-top:8px"></p>
     <div class="grid" style="margin-top:12px"><button onclick="closeModal()">${saved ? "Cerrar" : "Cancelar"}</button><button class="primary" id="pinSave">${saved ? "Cambiar PIN" : "Guardar"}</button></div>
-    ${saved ? `<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px">
-      <p style="margin:0"><b class="ttl"><svg class="ic tic" aria-hidden="true"><use href="#i-mail"/></svg>Correo de recuperación</b></p>
-      <p id="pmHint" class="muted" style="margin-top:4px">Cargando…</p>
-      <input id="pmMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="tucorreo@gmail.com" style="margin-top:8px">
-      <button id="pmSave" style="width:100%;margin-top:8px">Verificar y guardar correo</button>
-      <p id="pmMsg" class="muted" style="margin-top:6px"></p></div>` : ""}`);
-  if (saved) {
-    const hint = h => { $("pmHint").innerHTML = h
-      ? `Ahora: <b>${esc(h)}</b>. Si alguien olvida el PIN, le llega ahí un enlace para crear uno nuevo. Para cambiarlo, escribe otro.`
-      : "Si alguien olvida el PIN, le llegará a este correo un enlace para crear uno nuevo."; };
-    db.rpc("recovery_hint", { p_code: code }).then(h => {
-      if (h.error) { $("pmHint").textContent = h.error.code === "PGRST202" ? "Falta correr recuperar_pin.sql en Supabase." : "No se pudo cargar."; return; }
-      hint(h.data);
-    });
-    $("pmSave").onclick = async () => {
-      const m = $("pmMail").value.trim();
-      if (!MAIL_RE.test(m)) { $("pmMsg").textContent = "Escribe un correo válido."; return; }
-      await verifyEmail(m, saved);
-    };
-  }
+    ${saved ? `<button class="link" id="pmGo" style="display:block;margin:16px auto 0">✉️ Correo de recuperación</button>` : ""}`);
+  if (saved) $("pmGo").onclick = () => { closeModal(); setTimeout(openRecoveryMail, 250); };
   if (saved && !sup) $("pinEye").onclick = () => {
     const show = $("pinEye").getAttribute("aria-pressed") !== "true";
     $("pinShow").textContent = show ? saved : "•".repeat(saved.length);
@@ -3519,6 +3502,74 @@ function verifyEmail(mail, pin) {
     };
     send();
   });
+}
+// ---- Menú → Correo de recuperación: ver cuál es, cambiarlo (con verificación) o quitarlo ----
+async function openRecoveryMail(pinTyped) {
+  const head = `<p style="font-size:18px;margin-top:4px"><b class="ttl"><svg class="ic tic" aria-hidden="true"><use href="#i-mail"/></svg>Correo de recuperación</b></p>`;
+  if (!hasPin) {
+    openModal(`${head}<p class="muted">El correo de recuperación sirve para crear un PIN nuevo si la familia lo olvida. Primero crea el PIN familiar.</p>
+      <div class="grid" style="margin-top:14px"><button onclick="closeModal()">Cerrar</button><button class="primary" id="rmPin">Crear PIN</button></div>`);
+    $("rmPin").onclick = () => { closeModal(); setTimeout(openPinSettings, 250); };
+    return;
+  }
+  const pin = pinTyped || getPinFor(code);
+  if (!pin) {
+    openModal(`${head}<p class="muted">Para ver o cambiar el correo, escribe el PIN familiar.</p>
+      <input id="rmPinIn" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="PIN familiar" style="margin-top:12px">
+      <p id="rmErr" class="muted warn" style="margin-top:8px"></p>
+      <div class="grid" style="margin-top:8px"><button onclick="closeModal()">Cancelar</button><button class="primary" id="rmGo">Continuar</button></div>`);
+    $("rmPinIn").focus();
+    $("rmPinIn").onkeydown = e => { if (e.key === "Enter") $("rmGo").click(); };
+    $("rmGo").onclick = async () => {
+      const p = $("rmPinIn").value.trim();
+      if (!PIN_RE.test(p)) { $("rmErr").textContent = "El PIN tiene de 4 a 6 números."; return; }
+      $("rmGo").disabled = true;
+      const r = await db.rpc("get_recovery_email", { p_code: code, p_pin: p });
+      if (!$("rmGo")) return;
+      $("rmGo").disabled = false;
+      const st = r.data && r.data.status;
+      if (st === "ok") { closeModal(); setTimeout(() => openRecoveryMail(p), 250); return; }
+      $("rmErr").textContent = r.error ? (netErr(r.error) ? "No hay internet." : "No se pudo revisar.")
+        : st === "PIN bloqueado" ? "Demasiados intentos. Espera 15 minutos." : "El PIN no es correcto.";
+    };
+    return;
+  }
+  openModal(`${head}<p class="muted" id="rmNow">Cargando…</p>`);
+  let r; try { r = await db.rpc("get_recovery_email", { p_code: code, p_pin: pin }); } catch (e) { r = { error: e }; }
+  if (!$("rmNow")) return;
+  const st = r.data && r.data.status;
+  if (r.error || st !== "ok") {
+    $("rmNow").textContent = r.error ? (netErr(r.error) ? "No hay internet." : "No se pudo cargar.")
+      : st === "PIN bloqueado" ? "Demasiados intentos. Espera 15 minutos." : "El PIN guardado ya no sirve. Escríbelo de nuevo desde ☰ → PIN familiar.";
+    return;
+  }
+  const mail = r.data.email;
+  openModal(`${head}
+    ${mail ? `<div class="pinSaved" style="flex-wrap:wrap"><span class="muted">Correo registrado</span><b style="word-break:break-all">${esc(mail)}</b></div>
+      <p class="muted" style="margin-top:8px">Si alguien olvida el PIN, a este correo le llega un enlace para crear uno nuevo.</p>`
+      : `<p class="muted">Todavía no hay correo de recuperación. Agrega uno para poder crear un PIN nuevo si la familia lo olvida.</p>`}
+    <p style="margin-top:14px"><b>${mail ? "Cambiar por otro correo" : "Tu correo"}</b></p>
+    <input id="rmMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="tucorreo@gmail.com" style="margin-top:6px">
+    <p class="muted" style="margin-top:6px">Te enviaremos un código para confirmar que es tuyo.</p>
+    <p id="rmErr" class="muted warn" style="margin-top:6px"></p>
+    <div class="grid" style="margin-top:8px"><button onclick="closeModal()">Cerrar</button><button class="primary" id="rmSave">Verificar correo</button></div>
+    ${mail ? `<button class="link" id="rmDel" style="display:block;margin:14px auto 0;color:var(--red)">Quitar correo de recuperación</button>` : ""}`);
+  $("rmMail").onkeydown = e => { if (e.key === "Enter") $("rmSave").click(); };
+  $("rmSave").onclick = async () => {
+    const m = $("rmMail").value.trim();
+    if (!MAIL_RE.test(m)) { $("rmErr").textContent = "Escribe un correo válido."; return; }
+    if (mail && m.toLowerCase() === mail.toLowerCase()) { $("rmErr").textContent = "Ese ya es el correo registrado."; return; }
+    closeModal();
+    setTimeout(() => verifyEmail(m, pin), 250);
+  };
+  if (mail) $("rmDel").onclick = async () => {
+    if ($("rmDel").dataset.sure !== "1") { $("rmDel").dataset.sure = "1"; $("rmDel").textContent = "Toca de nuevo para quitarlo"; return; }
+    $("rmDel").disabled = true;
+    const d = await db.rpc("set_recovery_email", { p_code: code, p_email: "", p_pin: pin });
+    if (!$("rmDel")) return;
+    if (!d.error && d.data === "ok") { closeModal(); showNote("Correo de recuperación quitado."); return; }
+    $("rmDel").disabled = false; $("rmErr").textContent = d.error && netErr(d.error) ? "No hay internet." : "No se pudo quitar.";
+  };
 }
 async function forgotPin() {
   $("gateErr").textContent = "";
