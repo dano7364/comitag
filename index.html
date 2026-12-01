@@ -628,6 +628,31 @@ body::before{animation:drift 28s ease-in-out infinite alternate;will-change:tran
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
   @view-transition{navigation:none}}
 
+
+/* ================= Paleta "Piedra" (sobria): grises cálidos y acento carbón =================
+   De noche (modo oscuro del teléfono) se usa "Carbón": fondo casi negro y acento claro. */
+:root{--bg:#ebe9e5;--card:#f7f6f3;--text:#1c1b1a;--muted:#857f76;--line:#e2ded7;--border:#d6d1c8;--chip:#dedad3;
+  --blue:#33312e;--on-blue:#f7f6f3;--brand:#9a948a;--photo-bg:#e3e0da;--off-bg:#e7e4de;--off:#33312e;--scrim:rgba(28,27,26,.45);
+  --glass:rgba(247,246,243,.80);--glass-strong:rgba(247,246,243,.94);--glass-border:rgba(255,255,255,.7);--glass-hl:rgba(255,255,255,.85);
+  --glass-shadow:0 6px 24px rgba(40,35,30,.07);--glass-input:rgba(255,255,255,.55);
+  --blob1:rgba(255,255,255,.55);--blob2:rgba(214,207,196,.40);--blob3:rgba(205,198,187,.35);--blob4:rgba(255,255,255,.45);--blob5:transparent;--blob6:transparent}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111111;--card:#1b1b1b;--text:#ededed;--muted:#8d8d8d;--line:#262626;--border:#333;--chip:#2a2a2a;
+  --blue:#e8e6e3;--on-blue:#111111;--brand:#7a7a7a;--photo-bg:#222;--off-bg:#232323;--off:#e8e6e3;
+  --glass:rgba(27,27,27,.82);--glass-strong:rgba(27,27,27,.94);--glass-border:rgba(255,255,255,.08);--glass-hl:rgba(255,255,255,.06);
+  --glass-shadow:0 10px 30px rgba(0,0,0,.45);--glass-input:rgba(255,255,255,.05);
+  --blob1:rgba(255,255,255,.04);--blob2:rgba(255,255,255,.03);--blob3:rgba(255,255,255,.03);--blob4:rgba(255,255,255,.02);--blob5:transparent;--blob6:transparent}}
+:root[data-theme=dark]{--bg:#111111;--card:#1b1b1b;--text:#ededed;--muted:#8d8d8d;--line:#262626;--border:#333;--chip:#2a2a2a;
+  --blue:#e8e6e3;--on-blue:#111111;--brand:#7a7a7a;--photo-bg:#222;--off-bg:#232323;--off:#e8e6e3;
+  --glass:rgba(27,27,27,.82);--glass-strong:rgba(27,27,27,.94);--glass-border:rgba(255,255,255,.08);--glass-hl:rgba(255,255,255,.06);
+  --glass-shadow:0 10px 30px rgba(0,0,0,.45);--glass-input:rgba(255,255,255,.05);
+  --blob1:rgba(255,255,255,.04);--blob2:rgba(255,255,255,.03);--blob3:rgba(255,255,255,.03);--blob4:rgba(255,255,255,.02);--blob5:transparent;--blob6:transparent}
+.primary,.btnlike.primary{background:var(--blue)!important;color:var(--on-blue)!important;border:1px solid transparent!important;box-shadow:0 4px 14px rgba(0,0,0,.14)!important}
+.pets a.on,.chip.on,.roles button.on{background:var(--blue)!important;color:var(--on-blue)!important;border-color:transparent!important}
+.nfcRing{border-color:var(--blue)}
+.nfcScreen{background:linear-gradient(160deg,#77716a,#3a3734)}
+@keyframes nfcGlow{0%,38%,90%,100%{box-shadow:0 8px 18px rgba(0,0,0,.14)}48%,70%{box-shadow:0 8px 18px rgba(0,0,0,.14),0 0 0 7px rgba(120,113,104,.18)}}
+#intro .iRing{border-color:var(--blue)}
+#intro.walk + #introWalk svg g,#introWalk svg g{fill:var(--blue)}
 </style>
 </head>
 <body>
@@ -3574,7 +3599,7 @@ async function showFound(mode = "enter") {
   const row = (ic, lbl, val) => `<div class="piRow"><i class="mi">${ic}</i><span><small>${lbl}</small><b>${esc(val)}</b></span></div>`;
   const any = c.owner || ph || c.address || c.loc;
   box.innerHTML = `<div class="fdPets">${pics}</div>
-    <p class="fdTitle">${pets.length > 1 ? "Estas mascotas tienen familia 💙" : "Esta mascota tiene familia 💙"}</p>
+    <p class="fdTitle">${pets.length > 1 ? "Estas mascotas tienen familia 🤍" : "Esta mascota tiene familia 🤍"}</p>
     ${any ? `<p class="muted" style="text-align:center;margin-top:4px">Si la encontraste, por favor avísale a su dueño:</p>
       <div class="piList">${c.owner ? row("👤", "Dueño", c.owner) : ""}${ph ? row("📞", "Teléfono", prettyPhone(ph)) : ""}${c.address || c.loc ? row("📍", "Dirección", c.address || "Marcada en el mapa") : ""}</div>
       ${ph || mapUrl(c) ? `<div class="piActs">${ph ? `<a class="btnlike" href="tel:+${esc(ph)}">📞 Llamar</a><a class="btnlike" href="https://wa.me/${esc(ph)}?text=${encodeURIComponent(`Hola, encontré a ${pets.join(" y ")} (Comitag).`)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ""}${mapUrl(c) ? `<a class="btnlike" href="${esc(mapUrl(c))}" target="_blank" rel="noopener">🗺️ Mapa</a>` : ""}</div>` : ""}`
@@ -3801,7 +3826,7 @@ function introShow(cls, html, ms) {
 function introFirst() {
   try { if (localStorage.getItem(INTRO_SEEN)) return false; localStorage.setItem(INTRO_SEEN, "1"); } catch { return false; }
   return introShow("first", `<div class="iWm">COMITAG${introLogo}</div><div class="iRing"></div><div class="iRing r2"></div>
-    <div class="iLogo">${coin3d(introPend, 6)}</div><div class="iPhone"><svg viewBox="0 0 96 196" aria-hidden="true"><defs><linearGradient id="iScr" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#6d93ff"/><stop offset="1" stop-color="#2448c4"/></linearGradient><linearGradient id="iFrm" x1="0" x2="1"><stop offset="0" stop-color="#3a3a3d"/><stop offset=".5" stop-color="#1c1c1e"/><stop offset="1" stop-color="#3a3a3d"/></linearGradient></defs><rect x="94" y="46" width="2.5" height="24" rx="1.2" fill="#2c2c2e"/><rect x="-0.5" y="40" width="2.5" height="14" rx="1.2" fill="#2c2c2e"/><rect x="-0.5" y="60" width="2.5" height="22" rx="1.2" fill="#2c2c2e"/><rect x="1" y="1" width="94" height="194" rx="20" fill="url(#iFrm)"/><rect x="5" y="5" width="86" height="186" rx="16.5" fill="url(#iScr)"/><rect x="33" y="11" width="30" height="9" rx="4.5" fill="#0b0b0c"/><path d="M8 6 Q 50 40 88 30 L 88 8 Q 88 6 86 6 Z" fill="#fff" opacity=".12"/><g fill="#fff" opacity=".95" transform="translate(29 68) scale(.32)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g><g class="ok"><circle cx="48" cy="112" r="13" fill="#fff"/><path d="M42 112.5l4 4 8-8.5" fill="none" stroke="#2a4fd6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="34" y="183" width="28" height="3" rx="1.5" fill="#fff" opacity=".7"/></svg></div>
+    <div class="iLogo">${coin3d(introPend, 6)}</div><div class="iPhone"><svg viewBox="0 0 96 196" aria-hidden="true"><defs><linearGradient id="iScr" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#7c766e"/><stop offset="1" stop-color="#34312e"/></linearGradient><linearGradient id="iFrm" x1="0" x2="1"><stop offset="0" stop-color="#3a3a3d"/><stop offset=".5" stop-color="#1c1c1e"/><stop offset="1" stop-color="#3a3a3d"/></linearGradient></defs><rect x="94" y="46" width="2.5" height="24" rx="1.2" fill="#2c2c2e"/><rect x="-0.5" y="40" width="2.5" height="14" rx="1.2" fill="#2c2c2e"/><rect x="-0.5" y="60" width="2.5" height="22" rx="1.2" fill="#2c2c2e"/><rect x="1" y="1" width="94" height="194" rx="20" fill="url(#iFrm)"/><rect x="5" y="5" width="86" height="186" rx="16.5" fill="url(#iScr)"/><rect x="33" y="11" width="30" height="9" rx="4.5" fill="#0b0b0c"/><path d="M8 6 Q 50 40 88 30 L 88 8 Q 88 6 86 6 Z" fill="#fff" opacity=".12"/><g fill="#fff" opacity=".95" transform="translate(29 68) scale(.32)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g><g class="ok"><circle cx="48" cy="112" r="13" fill="#fff"/><path d="M42 112.5l4 4 8-8.5" fill="none" stroke="#33312e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="34" y="183" width="28" height="3" rx="1.5" fill="#fff" opacity=".7"/></svg></div>
     <div class="iType" id="iType"></div>
     <div class="iT1">¡Hola!</div><div class="iT2">Bienvenido a Comitag</div>
     <button class="iGo" id="iGo" aria-label="Comenzar"><svg viewBox="0 0 46 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 11h40M34 3l8 8-8 8"/></svg></button>
