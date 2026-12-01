@@ -196,7 +196,7 @@ input[type=date]{width:100%;font:inherit;padding:12px;border:1px solid var(--bor
 
 /* ---- Navegación nueva ---- */
 main{padding-bottom:96px}
-.bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in srgb,var(--card) 92%,transparent);
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:color-mix(in srgb,var(--card) 92%,transparent);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom))}
 .bnav button{position:relative;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--muted);padding:6px 0;border-radius:12px}
 .bnav button span{font-size:22px;line-height:1}
@@ -264,10 +264,27 @@ main{padding-bottom:96px}
 .oDet p{margin:0 0 8px;font-size:14.5px}
 .oDet a{color:var(--blue);text-decoration:none}
 .btnlink{display:inline-flex;align-items:center;padding:7px 11px;font-size:14px;border-radius:10px;border:1px solid var(--border);color:var(--text)!important}
+.vSplit{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.vSplit div{display:flex;flex-direction:column;min-width:0}
+.vSplit span{font-size:12.5px;color:var(--muted)}.vSplit b{font-size:18px}.vSplit small{font-size:12px;color:var(--muted)}
+#of{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+#of button{flex:none}
+#of .cnt{font-style:normal;font-weight:700;margin-left:3px}
+#of .cnt:empty{display:none}
+.shipBox{margin:10px 0 4px;padding:10px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.shipBox select,.shipBox input,.oDet input{padding:9px 10px;font-size:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media print{#printSheet.ship{display:grid;grid-template-columns:repeat(2,1fr);gap:6mm;padding:6mm}
+  #printSheet .sl{border:1.5px solid #000;border-radius:3mm;padding:5mm;font:11pt/1.35 -apple-system,sans-serif;break-inside:avoid;color:#000}
+  #printSheet .slTop{display:flex;justify-content:space-between;border-bottom:1px solid #000;padding-bottom:2mm;margin-bottom:3mm;gap:3mm}
+  #printSheet .slTop b{letter-spacing:2px}
+  #printSheet .sl small{font-size:8pt;letter-spacing:1px;color:#444}
+  #printSheet .slName{display:block;font-size:15pt;margin:0 0 1mm}
+  #printSheet .slFoot{display:flex;justify-content:space-between;border-top:1px dashed #000;margin-top:3mm;padding-top:2mm;font-size:9.5pt}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-bowl" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15h24a12 9 0 0 1-24 0z"/><path d="M9 25h14"/><circle cx="12" cy="11" r="1.6"/><circle cx="17" cy="9.5" r="1.6"/><circle cx="21.5" cy="11.5" r="1.6"/></g></symbol><symbol id="i-drop" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4c5 6.5 8 10.5 8 15a8 8 0 0 1-16 0c0-4.5 3-8.5 8-15z"/><path d="M12.5 19.5a3.5 3.5 0 0 0 3 3.3"/></g></symbol><symbol id="i-tap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M3 9a6 6 0 0 0 0 6M21 9a6 6 0 0 1 0 6"/></g></symbol><symbol id="i-id" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M15 10h3M15 13.5h3"/></g></symbol><symbol id="i-fam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><circle cx="17" cy="9" r="2.3"/><path d="M15.5 14.6c2.3-.4 4.2.9 5 3.4"/></g></symbol><symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></g></symbol><symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18.5 5.3 15A7.5 7.5 0 1 1 9 18.7z"/><path d="M9 11.5h.01M12.5 11.5h.01M16 11.5h.01"/></g></symbol><symbol id="i-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></g></symbol><symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></g></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17h6M10 20.5h4"/><path d="M8.5 14.5A6 6 0 1 1 15.5 14.5c-.6.6-1 1.4-1 2.5h-5c0-1.1-.4-1.9-1-2.5z"/></g></symbol><symbol id="i-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.8c0 1.7-2.4 2-2.4 3.6"/><path d="M12 16.8h.01"/></g></symbol><symbol id="i-theme" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></g></symbol><symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M10 4h4M6.5 7l.9 12a1.5 1.5 0 0 0 1.5 1.4h6.2a1.5 1.5 0 0 0 1.5-1.4L17.5 7"/><path d="M10 11v6M14 11v6"/></g></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></g></symbol><symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/></g></symbol><symbol id="i-play" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></g></symbol><symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16 9.5"/></g></symbol><symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.2M12 17h.01"/></g></symbol><symbol id="i-paw" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></g><g fill="currentColor"><ellipse cx="12" cy="15.3" rx="4.2" ry="3.6"/><circle cx="6.3" cy="10.6" r="2"/><circle cx="9.6" cy="6.7" r="2"/><circle cx="14.4" cy="6.7" r="2"/><circle cx="17.7" cy="10.6" r="2"/></g></symbol><symbol id="i-unlock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 7.7-1.5"/></g></symbol><symbol id="i-camera" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2 2 0 0 1 6 6.5h2l1.5-2h5l1.5 2h2a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.6" r="3.4"/></g></symbol><symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1-3.6 3.7-5.4 7-5.4s6 1.8 7 5.4"/></g></symbol><symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></g></symbol><symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3.5l1.6 4.2-2.2 1.4a11 11 0 0 0 5.5 5.5l1.4-2.2L19 14.5V18a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></g></symbol><symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></g></symbol><symbol id="i-tool" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5"/><path d="M14.5 6.5 17 4l3 3-2.5 2.5"/></g></symbol><symbol id="i-mobile" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></g></symbol><symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></g></symbol><symbol id="i-megaphone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l8 4.5v-13L7 10z"/><path d="M7 14l1.3 5h2.2L10 15M18.5 9.5a3.5 3.5 0 0 1 0 5"/></g></symbol><symbol id="i-crop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v13a2 2 0 0 0 2 2h13"/><path d="M3 6h13a2 2 0 0 1 2 2v13"/></g></symbol><symbol id="i-image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="m4 17.5 5-4.5 4 3.5 2.5-2 4.5 3.5"/></g></symbol><symbol id="i-ban" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></g></symbol><symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 4 8.5 4.5L12 13 3.5 8.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5M3.5 16.5 12 21l8.5-4.5"/></g></symbol><symbol id="i-heart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></g></symbol><symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/></g></symbol><symbol id="i-wifioff" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h.01M8.8 15.8a4.5 4.5 0 0 1 6.4 0M5.5 12.5a9 9 0 0 1 4-2.2M14.5 10.3a9 9 0 0 1 4 2.2M2.5 9a13.5 13.5 0 0 1 3.6-2.4M11 5.5A13.5 13.5 0 0 1 21.5 9M3 3l18 18"/></g></symbol><symbol id="i-poll" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 15.5v-3M12 15.5v-7M16 15.5v-5"/></g></symbol><symbol id="i-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></g></symbol><symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></symbol><symbol id="i-compass" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></g></symbol><symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></g></symbol><symbol id="i-battery" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="16" height="9" rx="2.2"/><path d="M21 10.5v3M6.5 10.5v3M9.5 10.5v3"/></g></symbol><symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></g></symbol><symbol id="i-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></g></symbol><symbol id="i-menu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></g></symbol><symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></g></symbol><symbol id="i-undo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></g></symbol><symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M8 7.5l4-4 4 4"/><path d="M6.5 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5"/></g></symbol><symbol id="i-dots" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></g><g fill="currentColor"><circle cx="12" cy="5.5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="18.5" r="1.7"/></g></symbol><symbol id="i-hash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 7 20M17 4l-2 16M4.5 9h16M3.5 15h16"/></g></symbol><symbol id="i-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5V5a1.5 1.5 0 0 1 1.5-1.5h7.5l8 8a1.5 1.5 0 0 1 0 2.1l-6.4 6.4a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.5"/></g></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></g></symbol><symbol id="i-life" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.8"/><path d="m5.6 5.6 3.7 3.7M14.7 14.7l3.7 3.7M18.4 5.6l-3.7 3.7M9.3 14.7l-3.7 3.7"/></g></symbol><symbol id="i-note" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5M8.5 13h7M8.5 16.5h5"/></g></symbol><symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 16.5V11M12 16.5V6.5M17 16.5v-4"/></g></symbol><symbol id="i-pulse" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></g></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></g></symbol><symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15"/></g></symbol><symbol id="i-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.3v9.4L12 21l-8-4.3V7.3z"/><path d="m4 7.3 8 4.4 8-4.4M12 11.7V21"/></g></symbol><symbol id="i-eyeoff" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 6a9.5 9.5 0 0 1 1.4-.1c6 0 9.5 6.1 9.5 6.1a16 16 0 0 1-2.6 3.3M6.5 7.4C4 9 2.5 12 2.5 12S6 18.1 12 18.1a8.9 8.9 0 0 0 4.3-1.1M9.9 10a2.8 2.8 0 0 0 4 4"/></g></symbol><symbol id="i-printer" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></g></symbol><symbol id="i-send" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14M21 3l-6.5 18-4.5-7-7-4.5z"/></g></symbol><symbol id="i-money" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></g></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.5a3.5 3.5 0 0 0 3.7 4M16 6h3.5a3.5 3.5 0 0 1-3.7 4M12 13v4M8.5 20.5h7M10 17h4"/></g></symbol><symbol id="i-dot" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></g><g fill="currentColor"><circle cx="12" cy="12" r="5.5"/></g></symbol><symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5.5h4V20"/></g></symbol><symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.8-3.3 3.2-5 6-5s5.2 1.7 6 5"/><circle cx="17.2" cy="9" r="2.5"/><path d="M16 14.6c2.4-.3 4.3 1.1 5 4"/></g></symbol><symbol id="i-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></g></symbol><symbol id="i-more" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></g><g fill="currentColor"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></g></symbol><symbol id="i-bag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12.5H6z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></g></symbol><symbol id="i-wa" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2.3 2.2 4.2 4.5 4.5l1.2-1.2 1.8.9-.5 1.6c-3.6.3-7.3-3.4-7-7l1.6-.5.9 1.8z"/></g></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-bowl" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15h24a12 9 0 0 1-24 0z"/><path d="M9 25h14"/><circle cx="12" cy="11" r="1.6"/><circle cx="17" cy="9.5" r="1.6"/><circle cx="21.5" cy="11.5" r="1.6"/></g></symbol><symbol id="i-drop" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4c5 6.5 8 10.5 8 15a8 8 0 0 1-16 0c0-4.5 3-8.5 8-15z"/><path d="M12.5 19.5a3.5 3.5 0 0 0 3 3.3"/></g></symbol><symbol id="i-tap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M3 9a6 6 0 0 0 0 6M21 9a6 6 0 0 1 0 6"/></g></symbol><symbol id="i-id" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M15 10h3M15 13.5h3"/></g></symbol><symbol id="i-fam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><circle cx="17" cy="9" r="2.3"/><path d="M15.5 14.6c2.3-.4 4.2.9 5 3.4"/></g></symbol><symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></g></symbol><symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18.5 5.3 15A7.5 7.5 0 1 1 9 18.7z"/><path d="M9 11.5h.01M12.5 11.5h.01M16 11.5h.01"/></g></symbol><symbol id="i-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></g></symbol><symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></g></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17h6M10 20.5h4"/><path d="M8.5 14.5A6 6 0 1 1 15.5 14.5c-.6.6-1 1.4-1 2.5h-5c0-1.1-.4-1.9-1-2.5z"/></g></symbol><symbol id="i-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.8c0 1.7-2.4 2-2.4 3.6"/><path d="M12 16.8h.01"/></g></symbol><symbol id="i-theme" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></g></symbol><symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M10 4h4M6.5 7l.9 12a1.5 1.5 0 0 0 1.5 1.4h6.2a1.5 1.5 0 0 0 1.5-1.4L17.5 7"/><path d="M10 11v6M14 11v6"/></g></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></g></symbol><symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/></g></symbol><symbol id="i-play" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></g></symbol><symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16 9.5"/></g></symbol><symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.2M12 17h.01"/></g></symbol><symbol id="i-paw" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></g><g fill="currentColor"><ellipse cx="12" cy="15.3" rx="4.2" ry="3.6"/><circle cx="6.3" cy="10.6" r="2"/><circle cx="9.6" cy="6.7" r="2"/><circle cx="14.4" cy="6.7" r="2"/><circle cx="17.7" cy="10.6" r="2"/></g></symbol><symbol id="i-unlock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 7.7-1.5"/></g></symbol><symbol id="i-camera" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2 2 0 0 1 6 6.5h2l1.5-2h5l1.5 2h2a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.6" r="3.4"/></g></symbol><symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1-3.6 3.7-5.4 7-5.4s6 1.8 7 5.4"/></g></symbol><symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></g></symbol><symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3.5l1.6 4.2-2.2 1.4a11 11 0 0 0 5.5 5.5l1.4-2.2L19 14.5V18a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></g></symbol><symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></g></symbol><symbol id="i-tool" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5"/><path d="M14.5 6.5 17 4l3 3-2.5 2.5"/></g></symbol><symbol id="i-mobile" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></g></symbol><symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></g></symbol><symbol id="i-megaphone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l8 4.5v-13L7 10z"/><path d="M7 14l1.3 5h2.2L10 15M18.5 9.5a3.5 3.5 0 0 1 0 5"/></g></symbol><symbol id="i-crop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v13a2 2 0 0 0 2 2h13"/><path d="M3 6h13a2 2 0 0 1 2 2v13"/></g></symbol><symbol id="i-image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="m4 17.5 5-4.5 4 3.5 2.5-2 4.5 3.5"/></g></symbol><symbol id="i-ban" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></g></symbol><symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 4 8.5 4.5L12 13 3.5 8.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5M3.5 16.5 12 21l8.5-4.5"/></g></symbol><symbol id="i-heart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></g></symbol><symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/></g></symbol><symbol id="i-wifioff" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h.01M8.8 15.8a4.5 4.5 0 0 1 6.4 0M5.5 12.5a9 9 0 0 1 4-2.2M14.5 10.3a9 9 0 0 1 4 2.2M2.5 9a13.5 13.5 0 0 1 3.6-2.4M11 5.5A13.5 13.5 0 0 1 21.5 9M3 3l18 18"/></g></symbol><symbol id="i-poll" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 15.5v-3M12 15.5v-7M16 15.5v-5"/></g></symbol><symbol id="i-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></g></symbol><symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></symbol><symbol id="i-compass" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></g></symbol><symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></g></symbol><symbol id="i-battery" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="16" height="9" rx="2.2"/><path d="M21 10.5v3M6.5 10.5v3M9.5 10.5v3"/></g></symbol><symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></g></symbol><symbol id="i-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></g></symbol><symbol id="i-menu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></g></symbol><symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></g></symbol><symbol id="i-undo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></g></symbol><symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M8 7.5l4-4 4 4"/><path d="M6.5 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5"/></g></symbol><symbol id="i-dots" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></g><g fill="currentColor"><circle cx="12" cy="5.5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="18.5" r="1.7"/></g></symbol><symbol id="i-hash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 7 20M17 4l-2 16M4.5 9h16M3.5 15h16"/></g></symbol><symbol id="i-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5V5a1.5 1.5 0 0 1 1.5-1.5h7.5l8 8a1.5 1.5 0 0 1 0 2.1l-6.4 6.4a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.5"/></g></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></g></symbol><symbol id="i-life" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.8"/><path d="m5.6 5.6 3.7 3.7M14.7 14.7l3.7 3.7M18.4 5.6l-3.7 3.7M9.3 14.7l-3.7 3.7"/></g></symbol><symbol id="i-note" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5M8.5 13h7M8.5 16.5h5"/></g></symbol><symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 16.5V11M12 16.5V6.5M17 16.5v-4"/></g></symbol><symbol id="i-pulse" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></g></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></g></symbol><symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15"/></g></symbol><symbol id="i-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.3v9.4L12 21l-8-4.3V7.3z"/><path d="m4 7.3 8 4.4 8-4.4M12 11.7V21"/></g></symbol><symbol id="i-eyeoff" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 6a9.5 9.5 0 0 1 1.4-.1c6 0 9.5 6.1 9.5 6.1a16 16 0 0 1-2.6 3.3M6.5 7.4C4 9 2.5 12 2.5 12S6 18.1 12 18.1a8.9 8.9 0 0 0 4.3-1.1M9.9 10a2.8 2.8 0 0 0 4 4"/></g></symbol><symbol id="i-printer" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></g></symbol><symbol id="i-send" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14M21 3l-6.5 18-4.5-7-7-4.5z"/></g></symbol><symbol id="i-money" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></g></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.5a3.5 3.5 0 0 0 3.7 4M16 6h3.5a3.5 3.5 0 0 1-3.7 4M12 13v4M8.5 20.5h7M10 17h4"/></g></symbol><symbol id="i-dot" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></g><g fill="currentColor"><circle cx="12" cy="12" r="5.5"/></g></symbol><symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5.5h4V20"/></g></symbol><symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.8-3.3 3.2-5 6-5s5.2 1.7 6 5"/><circle cx="17.2" cy="9" r="2.5"/><path d="M16 14.6c2.4-.3 4.3 1.1 5 4"/></g></symbol><symbol id="i-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></g></symbol><symbol id="i-more" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></g><g fill="currentColor"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></g></symbol><symbol id="i-truck" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h11v9.5H3zM14 9.5h4l3 3.5v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></g></symbol><symbol id="i-bag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12.5H6z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></g></symbol><symbol id="i-wa" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2.3 2.2 4.2 4.5 4.5l1.2-1.2 1.8.9-.5 1.6c-3.6.3-7.3-3.4-7-7l1.6-.5.9 1.8z"/></g></symbol></defs></svg>
 <main>
   <p class="brand">COMITAG 🐾</p>
 
@@ -322,6 +339,7 @@ main{padding-bottom:96px}
 
     <nav class="bnav" id="bnav" aria-label="Secciones">
       <button data-nav="home"><span>🏠</span>Inicio</button>
+      <button data-nav="pedidos"><span>🛍️</span>Ventas<i class="nBadge hidden" id="ordBadge"></i></button>
       <button data-nav="platos"><span>👥</span>Familias</button>
       <button data-nav="mensajes"><span>💬</span>Mensajes<i class="nBadge hidden" id="msgBadge"></i></button>
       <button data-nav="mas"><span>⋯</span>Más</button>
@@ -521,8 +539,7 @@ main{padding-bottom:96px}
     <!-- ===== Más ===== -->
     <section data-pane="mas" class="hidden">
       <div class="card mlist">
-        <button class="tile mrow" data-go="pedidos"><span class="tIc">🛍️</span><span class="mt"><b>Pedidos</b><small id="tOrd">Ventas de la página /comprar</small></span><span class="chev">›</span></button>
-        <button class="tile mrow" data-go="anuncios"><span class="tIc">📣</span><span class="mt"><b>Anuncios</b><small id="tAnn">Mandar avisos a las familias</small></span><span class="chev">›</span></button>
+<small id="tOrd" hidden></small>        <button class="tile mrow" data-go="anuncios"><span class="tIc">📣</span><span class="mt"><b>Anuncios</b><small id="tAnn">Mandar avisos a las familias</small></span><span class="chev">›</span></button>
         <button class="tile mrow" data-go="encuestas"><span class="tIc">🗳️</span><span class="mt"><b>Encuestas</b><small id="tPoll">Pregúntale a las familias</small></span><span class="chev">›</span></button>
         <button class="tile mrow" data-go="pegatinas"><span class="tIc">📟</span><span class="mt"><b>Dispositivos</b><small id="tFree">Crear y entregar</small></span><span class="chev">›</span></button>
       </div>
@@ -537,21 +554,48 @@ main{padding-bottom:96px}
       </div>
     </section>
 
-    <!-- ===== Pedidos ===== -->
+    <!-- ===== Ventas ===== -->
     <section data-pane="pedidos" class="hidden">
-      <div class="sumRow" style="margin-top:14px">
-        <div class="sum"><b id="oPend">–</b><span>por confirmar pago</span></div>
-        <div class="sum"><b id="oDeliv">–</b><span>por entregar</span></div>
-        <div class="sum"><b id="oSold">–</b><span>vendido</span></div>
+      <div class="seg" id="vPer" style="margin-top:14px"><button data-p="7">7 días</button><button class="on" data-p="30">30 días</button><button data-p="mes">Este mes</button><button data-p="all">Todo</button></div>
+      <div class="stats">
+        <div class="stat"><b id="vIng">–</b><span>cobrado</span></div>
+        <div class="stat"><b id="vUni">–</b><span>colgantes vendidos</span></div>
+        <div class="stat"><b id="vPed">–</b><span>ventas</span></div>
+        <div class="stat"><b id="vTic">–</b><span>promedio por venta</span></div>
       </div>
       <div class="card">
-        <div class="row"><h2 style="margin:0">Pedidos</h2><a class="link" href="/comprar" target="_blank" rel="noopener" style="font-size:14px;text-decoration:none;color:var(--blue)">Ver página de venta ›</a></div>
-        <div class="seg" id="of" style="margin-top:10px">
-          <button class="on" data-f="nuevo">Por pagar</button><button data-f="pagado">Por entregar</button><button data-f="listo">Entregados</button><button data-f="cancelado">Cancelados</button><button data-f="all">Todos</button>
-        </div>
-        <div id="ordList" style="margin-top:8px"><p class="muted">Cargando…</p></div>
+        <div class="row"><h2 style="margin:0">Colgantes vendidos por día</h2><button class="link" data-tv="vChart">Ver tabla</button></div>
+        <p class="muted" id="vChartSub">Según el día en que se pagó</p>
+        <div class="chart" id="vChart"></div>
+        <div class="vSplit" id="vSplit"></div>
       </div>
-      <p class="muted" style="margin-top:10px;padding:0 4px">El precio lo calcula el sistema: $14.990 por colgante y $26.990 cada 2. El envío fuera de Talca lo paga el cliente al recibir.</p>
+      <div class="qacts" style="margin-top:12px">
+        <button class="qa" id="vAdd">➕ Registrar venta en persona</button>
+        <button class="qa" id="vCsv">⬇️ Descargar Excel</button>
+        <a class="qa" href="/comprar" target="_blank" rel="noopener" style="text-decoration:none;color:var(--text)">🛍️ Ver página de venta</a>
+      </div>
+      <div class="card" id="vAddBox" hidden>
+        <h2>Venta en persona</h2>
+        <p class="muted">Para ventas en ferias o puerta a puerta. No le llega aviso a nadie.</p>
+        <label class="lbl" for="maName">Nombre del cliente</label><input id="maName" type="text" maxlength="80" placeholder="Camila Rojas">
+        <label class="lbl" for="maPhone">WhatsApp <span class="muted" style="font-weight:400">(opcional)</span></label><input id="maPhone" type="text" inputmode="tel" maxlength="20" placeholder="+56 9 1234 5678">
+        <div class="grid2" style="margin-top:0"><div><label class="lbl" for="maQty">Colgantes</label><input id="maQty" type="number" min="1" max="10" value="1" inputmode="numeric"></div>
+          <div><label class="lbl" for="maTot">Total cobrado</label><input id="maTot" type="number" min="0" step="10" inputmode="numeric" value="14990"></div></div>
+        <label class="lbl" for="maSt">Estado</label>
+        <select id="maSt"><option value="entregado">Pagado y entregado</option><option value="pagado">Pagado, falta entregar</option><option value="nuevo">Falta que pague</option></select>
+        <label class="lbl" for="maNote">Nota <span class="muted" style="font-weight:400">(opcional)</span></label><input id="maNote" type="text" maxlength="300" placeholder="Ej: feria de mascotas U. de Talca">
+        <div class="grid2"><button id="maCancel">Cancelar</button><button class="primary" id="maSave">Guardar venta</button></div>
+        <p id="maMsg" class="msg hidden"></p>
+      </div>
+      <div class="card">
+        <div class="seg" id="of">
+          <button class="on" data-f="nuevo">Por pagar <i class="cnt" id="cNuevo"></i></button><button data-f="pagado">Por despachar <i class="cnt" id="cPagado"></i></button><button data-f="enviado">En camino <i class="cnt" id="cEnviado"></i></button><button data-f="entregado">Entregados</button><button data-f="cancelado">Cancelados</button><button data-f="all">Todos</button>
+        </div>
+        <input id="oq" type="search" placeholder="Buscar por nombre, teléfono, comuna o n° de pedido" style="margin-top:10px">
+        <div id="ordTools" style="margin-top:8px"></div>
+        <div id="ordList" style="margin-top:4px"><p class="muted">Cargando…</p></div>
+      </div>
+      <p class="muted" style="margin-top:10px;padding:0 4px">En la página el precio lo calcula el sistema: $14.990 por colgante y $26.990 cada 2. El envío fuera de Talca lo paga el cliente al recibir.</p>
     </section>
 
     <!-- ===== Ajustes ===== -->
@@ -614,7 +658,7 @@ main{padding-bottom:96px}
 
 <script>
 // ---- Íconos minimalistas: cualquier emoji del texto se dibuja como ícono de línea ----
-const EMO = {"✅":"check","⚠":"alert","💧":"drop","🍽":"bowl","🐾":"paw","🔒":"lock","🔓":"unlock","🔔":"bell","📷":"camera","👤":"user","📍":"pin","🗑":"trash","📞":"phone","🗺":"map","💬":"chat","🛠":"tool","📲":"tap","📱":"mobile","🔗":"link","📣":"megaphone","✂":"crop","✉":"mail","🚫":"ban","🛰":"layers","🤍":"heart","🔑":"key","🚧":"tool","📴":"wifioff","🗳":"poll","✏":"pencil","🖼":"image","🔓":"unlock","🌓":"theme","🌙":"moon","☀":"sun","🧭":"compass","🌐":"globe","🔋":"battery","🤖":"mobile","👀":"eye","🎯":"target","☰":"menu","🎉":"","⏳":"clock","⏰":"clock","↩":"undo","⬆":"download","⋮":"dots","🔢":"hash","📇":"id","🏷":"tag","⚡":"bolt","📟":"tap","🆘":"life","💡":"bulb","📧":"mail","📝":"note","📊":"chart","🚦":"pulse","🕘":"clock","😴":"moon","🗓":"calendar","🟢":"dot","🟡":"dot","🔴":"dot","📦":"box","🙈":"eyeoff","🖨":"printer","📨":"send","💸":"money","🏆":"trophy","⛔":"ban","🏠":"home","👥":"users","⚙":"settings","⋯":"more","🛍":"bag"};
+const EMO = {"✅":"check","⚠":"alert","💧":"drop","🍽":"bowl","🐾":"paw","🔒":"lock","🔓":"unlock","🔔":"bell","📷":"camera","👤":"user","📍":"pin","🗑":"trash","📞":"phone","🗺":"map","💬":"chat","🛠":"tool","📲":"tap","📱":"mobile","🔗":"link","📣":"megaphone","✂":"crop","✉":"mail","🚫":"ban","🛰":"layers","🤍":"heart","🔑":"key","🚧":"tool","📴":"wifioff","🗳":"poll","✏":"pencil","🖼":"image","🔓":"unlock","🌓":"theme","🌙":"moon","☀":"sun","🧭":"compass","🌐":"globe","🔋":"battery","🤖":"mobile","👀":"eye","🎯":"target","☰":"menu","🎉":"","⏳":"clock","⏰":"clock","↩":"undo","⬆":"download","⋮":"dots","🔢":"hash","📇":"id","🏷":"tag","⚡":"bolt","📟":"tap","🆘":"life","💡":"bulb","📧":"mail","📝":"note","📊":"chart","🚦":"pulse","🕘":"clock","😴":"moon","🗓":"calendar","🟢":"dot","🟡":"dot","🔴":"dot","📦":"box","🙈":"eyeoff","🖨":"printer","📨":"send","💸":"money","🏆":"trophy","⛔":"ban","🏠":"home","👥":"users","⚙":"settings","⋯":"more","🛍":"bag","➕":"plus","⬇":"download","🚚":"truck"};
 const EMO_RE = new RegExp("(" + Object.keys(EMO).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")️?", "gu");
 const EMO_COLOR = { drop: "c-drop", check: "c-check", alert: "c-alert" }, EMO_DOT = { "🟢": "c-green", "🟡": "c-amber", "🔴": "c-red" };
 function emoNode(t) {
@@ -830,9 +874,9 @@ $("psOk").onclick = async () => {
 
 // ---------- Pestañas ----------
 const loaded = {};
-const TOP = new Set(["home", "platos", "mensajes", "mas"]);
-const NAVOF = { home: "home", platos: "platos", ficha: "platos", mensajes: "mensajes" };
-const TITLES = { mas: "Más", ajustes: "⚙️ Ajustes", pedidos: "🛍️ Pedidos", anuncios: "📣 Anuncios", mensajes: "💬 Mensajes", platos: "👥 Familias", pegatinas: "📟 Dispositivos", numeros: "📊 Números", sistema: "🚦 Sistema",
+const TOP = new Set(["home", "platos", "mensajes", "mas", "pedidos"]);
+const NAVOF = { home: "home", platos: "platos", ficha: "platos", mensajes: "mensajes", pedidos: "pedidos" };
+const TITLES = { mas: "Más", ajustes: "⚙️ Ajustes", pedidos: "🛍️ Ventas", anuncios: "📣 Anuncios", mensajes: "💬 Mensajes", platos: "👥 Familias", pegatinas: "📟 Dispositivos", numeros: "📊 Números", sistema: "🚦 Sistema",
   encuestas: "🗳️ Encuestas", actividad: "🕘 Actividad", consentimientos: "🔒 Consentimientos", ficha: "📇 Ficha" };
 function showTab(t, push = true) {
   if (!TITLES[t]) t = "home";
@@ -901,7 +945,7 @@ function renderTodo() {
   const add = (ic, t, d, n, go, soft) => rows.push(`<button class="trow" data-tgo="${go}"><span class="ti2">${ic}</span><span class="tt"><b>${t}</b>${d ? `<small>${d}</small>` : ""}</span>${n !== "" ? `<span class="n${soft ? " soft" : ""}">${n}</span>` : ""}<span class="chev">›</span></button>`);
   const on = orders.filter(o => o.status === "nuevo"), od = orders.filter(o => o.status === "pagado");
   if (on.length) add("🛍️", on.length === 1 ? "Pedido nuevo por confirmar" : "Pedidos nuevos por confirmar", on.slice(0, 3).map(o => esc(o.name)).join(", "), on.length, "pedidos");
-  if (od.length) add("📦", "Pedidos pagados por entregar", od.slice(0, 3).map(o => esc(o.name)).join(", "), od.length, "pedidos", true);
+  if (od.length) add("📦", "Pedidos por despachar", od.slice(0, 3).map(o => esc(o.name)).join(", "), od.length, "pedidos", true);
   const pend = convList().filter(c => c.pending);
   if (pend.length) add("💬", "Mensajes sin responder", pend.slice(0, 3).map(c => esc(c.name)).join(", "), pend.length, "mensajes");
   if (sysState && (sysState.bad || sysState.warn)) add("⚠️", sysState.bad ? "El sistema tiene fallas" : "Sistema: algo para revisar", "Toca para ver qué pasa", sysState.bad || sysState.warn, "sistema");
@@ -915,7 +959,7 @@ function renderTodo() {
   const open = (pollsCache || []).find(x => x.active);
   if (open) add("🗳️", "Encuesta abierta", `${esc(open.question || "")} · ${plural(open.total || 0, "voto", "votos")}`, "", "encuestas");
   $("todo").innerHTML = rows.length ? rows.join("") : '<div class="todoOk">✅ Todo al día. No hay nada pendiente.</div>';
-  $("todo").querySelectorAll("[data-tgo]").forEach(b => b.onclick = () => { if (b.dataset.tgo === "pedidos") { ordFilter = /entregar/.test(b.textContent) ? "pagado" : "nuevo"; document.querySelectorAll("#of button").forEach(x => x.classList.toggle("on", x.dataset.f === ordFilter)); }
+  $("todo").querySelectorAll("[data-tgo]").forEach(b => b.onclick = () => { if (b.dataset.tgo === "pedidos") { ordFilter = /despachar/.test(b.textContent) ? "pagado" : "nuevo"; document.querySelectorAll("#of button").forEach(x => x.classList.toggle("on", x.dataset.f === ordFilter)); }
     if (b.dataset.tgo === "mensajes") { convCode = null; msgFilter = "pend"; document.querySelectorAll("#mf button").forEach(x => x.classList.toggle("on", x.dataset.f === "pend")); } showTab(b.dataset.tgo); });
 }
 const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -932,62 +976,183 @@ function homeSearch() {
 $("hq").addEventListener("input", homeSearch);
 
 
-// ---------- Pedidos de la página de venta ----------
-let orders = [], ordFilter = "nuevo", ordOpen = null;
-const clp = n => "$" + Number(n || 0).toLocaleString("es-CL");
-const OST = { nuevo: ["Por pagar", "warn"], pagado: ["Pagado", "ok"], enviado: ["Enviado", "ok"], entregado: ["Entregado", ""], cancelado: ["Cancelado", ""] };
+// ---------- Ventas: pedidos de la página, ventas en persona y despachos ----------
+let orders = [], ordFilter = "nuevo", ordOpen = null, vPer = "30";
+const clp = n => "$" + Math.round(Number(n || 0)).toLocaleString("es-CL");
+const OST = { nuevo: ["Por pagar", "warn"], pagado: ["Por despachar", "ok"], enviado: ["En camino", "ok"], entregado: ["Entregado", ""], cancelado: ["Cancelado", ""] };
+const SOLD = o => ["pagado", "enviado", "entregado"].includes(o.status);
+const soldAt = o => new Date(o.paid_at || o.created_at);
+const COURIERS = ["Starken", "Chilexpress", "Blue Express", "Correos de Chile", "Otro"];
+const dkey = d => { const t = new Date(d); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
 async function loadOrders() {
   let r; try { r = await api({ action: "orders" }); } catch { return; }
   if (r.status !== 200) { $("ordList").innerHTML = `<p class="muted err">${failTxt(r, "No se pudieron cargar los pedidos.")}</p>`; return; }
   orders = r.data.items || []; renderOrders(); try { renderTodo(); } catch {}
 }
+function periodStart() {
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  if (vPer === "7") return new Date(now - 6 * 86400000);
+  if (vPer === "30") return new Date(now - 29 * 86400000);
+  if (vPer === "mes") return new Date(now.getFullYear(), now.getMonth(), 1);
+  const first = orders.filter(SOLD).map(soldAt).sort((a, b) => a - b)[0];
+  return first ? new Date(first.getFullYear(), first.getMonth(), first.getDate()) : new Date(now - 29 * 86400000);
+}
+function renderSales() {
+  const from = periodStart(), sold = orders.filter(o => SOLD(o) && soldAt(o) >= from);
+  const ing = sold.reduce((s, o) => s + o.total, 0), uni = sold.reduce((s, o) => s + o.qty, 0);
+  $("vIng").textContent = clp(ing); $("vUni").textContent = uni; $("vPed").textContent = sold.length; $("vTic").textContent = sold.length ? clp(ing / sold.length) : "–";
+  const days = []; const today = new Date(); today.setHours(12);
+  for (let d = new Date(from); d <= today && days.length < 400; d = new Date(d.getTime() + 86400000)) days.push(dkey(d));
+  const by = {}; sold.forEach(o => { const k = dkey(soldAt(o)); by[k] = (by[k] || 0) + o.qty; });
+  barChart($("vChart"), days.length ? days : [dkey(today)], (days.length ? days : [dkey(today)]).map(k => by[k] || 0), "colgantes");
+  const pend = orders.filter(o => o.status === "nuevo"), web = sold.filter(o => o.source !== "manual"), env = sold.filter(o => o.delivery === "envio");
+  const reg = {}; env.forEach(o => { const k = o.region || "Sin región"; reg[k] = (reg[k] || 0) + o.qty; });
+  const top = Object.entries(reg).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${esc(k)} (${v})`).join(", ");
+  const pct = (a, b) => b ? Math.round(a / b * 100) + "%" : "–";
+  $("vSplit").innerHTML = `
+    <div><span>Por cobrar</span><b>${clp(pend.reduce((s, o) => s + o.total, 0))}</b><small>${plural(pend.length, "pedido", "pedidos")}</small></div>
+    <div><span>Página web</span><b>${pct(web.length, sold.length)}</b><small>${plural(sold.length - web.length, "venta", "ventas")} en persona</small></div>
+    <div><span>Con envío</span><b>${pct(env.length, sold.length)}</b><small>${top ? esc("") + top : "Todas en Talca"}</small></div>`;
+}
+function orderMatches(o, q) {
+  if (!q) return true;
+  return [o.name, o.phone, o.comuna, o.region, o.email, "#" + o.id, String(o.id), o.tracking].some(v => norm(v).includes(q));
+}
+function waLink(o, text) { const n = String(o.phone || "").replace(/[^0-9]/g, ""); return n ? `https://wa.me/${n.length === 9 && n[0] === "9" ? "56" + n : n}?text=${encodeURIComponent(text)}` : ""; }
+const first = o => String(o.name || "").split(" ")[0];
 function renderOrders() {
-  const sold = orders.filter(o => ["pagado", "enviado", "entregado"].includes(o.status));
-  $("oPend").textContent = orders.filter(o => o.status === "nuevo").length;
-  $("oDeliv").textContent = orders.filter(o => o.status === "pagado" || o.status === "enviado").length;
-  $("oSold").textContent = clp(sold.reduce((s, o) => s + o.total, 0));
-  const nNew = orders.filter(o => o.status === "nuevo").length;
-  $("tOrd").textContent = orders.length ? (nNew ? `${plural(nNew, "pedido por pagar", "pedidos por pagar")}` : `${plural(sold.reduce((s, o) => s + o.qty, 0), "colgante vendido", "colgantes vendidos")}`) : "Ventas de la página /comprar";
-  const list = orders.filter(o => ordFilter === "all" || (ordFilter === "pagado" ? (o.status === "pagado" || o.status === "enviado") : ordFilter === "listo" ? o.status === "entregado" : o.status === ordFilter));
+  renderSales();
+  const cnt = s => orders.filter(o => o.status === s).length;
+  $("cNuevo").textContent = cnt("nuevo") || ""; $("cPagado").textContent = cnt("pagado") || ""; $("cEnviado").textContent = cnt("enviado") || "";
+  const due = cnt("nuevo") + cnt("pagado");
+  $("ordBadge").textContent = due > 9 ? "9+" : due; $("ordBadge").classList.toggle("hidden", !due);
+  const q = norm($("oq").value.trim());
+  const list = orders.filter(o => (q || ordFilter === "all" || o.status === ordFilter) && orderMatches(o, q));
+  const ship = orders.filter(o => o.status === "pagado" && o.delivery === "envio");
+  $("ordTools").innerHTML = ordFilter === "pagado" && !q && ship.length
+    ? `<button class="small" id="oPrint">🖨️ Imprimir etiquetas de despacho (${ship.length})</button>` : "";
+  if ($("oPrint")) $("oPrint").onclick = () => printShipLabels(ship);
   $("ordList").innerHTML = list.length ? list.map(o => {
     const st = OST[o.status] || [o.status, ""], open = ordOpen === o.id;
-    const wa = `https://wa.me/${String(o.phone).replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hola ${String(o.name).split(" ")[0]}, te escribo de Comitag por tu pedido #${o.id} (${o.qty} ${o.qty === 1 ? "colgante" : "colgantes"}, ${clp(o.total)}).`)}`;
-    const acts = [];
-    if (o.status === "nuevo") acts.push(`<button class="small primary" data-os="pagado">Confirmar pago</button>`);
-    if (o.status === "pagado") acts.push(o.delivery === "envio" ? `<button class="small primary" data-os="enviado">Marcar enviado</button>` : `<button class="small primary" data-os="entregado">Marcar entregado</button>`);
-    if (o.status === "enviado") acts.push(`<button class="small primary" data-os="entregado">Marcar entregado</button>`);
-    if (o.status !== "cancelado" && o.status !== "entregado") acts.push(`<button class="small danger" data-os="cancelado">Cancelar</button>`);
-    if (o.status === "cancelado") acts.push(`<button class="small" data-os="nuevo">Reabrir</button>`);
+    const dest = o.delivery === "envio" ? `🚚 ${esc(o.comuna || "Envío")}` : "📍 Talca";
+    let det = "";
+    if (open) {
+      const wa = waLink(o, `Hola ${first(o)}, te escribo de Comitag por tu pedido #${o.id} (${plural(o.qty, "colgante", "colgantes")}, ${clp(o.total)}).`);
+      const steps = [["Pedido", o.created_at], ["Pagado", o.paid_at], [o.delivery === "envio" ? "Enviado" : null, o.shipped_at], ["Entregado", o.delivered_at]].filter(s => s[0] && s[1]);
+      const acts = [];
+      if (o.status === "nuevo") acts.push(`<button class="small primary" data-os="pagado">Confirmar pago</button>`);
+      if (o.status === "pagado" && o.delivery !== "envio") acts.push(`<button class="small primary" data-os="entregado">Marcar entregado</button>`);
+      if (o.status === "enviado") acts.push(`<button class="small primary" data-os="entregado">Marcar entregado</button>`);
+      if (o.status !== "cancelado" && o.status !== "entregado") acts.push(`<button class="small danger" data-os="cancelado">Cancelar</button>`);
+      if (o.status === "cancelado" || o.status === "entregado") acts.push(`<button class="small" data-os="nuevo">Reabrir</button>`);
+      det = `<div class="oDet">
+        ${o.phone ? `<p>💬 <a href="${esc(wa)}" target="_blank" rel="noopener">${esc(o.phone)}</a>${o.email ? ` · <a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ""}</p>` : ""}
+        <p>${o.delivery === "envio" ? `📍 ${esc([o.address, o.comuna, o.region].filter(Boolean).join(", "))}` : "📍 Entrega en Talca: coordinar por WhatsApp"}</p>
+        ${o.notes ? `<p>📝 “${esc(o.notes)}”</p>` : ""}
+        ${o.tracking ? `<p>🚚 ${esc(o.courier || "")} · seguimiento <b>${esc(o.tracking)}</b></p>` : ""}
+        <p class="muted" style="font-size:12.5px">${steps.map(s => `${s[0]}: ${esc(fmtDate(s[1]))}`).join(" · ")}${o.source === "manual" ? " · venta en persona" : ""}</p>
+        ${o.status === "pagado" && o.delivery === "envio" ? `<div class="shipBox">
+          <b style="font-size:14.5px">Despachar</b>
+          <div class="grid2" style="margin-top:6px"><select data-f="courier">${COURIERS.map(c => `<option${(o.courier || "Starken") === c ? " selected" : ""}>${c}</option>`).join("")}</select>
+          <input data-f="tracking" type="text" maxlength="60" placeholder="N° de seguimiento" value="${esc(o.tracking || "")}"></div>
+          <button class="small primary" data-ship="1" style="margin-top:8px;width:100%">Marcar enviado${o.phone ? " y avisar por WhatsApp" : ""}</button>
+          <button class="small" data-lbl="1" style="margin-top:6px;width:100%">🖨️ Imprimir etiqueta</button></div>` : ""}
+        <label class="lbl" style="margin-top:10px">Nota interna</label>
+        <div style="display:flex;gap:6px"><input data-f="note" type="text" maxlength="300" placeholder="Solo tú la ves" value="${esc(o.admin_note || "")}"><button class="small" data-savenote="1">Guardar</button></div>
+        <div class="actions">${acts.join("")}${wa ? `<a class="btnlink" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}${o.source === "manual" || o.status === "cancelado" ? `<button class="small danger" data-odel="1">Borrar</button>` : ""}</div>
+      </div>`;
+    }
     return `<div class="item ord" data-oid="${o.id}">
       <div class="row"><b>#${o.id} · ${esc(o.name)}</b><span class="tag ${st[1]}">${st[0]}</span></div>
-      <div class="meta">${plural(o.qty, "colgante", "colgantes")} · <b>${clp(o.total)}</b> · ${o.delivery === "envio" ? `Envío a ${esc(o.comuna || "")}` : "Talca"} · ${esc(ago(o.created_at))}</div>
-      ${open ? `<div class="oDet">
-        <p><a href="${esc(wa)}" target="_blank" rel="noopener">💬 ${esc(o.phone)}</a>${o.email ? ` · <a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ""}</p>
-        ${o.delivery === "envio" ? `<p>📍 ${esc([o.address, o.comuna, o.region].filter(Boolean).join(", "))}</p>` : "<p>📍 Entrega en Talca: coordinar por WhatsApp</p>"}
-        ${o.notes ? `<p>📝 ${esc(o.notes)}</p>` : ""}
-        <p class="muted" style="font-size:12.5px">Pedido el ${esc(fmtDate(o.created_at))}</p>
-        <div class="actions">${acts.join("")}<a class="btnlink" href="${esc(wa)}" target="_blank" rel="noopener">Escribir por WhatsApp</a></div>
-      </div>` : ""}
-    </div>`; }).join("") : `<p class="muted" style="margin-top:8px">${orders.length ? "No hay pedidos en esta lista." : "Todavía no llegan pedidos. Comparte comitag.vercel.app/comprar"}</p>`;
+      <div class="meta">${plural(o.qty, "colgante", "colgantes")} · <b>${clp(o.total)}</b> · ${dest} · ${esc(ago(o.created_at))}${o.admin_note && !open ? " · 📝" : ""}</div>${det}
+    </div>`; }).join("") : `<p class="muted" style="margin-top:8px">${orders.length ? (q ? "No encontré pedidos con esa búsqueda." : "No hay pedidos en esta lista.") : "Todavía no llegan pedidos. Comparte comitag.vercel.app/comprar"}</p>`;
   $("ordList").querySelectorAll(".ord").forEach(el => el.onclick = async e => {
-    if (e.target.closest("a")) return;
-    const id = +el.dataset.oid, st = e.target.dataset && e.target.dataset.os;
-    if (!st) { ordOpen = ordOpen === id ? null : id; renderOrders(); return; }
-    const o = orders.find(x => x.id === id);
-    const txt = { pagado: ["¿Confirmar el pago?", `Revisa que llegó la transferencia de ${clp(o.total)} de ${o.name}.`, "Confirmar"], enviado: ["¿Marcar como enviado?", "Avísale a la familia por WhatsApp con el número de seguimiento.", "Enviado"],
-      entregado: ["¿Marcar como entregado?", "El pedido queda cerrado.", "Entregado"], cancelado: ["¿Cancelar el pedido?", "Si ya pagó, recuerda devolverle la plata.", "Cancelar pedido"], nuevo: ["¿Reabrir el pedido?", "Vuelve a quedar por pagar.", "Reabrir"] }[st];
+    if (e.target.closest("a, input, select, label")) return;
+    const id = +el.dataset.oid, o = orders.find(x => x.id === id), t = e.target.closest("button");
+    if (!t) { ordOpen = ordOpen === id ? null : id; renderOrders(); return; }
+    const val = f => { const i = el.querySelector(`[data-f="${f}"]`); return i ? i.value.trim() : ""; };
+    const upd = async body => { t.disabled = true; let r; try { r = await api({ action: "order_update", id, ...body }); } catch { r = { status: 0 }; }
+      t.disabled = false; if (r.status === 200 && r.data.order) Object.assign(o, r.data.order); return r.status === 200; };
+    if (t.dataset.savenote) { if (await upd({ note: val("note") })) { t.textContent = "✓"; setTimeout(renderOrders, 700); } return; }
+    if (t.dataset.lbl) { printShipLabels([o]); return; }
+    if (t.dataset.odel) {
+      if (!await ask(`¿Borrar el pedido #${id}?`, "Se borra para siempre y deja de contar en las ventas.", "Borrar")) return;
+      let r; try { r = await api({ action: "order_delete", id }); } catch { r = { status: 0 }; }
+      if (r.status === 200) { orders = orders.filter(x => x.id !== id); ordOpen = null; } renderOrders(); try { renderTodo(); } catch {} return;
+    }
+    if (t.dataset.ship) {
+      const courier = val("courier"), tracking = val("tracking");
+      if (!tracking && !await ask("¿Enviar sin número de seguimiento?", "Puedes agregarlo después abriendo el pedido.", "Sí, marcar enviado")) return;
+      const w = o.phone ? window.open("", "_blank") : null;      // se abre al tiro para que el teléfono no lo bloquee
+      if (await upd({ status: "enviado", courier, tracking })) {
+        const msg = `Hola ${first(o)}, ¡tu pedido Comitag #${o.id} va en camino! Lo enviamos por ${courier}${tracking ? ` con el número de seguimiento ${tracking}` : ""}. El envío se paga al recibir. Cualquier duda nos escribes por aquí.`;
+        if (w) w.location = waLink(o, msg);
+        ordOpen = null; renderOrders(); try { renderTodo(); } catch {}
+      } else if (w) w.close();
+      return;
+    }
+    const st = t.dataset.os; if (!st) return;
+    const txt = { pagado: ["¿Confirmar el pago?", `Revisa que llegó la transferencia de ${clp(o.total)} de ${o.name}.`, "Confirmar"],
+      entregado: ["¿Marcar como entregado?", "El pedido queda cerrado.", "Entregado"], cancelado: ["¿Cancelar el pedido?", "Si ya pagó, recuerda devolverle la plata.", "Cancelar pedido"],
+      nuevo: ["¿Reabrir el pedido?", "Vuelve a quedar por pagar.", "Reabrir"] }[st];
     if (!await ask(...txt)) return;
-    e.target.disabled = true;
-    let r; try { r = await api({ action: "order_update", id, status: st }); } catch { r = { status: 0 }; }
-    if (r.status === 200) o.status = st;
+    const w = st === "pagado" && o.phone ? window.open("", "_blank") : null;
+    if (await upd({ status: st })) {
+      if (w) w.location = waLink(o, `Hola ${first(o)}, ¡recibimos tu pago del pedido Comitag #${o.id}! ${o.delivery === "envio" ? "Te avisamos por aquí cuando lo despachemos." : "Coordinemos la entrega: ¿qué día y hora te acomoda?"}`);
+    } else if (w) w.close();
     renderOrders(); try { renderTodo(); } catch {}
   });
 }
 document.querySelectorAll("#of button").forEach(b => b.onclick = () => {
-  ordFilter = b.dataset.f; ordOpen = null;
+  ordFilter = b.dataset.f; ordOpen = null; $("oq").value = "";
   document.querySelectorAll("#of button").forEach(x => x.classList.toggle("on", x === b));
   renderOrders();
 });
+$("oq").addEventListener("input", () => { ordOpen = null; renderOrders(); });
+document.querySelectorAll("#vPer button").forEach(b => b.onclick = () => {
+  vPer = b.dataset.p; document.querySelectorAll("#vPer button").forEach(x => x.classList.toggle("on", x === b)); renderSales();
+});
+// Etiquetas de despacho: una por pedido, para pegar en el sobre
+function printShipLabels(list) {
+  if (!list.length) return;
+  $("printSheet").className = "ship";
+  $("printSheet").innerHTML = list.map(o => `<div class="sl">
+    <div class="slTop"><b>COMITAG</b><span>Pedido #${o.id}</span></div>
+    <small>DESTINATARIO</small><b class="slName">${esc(o.name)}</b>
+    <div>${esc(o.address || "")}</div><div><b>${esc(o.comuna || "")}</b>${o.region ? ", " + esc(o.region) : ""}</div>
+    <div>Tel: ${esc(o.phone || "")}</div>
+    <div class="slFoot"><span>${plural(o.qty, "colgante", "colgantes")}</span><span>${esc(o.courier || "")} · Envío por pagar</span></div>
+  </div>`).join("");
+  window.print();
+}
+// Venta en persona
+const maTotal = () => { const q = Math.max(1, Math.min(10, parseInt($("maQty").value, 10) || 1)); return Math.floor(q / 2) * 26990 + (q % 2) * 14990; };
+$("vAdd").onclick = () => { $("vAddBox").hidden = false; $("maTot").value = maTotal(); $("maName").focus(); };
+$("maCancel").onclick = () => { $("vAddBox").hidden = true; };
+$("maQty").addEventListener("input", () => { $("maTot").value = maTotal(); });
+$("maSave").onclick = async () => {
+  const name = $("maName").value.trim(), qty = parseInt($("maQty").value, 10), total = parseInt($("maTot").value, 10);
+  const say = (t, bad) => { $("maMsg").className = bad ? "msg err" : "msg"; $("maMsg").textContent = t; };
+  if (!name) return say("Escribe el nombre del cliente.", true);
+  if (!(qty >= 1 && qty <= 10)) return say("Elige entre 1 y 10 colgantes.", true);
+  if (!(total >= 0)) return say("Revisa el total.", true);
+  $("maSave").disabled = true;
+  let r; try { r = await api({ action: "order_add", name, phone: $("maPhone").value, qty, total, status: $("maSt").value, note: $("maNote").value }); } catch { r = { status: 0 }; }
+  $("maSave").disabled = false;
+  if (r.status !== 200) return say(failTxt(r, "No se pudo guardar. Intenta de nuevo."), true);
+  ["maName", "maPhone", "maNote"].forEach(i => $(i).value = ""); $("maQty").value = 1; $("vAddBox").hidden = true; say("");
+  await loadOrders();
+};
+// Excel (CSV que abre Excel y Google Sheets)
+$("vCsv").onclick = () => {
+  const head = ["Pedido", "Fecha", "Estado", "Origen", "Cliente", "WhatsApp", "Correo", "Colgantes", "Total", "Entrega", "Región", "Comuna", "Dirección", "Courier", "Seguimiento", "Pagado", "Enviado", "Entregado", "Comentario cliente", "Nota interna"];
+  const f = d => d ? new Date(d).toLocaleString("es-CL") : "";
+  const rows = orders.map(o => [o.id, f(o.created_at), (OST[o.status] || [o.status])[0], o.source === "manual" ? "En persona" : "Web", o.name, o.phone, o.email, o.qty, o.total,
+    o.delivery === "envio" ? "Envío" : "Talca", o.region, o.comuna, o.address, o.courier, o.tracking, f(o.paid_at), f(o.shipped_at), f(o.delivered_at), o.notes, o.admin_note]);
+  const csv = "﻿" + [head, ...rows].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `ventas-comitag-${dkey(new Date())}.csv`; document.body.appendChild(a); a.click(); a.remove();
+};
 function shopUI() {
   if (document.activeElement === $("bankIn") || document.activeElement === $("waIn")) return;
   $("bankIn").value = settings.bank_info || "";
