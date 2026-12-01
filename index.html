@@ -1021,7 +1021,10 @@ window.addEventListener("online", async () => { await syncQueue(); if (ready) re
 // Datos del plato (con su lista de mascotas si Supabase ya la tiene)
 async function getPlate() {
   loadSiteStatus();
-  let r = await db.rpc("get_plate2", { p_code: code });
+  // Si el servidor no responde en 12 s, se usa la copia guardada en vez de quedar en «Cargando…»
+  const wait = pr => Promise.race([Promise.resolve(pr).catch(e => ({ error: e || { message: "red", code: "" } })),
+    new Promise(r => setTimeout(() => r({ error: { message: "tiempo agotado", code: "" } }), 12000))]);
+  let r = await wait(db.rpc("get_plate2", { p_code: code }));
   if (r.error && r.error.code === "PGRST202") r = await db.rpc("get_plate", { p_code: code });
   return r;
 }
@@ -1059,8 +1062,8 @@ async function load() {
     // Sin internet: usar la última copia guardada de esta mascota
     data = cacheGet().plate;
     if (!data) {
-      $("pet").textContent = "Sin conexión";
-      $("err").textContent = "Esta mascota todavía no se ha abierto con internet en este teléfono. Conéctate una vez y después funcionará aunque no haya señal.";
+      $("pet").textContent = "No se pudo conectar";
+      $("err").innerHTML = `Revisa tu internet e intenta de nuevo. <button class="primary" style="display:block;margin:14px auto 0" onclick="location.reload()">Reintentar</button>`;
       return;
     }
     offline = true;
