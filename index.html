@@ -851,7 +851,7 @@ input,select,textarea{font-size:max(16px,1em)}
         <button role="menuitem" onclick="menuDo(openInvite)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-fam"/></svg></i><span>Invitar a la familia</span></button>
         <button role="menuitem" onclick="menuDo(openNotifGuide)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></i><span>Activar notificaciones</span></button>
         <button role="menuitem" onclick="menuDo(openWaMenu)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></i><span>Avisos por WhatsApp</span></button>
-        <button role="menuitem" onclick="menuDo(openAddPet)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></i><span>Agregar otra mascota</span></button>
+        <button role="menuitem" onclick="menuDo(openAddPet)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></i><span>Abrir otra mascota</span></button>
         <button role="menuitem" onclick="menuDo(openPinSettings)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></i><span id="pinLink">PIN familiar</span></button>
         <button role="menuitem" onclick="menuDo(openRecoveryMail)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></i><span>Correo de recuperación</span></button>
         <button role="menuitem" onclick="menuDo(() => startTour(true))"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg></i><span>Ver tutorial</span></button>
@@ -1104,7 +1104,7 @@ async function start() {
   document.title = `${plate.pet_name} · Comitag`;
   rememberPet(code, plate.pet_name);
   $("rmName").textContent = plate.pet_name;
-  $("petEditBtn").classList.remove("hidden");
+  /* un colgante por mascota: sin botón «Agregar mascota» */
   renderWa();
   await refresh();
   introLogOk = true; introStatus();
@@ -1718,7 +1718,7 @@ function renderWeekPets(days) {
 }
 
 // ---- Varias mascotas en un plato ----
-const MAX_PETS = 6;
+const MAX_PETS = 1;   // un colgante por mascota (ya no se agregan varias al mismo)
 const petsOf = () => plate && Array.isArray(plate.pets) && plate.pets.length > 1 ? plate.pets : [];
 function joinNames(a) { return a.length < 2 ? (a[0] || "") : a.slice(0, -1).join(", ") + " y " + a[a.length - 1]; }
 function addNameRow(box, val) {
@@ -3722,7 +3722,7 @@ async function submitGate() {
   }
   savePin(pin); hasPin = true; cachePut({ hasPin });
   $("gate").classList.add("hidden");
-  $("petEditBtn").classList.remove("hidden");
+  /* un colgante por mascota: sin botón «Agregar mascota» */
   if (gateMode !== "enter") setTimeout(() => showNote(gateMode === "reset" ? "🔑 PIN nuevo guardado. Díselo a tu familia." : "🔒 PIN familiar guardado. Compártelo solo con tu familia."), 600);
   start();
   if (mail) setTimeout(() => verifyEmail(mail, pin), 1200);
