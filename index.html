@@ -2995,7 +2995,7 @@ async function toggleBell() {
       catch (e) {
         console.error(e);
         return sayH(isAndroid
-          ? "Este teléfono no pudo registrarse para recibir avisos. Suele pasar si <b>Google Play Services</b> está desactivado o desactualizado (por ejemplo, en algunos Huawei), o si se abrió en un navegador que no es <b>Chrome</b>. Abre comitag.vercel.app en Chrome e inténtalo de nuevo."
+          ? "Este teléfono no pudo registrarse para recibir avisos. Suele pasar si <b>Google Play Services</b> está desactivado o desactualizado (por ejemplo, en algunos Huawei), o si se abrió en un navegador que no es <b>Chrome</b>. Abre comitag.vercel.app en Chrome e inténtalo de nuevo.<br><b>Alternativa que siempre funciona:</b> <button class=\"link\" style=\"display:inline;padding:0\" onclick=\"openWaMenu()\">recibir los avisos por WhatsApp</button>."
           : "Este teléfono no pudo registrarse para recibir avisos. Intenta de nuevo en un rato.");
       }
     }
