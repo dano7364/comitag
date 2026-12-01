@@ -194,7 +194,11 @@ input{font-size:16px;padding:12px;width:100%;box-sizing:border-box;border:1px so
 #intro .iLogo .c3f svg .pp{transform-box:fill-box;transform-origin:center}
 #intro.first .iLogo .c3f svg .pp{animation:iLit .5s 1.25s ease-out}
 #intro .iRing{position:absolute;left:50%;top:182px;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:2.5px solid var(--blue);opacity:0}
-#intro .iPhone{position:absolute;z-index:1;left:50%;bottom:-170px;width:88px;height:150px;margin-left:-44px;border-radius:18px;border:3px solid var(--text);background:var(--card);opacity:.9}
+#intro .iPhone{position:absolute;z-index:1;left:50%;bottom:-230px;width:96px;height:196px;margin-left:-48px;filter:drop-shadow(0 12px 18px rgba(0,0,0,.25))}
+#intro .iPhone svg{width:100%;height:100%;display:block}
+#intro .iPhone .ok{opacity:0;transform-origin:48px 112px}
+#intro.first .iPhone .ok{animation:iOk .4s 1.25s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes iOk{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
 #intro .iT1,#intro .iT2{position:absolute;left:0;right:0;text-align:center;opacity:0}
 #intro .iT1{top:258px;font-size:32px;font-weight:800;padding:0 10px}
 #intro .iT2{top:300px;font-size:16px;color:var(--muted)}
@@ -205,7 +209,7 @@ input{font-size:16px;padding:12px;width:100%;box-sizing:border-box;border:1px so
 @keyframes iLogoOut{to{opacity:0;transform:translateY(-26px) scale(.7)}}
 #intro.first .iWm{animation:iFade .5s 2.4s ease-out forwards}
 #intro.first .iT1{animation:iRise .5s 2.5s ease-out forwards}#intro.first .iT2{animation:iRise .5s 2.7s ease-out forwards}
-@keyframes iUp{to{bottom:100px}}@keyframes iAway{to{bottom:-170px}}
+@keyframes iUp{to{bottom:44px}}@keyframes iAway{to{bottom:-230px}}
 @keyframes iRing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.4)}}
 @keyframes iLit{50%{transform:scale(1.25)}}
 @keyframes iShrink{to{transform:translate(var(--tx,64px),var(--ty,-130px)) scale(var(--ts,.23))}}
@@ -3790,7 +3794,7 @@ function introShow(cls, html, ms) {
 function introFirst() {
   try { if (localStorage.getItem(INTRO_SEEN)) return false; localStorage.setItem(INTRO_SEEN, "1"); } catch { return false; }
   return introShow("first", `<div class="iWm">COMITAG${introLogo}</div><div class="iRing"></div><div class="iRing r2"></div>
-    <div class="iLogo">${coin3d(introPend, 6)}</div><div class="iPhone"></div>
+    <div class="iLogo">${coin3d(introPend, 6)}</div><div class="iPhone"><svg viewBox="0 0 96 196" aria-hidden="true"><defs><linearGradient id="iScr" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#6d93ff"/><stop offset="1" stop-color="#2448c4"/></linearGradient><linearGradient id="iFrm" x1="0" x2="1"><stop offset="0" stop-color="#3a3a3d"/><stop offset=".5" stop-color="#1c1c1e"/><stop offset="1" stop-color="#3a3a3d"/></linearGradient></defs><rect x="94" y="46" width="2.5" height="24" rx="1.2" fill="#2c2c2e"/><rect x="-0.5" y="40" width="2.5" height="14" rx="1.2" fill="#2c2c2e"/><rect x="-0.5" y="60" width="2.5" height="22" rx="1.2" fill="#2c2c2e"/><rect x="1" y="1" width="94" height="194" rx="20" fill="url(#iFrm)"/><rect x="5" y="5" width="86" height="186" rx="16.5" fill="url(#iScr)"/><rect x="33" y="11" width="30" height="9" rx="4.5" fill="#0b0b0c"/><path d="M8 6 Q 50 40 88 30 L 88 8 Q 88 6 86 6 Z" fill="#fff" opacity=".12"/><g fill="#fff" opacity=".95" transform="translate(29 68) scale(.32)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g><g class="ok"><circle cx="48" cy="112" r="13" fill="#fff"/><path d="M42 112.5l4 4 8-8.5" fill="none" stroke="#2a4fd6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="34" y="183" width="28" height="3" rx="1.5" fill="#fff" opacity=".7"/></svg></div>
     <div class="iType" id="iType"></div>
     <div class="iT1">¡Hola!</div><div class="iT2">Bienvenido a Comitag</div>
     <button class="iGo" id="iGo" aria-label="Comenzar"><svg viewBox="0 0 46 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 11h40M34 3l8 8-8 8"/></svg></button>
