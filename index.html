@@ -479,6 +479,19 @@ main{position:relative}
 .menu{position:absolute;top:17px;left:10px;z-index:40}
 .notifBtn{position:absolute;top:17px;right:10px;z-index:40;display:flex;align-items:center;justify-content:center;width:40px!important;height:40px;padding:0!important;border-radius:12px;border:none!important;background:transparent!important;box-shadow:none!important;color:var(--text);cursor:pointer;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .notifBtn svg{width:24px;height:24px}
+.chatBtn{position:absolute;top:17px;right:54px;z-index:40;display:flex;align-items:center;justify-content:center;width:40px!important;height:40px;padding:0!important;border-radius:12px;border:none!important;background:transparent!important;box-shadow:none!important;color:var(--blue);cursor:pointer;animation:chatIn .4s cubic-bezier(.2,.8,.2,1)}
+.chatBtn svg{width:25px;height:25px}
+.chatBtn .cdot{position:absolute;top:6px;right:5px;width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px var(--bg)}
+@keyframes chatIn{from{transform:scale(.4);opacity:0}}
+.chatWrap{display:flex;flex-direction:column;gap:8px;max-height:min(52dvh,420px);overflow-y:auto;margin:12px -4px 0;padding:4px;-webkit-overflow-scrolling:touch}
+.cb{max-width:84%;padding:9px 12px;border-radius:18px;white-space:pre-wrap;word-wrap:break-word;font-size:15px;line-height:1.4}
+.cb small{display:block;font-size:11px;margin-top:3px;opacity:.75}
+.cb.me{align-self:flex-end;background:var(--blue);color:var(--on-blue);border-bottom-right-radius:6px}
+.cb.them{align-self:flex-start;background:var(--chip);color:var(--text);border-bottom-left-radius:6px}
+.cb.them b{display:block;font-size:12px;margin-bottom:2px}
+.chatIn{display:flex;gap:8px;margin-top:12px;align-items:flex-end}
+.chatIn textarea{flex:1;min-height:44px;max-height:120px;font:inherit;font-size:16px;padding:10px 12px;border-radius:14px;border:1px solid var(--border);resize:none;box-sizing:border-box;background:var(--bg);color:var(--text)}
+.chatIn button{flex:none;height:44px;width:auto!important;padding:0 16px!important}
 .nbadge{position:absolute;top:1px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#ef4444;color:#fff;font-size:10.5px;font-weight:700;line-height:17px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 .nlist .ni{display:flex;gap:12px;padding:12px 6px;margin:0 -6px;border-top:1px solid var(--line);cursor:pointer;border-radius:12px;align-items:center}
 .nlist .ni:active{background:var(--line)}
@@ -837,6 +850,10 @@ input,select,textarea{font-size:max(16px,1em)}
     <div class="card"><p class="secT">Últimos 7 días</p><div id="weekCtl" class="wkCtl hidden"></div><div id="week"></div><div id="weekInfo" class="wkInfo hidden" aria-live="polite"></div><button class="histBtn hidden" id="histBtn" aria-expanded="false" aria-controls="histBox" onclick="toggleHist()"><span><b>Ver historial</b> <small id="histN"></small></span><i aria-hidden="true">›</i></button>
       <div id="histBox" class="hidden"><div id="hist" style="margin-top:8px"></div>
       <button class="link clearAll hidden" id="clearAllBtn" onclick="askClearAll()">🗑️ Borrar todo el historial</button></div></div>
+    <button class="chatBtn hidden" id="chatBtn" aria-label="Conversación con Comitag" onclick="openChat()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 18.8 5.8 15A7.6 7.6 0 1 1 9.2 18.6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 11.6h.01M12.4 11.6h.01M15.8 11.6h.01" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span class="cdot hidden" id="chatDot"></span>
+    </button>
     <button class="notifBtn" id="notifBtn" aria-label="Notificaciones" onclick="openNotifs()">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 4.5 1.6 6.4 2.4 7.2.3.3.1.8-.3.8H3.9c-.4 0-.6-.5-.3-.8C4.4 15.4 6 13.5 6 9Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M10 20.2a2.2 2.2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
       <span class="nbadge hidden" id="nBadge"></span>
@@ -1195,6 +1212,64 @@ async function loadReplies() {
   const r = await db.rpc("my_replies", { p_code: code, p_client: id });
   if (!r.error && Array.isArray(r.data)) { myReplies = r.data; notifUpdate(); }
 }
+// ================= Conversación con Comitag =================
+// El ícono aparece mientras haya una duda abierta y se apaga cuando el dueño la marca resuelta.
+// Al abrirla, las respuestas quedan como leídas (eso solo lo ve el dueño).
+let chat = { open: false, unread: 0, items: [] }, chatTimer = 0;
+async function loadChat() {
+  const id = deviceId(); if (!id || !code) return;
+  const r = await db.rpc("my_chat", { p_code: code, p_client: id });
+  if (r.error || !r.data) return;
+  chat = r.data;
+  if (!$("chatBtn")) return;
+  $("chatBtn").classList.toggle("hidden", !chat.open);
+  $("chatDot").classList.toggle("hidden", !chat.unread);
+  $("chatBtn").setAttribute("aria-label", chat.unread ? "Conversación con Comitag: respuesta nueva" : "Conversación con Comitag");
+  if ($("chatList")) renderChat();
+  else if (!chat.open) clearInterval(chatTimer);
+}
+function renderChat() {
+  const box = $("chatList"); if (!box) return;
+  const near = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  const when = d => { const t = new Date(d); return t.toDateString() === todayKey() ? fmt(t) : t.toLocaleDateString("es-CL", { day: "numeric", month: "short" }) + ", " + fmt(t); };
+  box.innerHTML = (chat.items || []).map(m => m.me ? `<div class="cb me">${esc(m.body)}<small>${when(m.at)}</small></div>`
+    : `<div class="cb them"><b>Comitag</b>${esc(m.body)}<small>${when(m.at)}</small></div>`).join("")
+    || '<p class="muted">Todavía no hay mensajes.</p>';
+  if (near || !box.dataset.done) { box.scrollTop = box.scrollHeight; box.dataset.done = "1"; }
+  if (!chat.open && $("chatEnd")) $("chatEnd").classList.remove("hidden");
+}
+async function openChat() {
+  openModal(`<p style="font-size:18px;margin-top:4px"><b class="ttl"><svg class="ic tic" aria-hidden="true"><use href="#i-chat"/></svg>Conversación con Comitag</b></p>
+    <p class="muted" style="font-size:13px">Te respondemos aquí apenas podamos.</p>
+    <div class="chatWrap" id="chatList"></div>
+    <p class="muted hidden" id="chatEnd" style="font-size:13px;margin-top:8px">✅ Marcamos tu duda como resuelta. Si necesitas algo más, escribe de nuevo desde Contacto y ayuda.</p>
+    <div class="chatIn"><textarea id="chatTx" maxlength="600" rows="1" placeholder="Escribe tu mensaje…"></textarea><button class="primary" id="chatSend">Enviar</button></div>
+    <p id="chatErr" class="muted warn" style="margin-top:6px"></p>
+    <button class="link" style="display:block;margin:6px auto 0" onclick="closeModal()">Cerrar</button>`, () => clearInterval(chatTimer));
+  renderChat();
+  const tx = $("chatTx");
+  tx.addEventListener("input", () => { tx.style.height = "auto"; tx.style.height = Math.min(120, tx.scrollHeight) + "px"; });
+  $("chatSend").onclick = async () => {
+    const t = tx.value.trim(); if (!t) { tx.focus(); return; }
+    $("chatSend").disabled = true; $("chatErr").textContent = "";
+    const ok = await sendMsg("ayuda", t, null);
+    $("chatSend").disabled = false;
+    if (ok !== true) { $("chatErr").textContent = ok; return; }
+    tx.value = ""; tx.style.height = "";
+    chat.items = [...(chat.items || []), { me: true, body: t, at: new Date().toISOString() }]; chat.open = true; renderChat();
+    $("chatList").scrollTop = $("chatList").scrollHeight;
+    loadChat();
+  };
+  // Se marca como leído y se revisa cada 15 s mientras esté abierta
+  db.rpc("chat_read", { p_code: code, p_client: deviceId() }).then(() => { chat.unread = 0; $("chatDot").classList.add("hidden"); }, () => {});
+  clearInterval(chatTimer);
+  chatTimer = setInterval(async () => {
+    if (!$("chatList")) { clearInterval(chatTimer); return; }
+    const before = (chat.items || []).length;
+    await loadChat();
+    if ((chat.items || []).length !== before && chat.unread) db.rpc("chat_read", { p_code: code, p_client: deviceId() }).then(() => { chat.unread = 0; $("chatDot").classList.add("hidden"); }, () => {});
+  }, 15000);
+}
 // Borradas en este teléfono (por plato; se olvidan a las 00:00 como el resto)
 const notifDelKey = () => "comitag_notif_borradas_" + code;
 function notifDeleted() {
@@ -1445,7 +1520,7 @@ async function refresh() {
     }
   }
   render();
-  if (ready) { loadWa(); loadAnnToday(); loadReplies(); loadSiteStatus(); }
+  if (ready) { loadWa(); loadAnnToday(); loadReplies(); loadChat(); loadSiteStatus(); }
 }
 
 // Entrada escalonada (solo la primera vez)
@@ -3194,7 +3269,8 @@ async function openHelp() {
     const ok = await sendMsg("ayuda", t, rp);
     $("hpOk").disabled = false;
     if (ok !== true) { $("hpErr").textContent = ok; return; }
-    closeModal(); showNote(rp ? "✅ Mensaje enviado. La respuesta te llegará a tu correo y a la campana 🔔." : "✅ Mensaje enviado. La respuesta te llegará a la campana 🔔.");
+    closeModal(); showNote(rp ? "✅ Mensaje enviado. Te responderemos en el chat 💬 de arriba y en tu correo." : "✅ Mensaje enviado. Te responderemos en el chat 💬 de arriba.");
+    loadChat();
   };
   // Botón directo para escribir al correo del dueño, si está configurado
   const r = await db.rpc("get_contact");

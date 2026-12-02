@@ -433,6 +433,12 @@ input.sw:checked{background:var(--ok)}input.sw:checked::after{transform:translat
 /* buscador global */
 .hGrp{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.3px;margin:10px 0 2px;text-transform:uppercase}
 .hGrp:first-child{margin-top:0}
+.cvSt{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:600;border-radius:99px;padding:2px 8px;background:var(--chip);color:var(--muted)}
+.cvSt.open{background:var(--okbg);color:var(--ok)}
+.cvBar{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--chip)}
+.cvBar.open{background:var(--okbg)}
+.cvBar span{flex:1;min-width:0}.cvBar b{display:block;font-size:14.5px}.cvBar small{color:var(--text2);font-size:12.5px}
+.bub.me small b{font-weight:700}
 </style>
 </head>
 <body>
@@ -1912,12 +1918,15 @@ function convList() {
   return Object.values(by).map(c => {
     c.items.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
     const ev = [];
-    c.items.forEach(m => { ev.push({ me: false, at: m.created_at, body: m.body, m }); repliesOf(m).forEach(r => ev.push({ me: true, at: r.at, body: r.body })); });
+    c.items.forEach(m => { ev.push({ me: false, at: m.created_at, body: m.body, m }); repliesOf(m).forEach(r => ev.push({ me: true, at: r.at, body: r.body, r })); });
     ev.sort((a, b) => new Date(a.at) - new Date(b.at));
     c.last = ev[ev.length - 1];
     c.unread = c.items.filter(m => !m.read).length;
     c.pending = !c.last.me;                         // lo último lo escribió la familia
     c.kinds = new Set(c.items.map(m => m.kind));
+    c.open = c.items.some(m => m.kind === "ayuda" && !m.resolved_at && m.has_client);
+    c.resolved = !c.open && c.items.some(m => m.resolved_at);
+    c.lastRead = c.last.me && c.last.r && c.last.r.read_at;
     return c;
   }).sort((a, b) => new Date(b.last.at) - new Date(a.last.at));
 }
@@ -1937,7 +1946,7 @@ function renderMsgs() {
   $("msgList").innerHTML = list.length ? list.map(c => `<button class="conv${c.pending ? " unread" : ""}" data-cv="${esc(c.code)}">
       <span class="av">${esc(String(c.name)[0].toUpperCase())}</span>
       <span class="cm"><span class="l1"><b>${esc(c.name)}</b><span>${esc(ago(c.last.at))}</span></span>
-      <p>${c.last.me ? "Tú: " : ""}${esc(c.last.body)}</p></span>${c.pending ? '<span class="dotN" aria-label="Sin responder"></span>' : ""}</button>`).join("")
+      <p>${c.last.me ? (c.lastRead ? "✓✓ " : "✓ ") + "Tú: " : ""}${esc(c.last.body)}</p>${c.open ? '<span class="cvSt open">Conversación abierta</span>' : c.resolved ? '<span class="cvSt">Resuelta</span>' : ""}</span>${c.pending ? '<span class="dotN" aria-label="Sin responder"></span>' : ""}</button>`).join("")
     : `<p class="muted">${msgs.length ? "No hay conversaciones con este filtro." : "Todavía no llegan mensajes."}</p>`;
   $("msgList").querySelectorAll("[data-cv]").forEach(b => b.onclick = () => openConv(b.dataset.cv));
 }
@@ -1963,12 +1972,13 @@ function renderThread() {
   const items = thread && threadCode === code ? thread : msgs.filter(m => m.plate_code === code).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
   const name = (items[0] && items[0].pet_name) || p.pet_name || code;
   const ev = [];
-  items.forEach(m => { ev.push({ me: false, at: m.created_at, m }); repliesOf(m).forEach(r => ev.push({ me: true, at: r.at, r })); });
+  items.forEach(m => { ev.push({ me: false, at: m.created_at, m }); repliesOf(m).forEach(r => ev.push({ me: true, at: r.at, r, m })); });
   ev.sort((a, b) => new Date(a.at) - new Date(b.at));
   let day = "", html = "";
+  const open = items.some(m => m.kind === "ayuda" && !m.resolved_at && m.has_client), wasRes = !open && items.some(m => m.resolved_at);
   for (const e of ev) {
     const dl = dayLabel(e.at); if (dl !== day) { day = dl; html += `<span class="dayS">${esc(dl)}</span>`; }
-    if (e.me) html += `<div class="bub me">${esc(e.r.body)}<small>${hhmm(e.at)}${e.r.mailed === true ? " · también por correo" : e.r.mailed === false ? " · el correo no se pudo enviar" : ""}</small></div>`;
+    if (e.me) html += `<div class="bub me">${esc(e.r.body)}<small>${hhmm(e.at)}${e.r.mailed === true ? " · también por correo" : e.r.mailed === false ? " · el correo no se pudo enviar" : ""}${e.r.read_at ? ` · <b>✓✓ Leído ${esc(dayLabel(e.r.read_at) === "Hoy" ? hhmm(e.r.read_at) : dayLabel(e.r.read_at).toLowerCase() + " " + hhmm(e.r.read_at))}</b>` : e.m && e.m.has_client ? " · ✓ Sin leer aún" : ""}</small></div>`;
     else html += `<div class="bub them"><span class="k">${e.m.kind === "ayuda" ? "🆘 Pide ayuda" : "💡 Sugerencia"}</span>${esc(e.m.body)}<small>${esc(e.m.who || "Sin nombre")} · ${hhmm(e.at)}<button class="del" data-mdel="${e.m.id}">Borrar</button></small></div>`;
   }
   // Se responde al último mensaje que tenga a dónde llegar
@@ -1979,6 +1989,8 @@ function renderThread() {
     <div class="thHead"><button class="back small" id="cvBack" aria-label="Volver a las conversaciones">‹</button><span class="av">${esc(String(name)[0].toUpperCase())}</span>
       <span style="flex:1;min-width:0"><b>${esc(name)}</b><small class="muted" style="display:block;font-size:13px">${esc(code)}</small></span>
       <button class="small" id="cvFicha">Ver ficha</button></div>
+    ${open ? `<div class="cvBar open"><span><b>💬 Conversación abierta</b><small>La familia ve el ícono de chat en su app</small></span><button class="small primary" id="cvRes">✓ Duda resuelta</button></div>`
+      : wasRes ? `<div class="cvBar"><span><b>✅ Resuelta</b><small>El ícono de chat ya no aparece en su app</small></span><button class="small" id="cvReo">Reabrir</button></div>` : ""}
     <div class="thread">${html || '<p class="muted">Cargando…</p>'}</div>
     <div class="composer">${target ? `
       ${quick.length ? `<div class="qchips">${quick.map((q, i) => `<button type="button" data-qi="${i}" title="${esc(q)}">⚡ ${esc(q.length > 34 ? q.slice(0, 34) + "…" : q)}</button>`).join("")}</div>` : ""}
@@ -1989,6 +2001,17 @@ function renderThread() {
       : '<p class="muted">No se puede responder desde aquí: esta familia no dejó correo y escribió desde un teléfono sin campana.</p>'}</div>`;
   $("cvBack").onclick = () => { convCode = null; thread = null; renderMsgs(); window.scrollTo(0, 0); };
   $("cvFicha").onclick = () => openFicha(code);
+  const setRes = async (reopen, btn) => {
+    btn.disabled = true;
+    let r; try { r = await api({ action: "resolve", code, ...(reopen ? { disabled: true } : {}) }); } catch { r = { status: 0 }; }
+    btn.disabled = false;
+    if (r.status !== 200) { btn.textContent = r.status === 400 ? "Falta actualizar la función" : "No se pudo"; return; }
+    const at = reopen ? null : new Date().toISOString();
+    [...msgs, ...(thread || [])].filter(m => m.plate_code === code || (thread || []).includes(m)).forEach(m => { if (reopen || !m.resolved_at) m.resolved_at = at; });
+    renderThread();
+  };
+  if ($("cvRes")) $("cvRes").onclick = () => setRes(false, $("cvRes"));
+  if ($("cvReo")) $("cvReo").onclick = () => setRes(true, $("cvReo"));
   $("msgList").querySelectorAll("[data-mdel]").forEach(b => b.onclick = async () => {
     if (!await ask("¿Borrar este mensaje?", "Se borra para siempre, junto con tus respuestas a ese mensaje.", "Borrar")) return;
     const id = +b.dataset.mdel;
