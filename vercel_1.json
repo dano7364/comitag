@@ -1,0 +1,13 @@
+{
+  "redirects": [
+    { "source": "/icon.png", "destination": "/icon_2.png", "permanent": false },
+    { "source": "/icon-512.png", "destination": "/icon-512_1.png", "permanent": false },
+    { "source": "/manifest.json", "destination": "/manifest_1.json", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/p/:code", "destination": "/index.html" },
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/comprar", "destination": "/comprar.html" },
+    { "source": "/pedido", "destination": "/pedido.html" }
+  ]
+}

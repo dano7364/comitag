@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi pedido · Comitag</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4f3ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icon.png">
+<style>
+:root{--bg:#f4f3ef;--card:#fff;--text:#1c1b1a;--text2:#4a4844;--muted:#77746d;--line:#e3e0d8;--ink:#1c1b1a;--on-ink:#fff;--ok:#15803d;--okbg:#dcfce7;--wait:#a16207;--waitbg:#fef3c7}
+@media (prefers-color-scheme:dark){:root{--bg:#121211;--card:#1f1e1c;--text:#eeede9;--text2:#cfccc5;--muted:#9c998f;--line:#2f2e2a;--ink:#eeede9;--on-ink:#141413;--ok:#4ade80;--okbg:#14301f;--wait:#fbbf24;--waitbg:#3a2e10}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:520px;margin:0 auto;padding:0 18px 48px}
+header{display:flex;align-items:center;justify-content:space-between;height:62px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.32em;font-size:14px;text-decoration:none;color:inherit}
+.brand svg{width:28px;height:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;margin-top:14px}
+h1{font-size:28px;letter-spacing:-.02em;line-height:1.15;margin:8px 0 4px}
+.sub{color:var(--muted);margin:0}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;border-radius:99px;padding:5px 11px;background:var(--waitbg);color:var(--wait)}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.steps{list-style:none;margin:6px 0 0;padding:0}
+.steps li{position:relative;display:flex;gap:14px;padding:12px 0}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:15px;top:44px;bottom:-8px;width:2px;background:var(--line)}
+.steps li.done:not(:last-child)::after{background:var(--ok)}
+.dot{width:32px;height:32px;flex:none;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;background:var(--card);color:var(--muted)}
+.done .dot{background:var(--ok);border-color:var(--ok);color:var(--card)}
+.now .dot{border-color:var(--text);color:var(--text)}
+.dot svg{width:17px;height:17px}
+.steps b{display:block;font-size:16px}
+.steps small{color:var(--muted);font-size:14px}
+.steps li:not(.done):not(.now) b{color:var(--muted);font-weight:600}
+.sum{display:grid;gap:6px;font-size:15px}
+.sum div{display:flex;justify-content:space-between;gap:12px}.sum span{color:var(--muted)}
+.bank{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px;white-space:pre-wrap;font-size:15px;margin-top:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font:inherit;font-weight:700;font-size:16px;border-radius:99px;padding:14px 22px;border:none;cursor:pointer;text-decoration:none;margin-top:12px}
+.btn.ink{background:var(--ink);color:var(--on-ink)}
+.btn.ghost{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn svg{width:20px;height:20px}
+.trk{font-family:ui-monospace,Menlo,monospace;font-size:15px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.trk button{background:none;border:0;font:inherit;font-weight:700;font-family:inherit;color:var(--text);cursor:pointer;font-size:14px}
+.sk{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--line),var(--bg),var(--line));background-size:200% 100%;animation:sh 1.2s infinite;margin:10px 0}
+@keyframes sh{to{background-position:-200% 0}}
+.foot{color:var(--muted);font-size:13px;text-align:center;margin-top:22px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="currentColor"/><circle cx="60" cy="60" r="42" fill="none" stroke="var(--bg)" stroke-width="7"/><g fill="var(--bg)"><ellipse cx="60" cy="70" rx="13" ry="11"/><circle cx="42" cy="55" r="6.5"/><circle cx="52" cy="43.5" r="6.5"/><circle cx="68" cy="43.5" r="6.5"/><circle cx="78" cy="55" r="6.5"/></g></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></g></symbol>
+<symbol id="i-wa" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2.3 2.2 4.2 4.5 4.5l1.2-1.2 1.8.9-.5 1.6c-3.6.3-7.3-3.4-7-7l1.6-.5.9 1.8z"/></g></symbol>
+</defs></svg>
+<div class="wrap">
+  <header><a class="brand" href="/comprar" aria-label="Comitag"><svg aria-hidden="true"><use href="#logo"/></svg>COMITAG</a></header>
+  <main id="m">
+    <div class="card"><div class="sk" style="width:40%"></div><div class="sk" style="width:75%;height:26px"></div><div class="sk"></div><div class="sk" style="width:60%"></div></div>
+  </main>
+  <p class="foot">Esta página es privada: solo la ve quien tiene el enlace.</p>
+</div>
+<script>
+const SB = "https://nwenbwkpvmfozzfwjsuq.supabase.co", KEY = "sb_publishable_bo4ntmZshkQk9lSiadueKg_ANPjpuRa";
+const $ = id => document.getElementById(id);
+const clp = n => "$" + Number(n || 0).toLocaleString("es-CL");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fd = t => t ? new Date(t).toLocaleDateString("es-CL", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
+const COUR = { starken: "https://www.starken.cl/seguimiento", chilexpress: "https://www.chilexpress.cl/vuelve-a-seguir-tu-envio", bluexpress: "https://www.blue.cl/seguimiento", correos: "https://www.correos.cl/" };
+const ck = '<svg><use href="#i-check"/></svg>';
+function bad(t) { $("m").innerHTML = `<div class="card"><h1>No encontramos tu pedido</h1><p class="sub">${t}</p><a class="btn ghost" href="/comprar">Ir a la tienda</a></div>`; }
+async function load() {
+  const q = new URLSearchParams(location.search), id = +q.get("id"), t = q.get("t") || "";
+  if (!id || !t) return bad("Revisa que el enlace esté completo.");
+  let d = null;
+  try {
+    const r = await fetch(SB + "/rest/v1/rpc/order_status", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_id: id, p_token: t }) });
+    d = await r.json();
+  } catch {}
+  if (!d) return bad("No pudimos cargar el pedido. Revisa tu conexión y recarga la página.");
+  if (!d.ok) return bad("El enlace no es válido o el pedido ya no existe.");
+  if (d.status === "cancelado") {
+    $("m").innerHTML = `<div class="card"><span class="pill">Cancelado</span><h1>Pedido #${d.id}</h1><p class="sub">Este pedido fue cancelado. Si crees que es un error, escríbenos.</p>${wa(d)}</div>`; return;
+  }
+  const envio = d.delivery === "envio";
+  const order = ["nuevo", "pagado", "enviado", "entregado"];
+  const at = order.indexOf(d.status);
+  const steps = [
+    ["Pedido recibido", fd(d.created_at)],
+    ["Pago confirmado", d.paid_at ? fd(d.paid_at) : "Esperando tu transferencia"],
+    [envio ? "Enviado" : "Listo para entregar", d.shipped_at ? fd(d.shipped_at) : (envio ? "Lo despachamos apenas se confirme el pago" : "Te escribimos para coordinar")],
+    ["Entregado", d.delivered_at ? fd(d.delivered_at) : ""],
+  ];
+  if (!envio && at === 3 && !d.shipped_at) steps[2][1] = "Coordinado por WhatsApp";
+  const head = { nuevo: ["Esperando el pago", ""], pagado: ["Pago confirmado", "ok"], enviado: [envio ? "En camino" : "Listo para entregar", "ok"], entregado: ["Entregado", "ok"] }[d.status];
+  $("m").innerHTML = `
+  <div class="card">
+    <span class="pill ${head[1]}">${head[0]}</span>
+    <h1>Hola${d.name ? ", " + esc(d.name) : ""}</h1>
+    <p class="sub">Pedido #${d.id} · ${d.qty} ${d.qty === 1 ? "colgante" : "colgantes"} · ${clp(d.total)}</p>
+    <ol class="steps">${steps.map((s, i) => `<li class="${i <= at ? "done" : i === at + 1 ? "now" : ""}"><span class="dot">${i <= at ? ck : i + 1}</span><div><b>${s[0]}</b>${s[1] ? `<small>${esc(s[1])}</small>` : ""}</div></li>`).join("")}</ol>
+  </div>
+  ${d.status === "nuevo" && d.bank ? `<div class="card"><b>Datos para transferir</b><div class="bank">${esc(d.bank)}</div>
+    <p class="sub" style="margin-top:10px;font-size:15px">Transfiere <b style="color:var(--text)">${clp(d.total)}</b> y escribe <b style="color:var(--text)">Pedido ${d.id}</b> en el comentario.</p>
+    <button class="btn ghost" id="cp"><svg><use href="#i-copy"/></svg><span>Copiar datos</span></button></div>` : ""}
+  ${d.tracking ? `<div class="card"><b>Seguimiento del envío</b><p class="sub" style="font-size:15px">${esc(d.courier || "Courier")}</p>
+    <div class="trk"><span id="tn">${esc(d.tracking)}</span><button id="ct">Copiar</button></div>
+    ${COUR[String(d.courier || "").toLowerCase()] ? `<a class="btn ghost" href="${COUR[String(d.courier).toLowerCase()]}" target="_blank" rel="noopener">Seguir en ${esc(d.courier)}</a>` : ""}</div>` : ""}
+  <div class="card"><div class="sum">
+    <div><span>Entrega</span><b>${envio ? "Envío a " + esc(d.comuna || "") : "Talca"}</b></div>
+    <div><span>Total</span><b>${clp(d.total)}</b></div></div>${wa(d)}</div>`;
+  if ($("cp")) $("cp").onclick = async () => { try { await navigator.clipboard.writeText(d.bank); $("cp").lastChild.textContent = "¡Copiado!"; } catch {} };
+  if ($("ct")) $("ct").onclick = async () => { try { await navigator.clipboard.writeText(d.tracking); $("ct").textContent = "¡Copiado!"; } catch {} };
+}
+function wa(d) {
+  if (!d.whatsapp) return "";
+  const txt = d.status === "nuevo" ? `Hola, te envío el comprobante del pedido #${d.id} de Comitag.` : `Hola, tengo una consulta sobre mi pedido #${d.id} de Comitag.`;
+  return `<a class="btn ink" href="https://wa.me/${d.whatsapp}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>${d.status === "nuevo" ? "Enviar comprobante" : "Escribirnos por WhatsApp"}</a>`;
+}
+load();
+</script>
+</body>
+</html>

@@ -50,6 +50,10 @@ self.addEventListener("notificationclick", e => {
   const url = new URL(e.notification.data && e.notification.data.url || "/", self.location.origin).href;
   e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
     for (const c of list) if (c.url === url && "focus" in c) return c.focus();
+    // Panel ya abierto: se le pide que muestre el pedido, sin recargar
+    if (url.includes("/admin#")) for (const c of list) if (c.url.includes("/admin") && "focus" in c) {
+      c.postMessage({ type: "open", url }); return c.focus();
+    }
     return clients.openWindow(url);
   }));
 });
