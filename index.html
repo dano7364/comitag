@@ -492,6 +492,7 @@ main{position:relative}
 .chatIn{display:flex;gap:8px;margin-top:12px;align-items:flex-end}
 .chatIn textarea{flex:1;min-height:44px;max-height:120px;font:inherit;font-size:16px;padding:10px 12px;border-radius:14px;border:1px solid var(--border);resize:none;box-sizing:border-box;background:var(--bg);color:var(--text)}
 .chatIn button{flex:none;height:44px;width:auto!important;padding:0 16px!important}
+.chatPushBtn{display:block;width:100%;margin-top:10px;padding:11px 12px;border-radius:12px;border:1px dashed var(--border);background:transparent;color:var(--text);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
 .nbadge{position:absolute;top:1px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#ef4444;color:#fff;font-size:10.5px;font-weight:700;line-height:17px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 .nlist .ni{display:flex;gap:12px;padding:12px 6px;margin:0 -6px;border-top:1px solid var(--line);cursor:pointer;border-radius:12px;align-items:center}
 .nlist .ni:active{background:var(--line)}
@@ -1221,6 +1222,7 @@ async function loadChat() {
   const r = await db.rpc("my_chat", { p_code: code, p_client: id });
   if (r.error || !r.data) return;
   chat = r.data;
+  if (location.hash === "#chat") { try { history.replaceState(null, "", location.pathname + location.search); } catch {} if (chat.items && chat.items.length) setTimeout(openChat, 300); }
   if (!$("chatBtn")) return;
   $("chatBtn").classList.toggle("hidden", !chat.open);
   $("chatDot").classList.toggle("hidden", !chat.unread);
@@ -1245,8 +1247,9 @@ async function openChat() {
     <p class="muted hidden" id="chatEnd" style="font-size:13px;margin-top:8px">✅ Marcamos tu duda como resuelta. Si necesitas algo más, escribe de nuevo desde Contacto y ayuda.</p>
     <div class="chatIn"><textarea id="chatTx" maxlength="600" rows="1" placeholder="Escribe tu mensaje…"></textarea><button class="primary" id="chatSend">Enviar</button></div>
     <p id="chatErr" class="muted warn" style="margin-top:6px"></p>
+    <div id="chatPushBox"></div>
     <button class="link" style="display:block;margin:6px auto 0" onclick="closeModal()">Cerrar</button>`, () => clearInterval(chatTimer));
-  renderChat();
+  renderChat(); chatPushUI();
   const tx = $("chatTx");
   tx.addEventListener("input", () => { tx.style.height = "auto"; tx.style.height = Math.min(120, tx.scrollHeight) + "px"; });
   $("chatSend").onclick = async () => {
@@ -1269,6 +1272,39 @@ async function openChat() {
     await loadChat();
     if ((chat.items || []).length !== before && chat.unread) db.rpc("chat_read", { p_code: code, p_client: deviceId() }).then(() => { chat.unread = 0; $("chatDot").classList.add("hidden"); }, () => {});
   }, 15000);
+}
+// Aviso en el teléfono cuando Comitag responde (aparte de los avisos de comida)
+const chatPushKey = () => "comitag_chatpush_" + code;
+const pushOk = () => "serviceWorker" in navigator && "PushManager" in window && typeof Notification !== "undefined" && !(isIOS && !isStandalone());
+async function chatPushLink(ask) {
+  if (!pushOk()) return "no";
+  let perm = Notification.permission;
+  if (perm === "default" && ask) { try { perm = await Notification.requestPermission(); } catch { perm = Notification.permission; } }
+  if (perm !== "granted") return perm;
+  try {
+    const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error("sw")), 10000))]);
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC) });
+    const r = await db.rpc("chat_push_save", { p_code: code, p_client: deviceId(), p_sub: sub.toJSON() });
+    if (r.error || r.data !== "ok") return "error";
+    lsSet(chatPushKey(), true); return "ok";
+  } catch (e) { console.error(e); return "error"; }
+}
+function chatPushUI() {
+  const box = $("chatPushBox"); if (!box) return;
+  if (lsGet(chatPushKey(), false) && typeof Notification !== "undefined" && Notification.permission === "granted") { box.innerHTML = ""; chatPushLink(false); return; }
+  if (isIOS && !isStandalone()) { box.innerHTML = '<p class="muted" style="font-size:12.5px;margin-top:8px">Para que te llegue un aviso cuando te respondamos, agrega Comitag a tu pantalla de inicio y ábrelo desde ahí.</p>'; return; }
+  if (!pushOk()) { box.innerHTML = ""; return; }
+  if (Notification.permission === "granted") { box.innerHTML = ""; chatPushLink(false); return; }
+  if (Notification.permission === "denied") { box.innerHTML = '<p class="muted" style="font-size:12.5px;margin-top:8px">Las notificaciones están bloqueadas en este teléfono, así que revisa este chat de vez en cuando.</p>'; return; }
+  box.innerHTML = '<button class="chatPushBtn" id="chatPushBtn">🔔 Avisarme en el teléfono cuando me respondan</button>';
+  $("chatPushBtn").onclick = async () => {
+    $("chatPushBtn").disabled = true; $("chatPushBtn").textContent = "Activando…";
+    const r = await chatPushLink(true);
+    if (r === "ok") box.innerHTML = '<p class="muted" style="font-size:12.5px;margin-top:8px">✅ Listo: te llegará un aviso cuando te respondamos.</p>';
+    else if (r === "denied") box.innerHTML = '<p class="muted" style="font-size:12.5px;margin-top:8px">No diste permiso para notificaciones. Igual puedes revisar este chat cuando quieras.</p>';
+    else { $("chatPushBtn").disabled = false; $("chatPushBtn").textContent = "No se pudo activar. Toca para intentar de nuevo"; }
+  };
 }
 // Borradas en este teléfono (por plato; se olvidan a las 00:00 como el resto)
 const notifDelKey = () => "comitag_notif_borradas_" + code;
@@ -3270,7 +3306,9 @@ async function openHelp() {
     $("hpOk").disabled = false;
     if (ok !== true) { $("hpErr").textContent = ok; return; }
     closeModal(); showNote(rp ? "✅ Mensaje enviado. Te responderemos en el chat 💬 de arriba y en tu correo." : "✅ Mensaje enviado. Te responderemos en el chat 💬 de arriba.");
-    loadChat();
+    await loadChat();
+    if (pushOk() && Notification.permission === "granted") chatPushLink(false);
+    else if (pushOk() && Notification.permission === "default") setTimeout(openChat, 900);   // ahí se ofrece el aviso
   };
   // Botón directo para escribir al correo del dueño, si está configurado
   const r = await db.rpc("get_contact");

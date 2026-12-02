@@ -862,7 +862,7 @@ input.sw:checked{background:var(--ok)}input.sw:checked::after{transform:translat
       <p style="text-align:center;margin:0"><button class="link hidden" id="pinBtn"></button></p>
       <p id="pinMsg" class="msg hidden" style="text-align:center"></p>
       <p style="text-align:center;margin-top:6px"><button class="link" id="logout">Salir de este teléfono</button></p>
-      <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Versión del panel: 2 dic · 20:40</p>
+      <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Versión del panel: 2 dic · 20:50</p>
     </div>
     </section>
 
@@ -2090,6 +2090,7 @@ function renderThread0() {
       : r.status === 502 ? "Brevo no pudo enviar el correo. Intenta de nuevo en un rato."
       : r.status === 422 ? "Ese mensaje no tiene a dónde responder." : "No se pudo enviar. Intenta de nuevo."}</span>`);
     ta.value = ""; out.classList.add("hidden");
+    toast(`<span>✓ Respuesta enviada${r.data.pushed ? " · le llegó un aviso a su teléfono 📱" : target.has_client ? " · la verá en el chat de su app" : ""}</span>`, 4000);
     const rep = { body: text, at: r.data.replied_at, mailed: mail ? r.data.mailed : null };
     for (const m of new Set([target, msgs.find(x => x.id === target.id)])) if (m) { m.replies = [...repliesOf(m), rep]; m.reply_body = text; m.replied_at = rep.at; m.read = true; }
     renderMsgs();
