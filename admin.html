@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>Panel · Comitag</title>
 <link rel="icon" href="/admin-icon.png">
 <link rel="apple-touch-icon" href="/admin-icon.png">
@@ -861,6 +862,7 @@ input.sw:checked{background:var(--ok)}input.sw:checked::after{transform:translat
       <p style="text-align:center;margin:0"><button class="link hidden" id="pinBtn"></button></p>
       <p id="pinMsg" class="msg hidden" style="text-align:center"></p>
       <p style="text-align:center;margin-top:6px"><button class="link" id="logout">Salir de este teléfono</button></p>
+      <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Versión del panel: 2 dic · 20:40</p>
     </div>
     </section>
 
@@ -1926,13 +1928,17 @@ async function liveTick(force) {
       let r; try { r = await apiRaw({ action: "thread", code }); } catch { r = { status: 0 }; }
       if (r.status === 200 && convCode === code) {
         const s = JSON.stringify(r.data.items || []);
-        if (s !== thSig) { thSig = s; thread = r.data.items || []; threadCode = code; renderThread(); }
+        if (s !== thSig) {
+          thSig = s; thread = r.data.items || []; threadCode = code; renderThread();
+          // Lo que llega mientras miras la conversación queda leído
+          for (const m of thread.filter(m => !m.read)) { m.read = true; const g = msgs.find(y => y.id === m.id); if (g) g.read = true; apiRaw({ action: "message_read", id: m.id, read: true }).catch(() => {}); }
+        }
       }
     }
     if (force || liveN % 4 === 0) { delete rcache.orders; await loadOrders(); }
   } finally { liveBusy = false; }
 }
-setInterval(() => liveTick(false), 7000);
+setInterval(() => liveTick(false), 5000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) liveTick(true); });
 window.addEventListener("focus", () => liveTick(true));
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "refresh") liveTick(true); });
@@ -2083,6 +2089,7 @@ function renderThread0() {
     if (r.status !== 200) return say(`<span class="err">${r.status === 400 ? "Falta actualizar la función “anuncio” en Supabase."
       : r.status === 502 ? "Brevo no pudo enviar el correo. Intenta de nuevo en un rato."
       : r.status === 422 ? "Ese mensaje no tiene a dónde responder." : "No se pudo enviar. Intenta de nuevo."}</span>`);
+    ta.value = ""; out.classList.add("hidden");
     const rep = { body: text, at: r.data.replied_at, mailed: mail ? r.data.mailed : null };
     for (const m of new Set([target, msgs.find(x => x.id === target.id)])) if (m) { m.replies = [...repliesOf(m), rep]; m.reply_body = text; m.replied_at = rep.at; m.read = true; }
     renderMsgs();
