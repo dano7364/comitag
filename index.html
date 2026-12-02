@@ -118,6 +118,10 @@ input{font-size:16px;padding:12px;width:100%;box-sizing:border-box;border:1px so
 .okCircle{fill:#22c55e;transform-origin:60px 60px}
 .okTick{fill:none;stroke:#fff;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80}
 .okTxt{margin:0;font-size:19px;font-weight:800;color:#14532d;background:#fff;padding:8px 16px;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.1)}
+.okTxt{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.2;white-space:nowrap;max-width:calc(100vw - 40px);padding:10px 20px}
+#okBig .okTxt svg.okIc{width:26px;height:26px;flex:none;filter:none;color:#14532d}
+#okBig .okTxt svg.okIc.w{color:#2563eb}
+@media (prefers-color-scheme:dark){#okBig .okTxt svg.okIc{color:#bbf7d0}#okBig .okTxt svg.okIc.w{color:#93c5fd}}
 #okBig.show .okCircle{animation:okPop .45s cubic-bezier(.2,1.6,.4,1) both}
 #okBig.show .okTick{animation:okDraw .35s .2s ease-out forwards}
 #okBig.show .okTxt{animation:okUp .4s .15s ease-out both}
@@ -1994,7 +1998,8 @@ function chime(kind) {
       el.innerHTML = `<div class="okCard"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="okCircle" cx="60" cy="60" r="52"/><path class="okTick" d="M36 62 L53 78 L86 44"/></svg><p class="okTxt"></p></div>`;
       document.body.appendChild(el);
     }
-    el.querySelector(".okTxt").textContent = both ? "🍽️💧 ¡Comida y agua listas!" : kind === "comida" ? "🍽️ ¡Comida registrada!" : "💧 ¡Agua registrada!";
+    const ico = n => `<svg class="okIc${n === "drop" ? " w" : ""}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+    el.querySelector(".okTxt").innerHTML = both ? `${ico("bowl")}${ico("drop")}<span>¡Comida y agua listas!</span>` : kind === "comida" ? `${ico("bowl")}<span>¡Comida registrada!</span>` : `${ico("drop")}<span>¡Agua registrada!</span>`;
     el.classList.remove("show"); void el.offsetWidth;          // reinicia la animación
     el.classList.add("show");
     clearTimeout(chime.t); chime.t = setTimeout(() => el.classList.remove("show"), 3000);
