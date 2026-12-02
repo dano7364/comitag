@@ -1296,7 +1296,7 @@ function notifAll() {
     out.push({ key: "m" + m.s.getHours() + ":" + m.s.getMinutes() + "|" + m.pets.join(","), at: m.s, ic: "⚠️", pets: m.pets,
       t: `${n} no ${many ? "comieron" : "comió"}`, b: `Su comida era a las ${fmt(m.s)} y nadie la registró.` });
   }
-  for (const r of myReplies) {
+  for (const r of []) {   // las respuestas del dueño ahora llegan solo al chat 💬, no a la campana
     out.push({ key: "r" + r.id + "@" + r.at, at: new Date(r.at), ic: "💬", reply: true, orig: r.body,
       t: "Te respondimos", b: r.reply || "" });
   }
@@ -3258,7 +3258,7 @@ async function openHelp() {
     <p class="eLbl" style="margin-top:14px">O cuéntanos aquí qué pasó</p>
     <textarea id="hpIn" maxlength="600" rows="4" placeholder="Ej: no me llegan los avisos, olvidé el PIN…" style="width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--border);resize:vertical"></textarea>
     <input id="hpReply" type="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="120" autocomplete="email" placeholder="Tu correo para responderte" style="margin-top:8px">
-    <p class="muted" style="font-size:12px;margin-top:6px">La respuesta te llegará a la campana 🔔 de este teléfono (y a tu correo, si lo dejas). Junto con tu mensaje llega a qué mascota corresponde, para poder ayudarte.</p>
+    <p class="muted" style="font-size:12px;margin-top:6px">La respuesta te llegará al chat 💬 de arriba en este teléfono (y a tu correo, si lo dejas). Junto con tu mensaje llega a qué mascota corresponde, para poder ayudarte.</p>
     <p id="hpErr" class="muted warn" style="margin-top:6px"></p>
     <div class="grid" style="margin-top:8px"><button onclick="closeModal()">Cerrar</button><button class="primary" id="hpOk">Enviar</button></div>`);
   $("hpOk").onclick = async () => {

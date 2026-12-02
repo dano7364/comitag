@@ -2026,7 +2026,7 @@ function renderThread0() {
   // Se responde al último mensaje que tenga a dónde llegar
   const target = [...items].reverse().find(m => m.has_client || MAIL_RE.test(m.reply_to || ""));
   const mail = target && MAIL_RE.test(target.reply_to || "") ? target.reply_to : "";
-  const dest = target ? [target.has_client ? "la campana de su página" : "", mail ? esc(mail) : ""].filter(Boolean).join(" y ") : "";
+  const dest = target ? [target.has_client ? "el chat de su app" : "", mail ? esc(mail) : ""].filter(Boolean).join(" y ") : "";
   $("msgList").innerHTML = `
     <div class="thHead"><button class="back small" id="cvBack" aria-label="Volver a las conversaciones">‹</button><span class="av">${esc(String(name)[0].toUpperCase())}</span>
       <span style="flex:1;min-width:0"><b>${esc(name)}</b><small class="muted" style="display:block;font-size:13px">${esc(code)}</small></span>
@@ -2040,7 +2040,7 @@ function renderThread0() {
       <p class="muted" style="font-size:12.5px;margin-top:6px">Le llega a ${dest}.</p>
       <div class="row"><button class="link" id="cvQs" style="font-size:13px">⚡ Guardar como rápida</button><button class="primary small" id="cvSend">Enviar</button></div>
       <p class="msg hidden" id="cvMsg"></p>`
-      : '<p class="muted">No se puede responder desde aquí: esta familia no dejó correo y escribió desde un teléfono sin campana.</p>'}</div>`;
+      : '<p class="muted">No se puede responder desde aquí: esta familia no dejó correo y escribió desde un teléfono que no recibe el chat.</p>'}</div>`;
   $("cvBack").onclick = () => { convCode = null; thread = null; renderMsgs(); window.scrollTo(0, 0); };
   $("cvFicha").onclick = () => openFicha(code);
   const setRes = async (reopen, btn) => {
