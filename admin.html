@@ -439,6 +439,7 @@ input.sw:checked{background:var(--ok)}input.sw:checked::after{transform:translat
 .cvBar.open{background:var(--okbg)}
 .cvBar span{flex:1;min-width:0}.cvBar b{display:block;font-size:14.5px}.cvBar small{color:var(--text2);font-size:12.5px}
 .bub.me small b{font-weight:700}
+.bub.me.auto{opacity:.8}.bub.me.auto .k{color:rgba(255,255,255,.85)}
 </style>
 </head>
 <body>
@@ -1922,7 +1923,9 @@ function convList() {
     ev.sort((a, b) => new Date(a.at) - new Date(b.at));
     c.last = ev[ev.length - 1];
     c.unread = c.items.filter(m => !m.read).length;
-    c.pending = !c.last.me;                         // lo último lo escribió la familia
+    const real = ev.filter(e => !(e.r && e.r.auto));   // la respuesta automática no cuenta como respondida
+    c.pending = !real[real.length - 1].me;          // lo último lo escribió la familia
+    c.last = real[real.length - 1];
     c.kinds = new Set(c.items.map(m => m.kind));
     c.open = c.items.some(m => m.kind === "ayuda" && !m.resolved_at && m.has_client);
     c.resolved = !c.open && c.items.some(m => m.resolved_at);
@@ -1978,7 +1981,7 @@ function renderThread() {
   const open = items.some(m => m.kind === "ayuda" && !m.resolved_at && m.has_client), wasRes = !open && items.some(m => m.resolved_at);
   for (const e of ev) {
     const dl = dayLabel(e.at); if (dl !== day) { day = dl; html += `<span class="dayS">${esc(dl)}</span>`; }
-    if (e.me) html += `<div class="bub me">${esc(e.r.body)}<small>${hhmm(e.at)}${e.r.mailed === true ? " · también por correo" : e.r.mailed === false ? " · el correo no se pudo enviar" : ""}${e.r.read_at ? ` · <b>✓✓ Leído ${esc(dayLabel(e.r.read_at) === "Hoy" ? hhmm(e.r.read_at) : dayLabel(e.r.read_at).toLowerCase() + " " + hhmm(e.r.read_at))}</b>` : e.m && e.m.has_client ? " · ✓ Sin leer aún" : ""}</small></div>`;
+    if (e.me) html += `<div class="bub me${e.r.auto ? " auto" : ""}">${e.r.auto ? '<span class="k">⚡ Respuesta automática</span>' : ""}${esc(e.r.body)}<small>${hhmm(e.at)}${e.r.mailed === true ? " · también por correo" : e.r.mailed === false ? " · el correo no se pudo enviar" : ""}${e.r.read_at ? ` · <b>✓✓ Leído ${esc(dayLabel(e.r.read_at) === "Hoy" ? hhmm(e.r.read_at) : dayLabel(e.r.read_at).toLowerCase() + " " + hhmm(e.r.read_at))}</b>` : e.m && e.m.has_client ? " · ✓ Sin leer aún" : ""}</small></div>`;
     else html += `<div class="bub them"><span class="k">${e.m.kind === "ayuda" ? "🆘 Pide ayuda" : "💡 Sugerencia"}</span>${esc(e.m.body)}<small>${esc(e.m.who || "Sin nombre")} · ${hhmm(e.at)}<button class="del" data-mdel="${e.m.id}">Borrar</button></small></div>`;
   }
   // Se responde al último mensaje que tenga a dónde llegar
