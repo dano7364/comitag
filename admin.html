@@ -1237,7 +1237,7 @@ $("hq").addEventListener("input", homeSearch);
 
 
 // ---------- Ventas: pedidos de la página, ventas en persona y despachos ----------
-let orders = [], ordFilter = "nuevo", vPer = "30", ordLoaded = false, coupons = [];
+let ordSig = "", orders = [], ordFilter = "nuevo", vPer = "30", ordLoaded = false, coupons = [];
 const clp = n => (n < 0 ? "−$" : "$") + Math.abs(Math.round(Number(n || 0))).toLocaleString("es-CL");
 const OST = { nuevo: ["Por pagar", "warn"], pagado: ["Por despachar", "ok"], enviado: ["En camino", "ok"], entregado: ["Entregado", ""], cancelado: ["Cancelado", ""] };
 const STV = s => `--st-c:var(--st-${s});--st-t:var(--st-${s}-t)`;
@@ -1252,7 +1252,9 @@ const cfgN = (k, d) => { const v = Number(settings && settings[k]); return setti
 async function loadOrders() {
   let r; try { r = await api({ action: "orders" }); } catch { return; }
   if (r.status !== 200) { $("ordList").innerHTML = `<p class="muted err">${failTxt(r, "No se pudieron cargar los pedidos.")}</p>`; return; }
-  orders = r.data.items || []; ordLoaded = true; renderOrders(); try { renderTodo(); } catch {}
+  const sig = JSON.stringify(r.data.items || []);
+  if (ordLoaded && sig === ordSig) { openFromHash(); return; }      // nada nuevo
+  ordSig = sig; orders = r.data.items || []; ordLoaded = true; renderOrders(); try { renderTodo(); } catch {}
   if (!$("osh").classList.contains("hidden") && shOrder) { const o = orders.find(x => x.id === shOrder); if (o) renderSheet(o); }
   if (!document.querySelector('[data-pane="planilla"]').classList.contains("hidden")) renderPlanilla();
   openFromHash();
@@ -1903,9 +1905,37 @@ async function loadMsgs() {
     $("msgList").innerHTML = '<p class="muted err">No se pudo cargar. ¿Corriste mensajes.sql y actualizaste la función “anuncio” en Supabase?</p>';
     return;
   }
-  msgOld = false; msgs = r.data.items || [];
+  msgOld = false;
+  const sig = JSON.stringify(r.data.items || []);
+  if (sig === msgSig && msgs.length) return false;      // nada nuevo: no se redibuja
+  msgSig = sig; msgs = r.data.items || [];
   renderMsgs();
+  return true;
 }
+let msgSig = "";
+// ---------- En vivo: lo nuevo aparece solo, sin recargar ----------
+let liveN = 0, liveBusy = false, thSig = "";
+async function liveTick(force) {
+  if (liveBusy || document.hidden || $("panel").classList.contains("hidden")) return;
+  liveBusy = true; liveN++;
+  try {
+    const inChat = !$("msgList").closest("[data-pane]").classList.contains("hidden");
+    if (force || inChat || liveN % 2 === 0) { delete rcache.messages; await loadMsgs(); }
+    if (convCode && inChat) {
+      const code = convCode;
+      let r; try { r = await apiRaw({ action: "thread", code }); } catch { r = { status: 0 }; }
+      if (r.status === 200 && convCode === code) {
+        const s = JSON.stringify(r.data.items || []);
+        if (s !== thSig) { thSig = s; thread = r.data.items || []; threadCode = code; renderThread(); }
+      }
+    }
+    if (force || liveN % 4 === 0) { delete rcache.orders; await loadOrders(); }
+  } finally { liveBusy = false; }
+}
+setInterval(() => liveTick(false), 7000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) liveTick(true); });
+window.addEventListener("focus", () => liveTick(true));
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "refresh") liveTick(true); });
 // ---------- Conversaciones: todo lo que cada familia escribió y lo que le respondiste ----------
 let convCode = null, thread = null, threadCode = null;
 const lastAt = m => { const r = m.replies || []; return r.length ? r[r.length - 1].at : null; };
@@ -1970,6 +2000,15 @@ async function openConv(code, push = true) {
   }
 }
 function renderThread() {
+  const old = $("cvText"), keep = old ? { v: old.value, f: document.activeElement === old, s: old.selectionStart, e: old.selectionEnd } : null;
+  const wasBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 80;
+  try { renderThread0(); } finally {
+    const ta = $("cvText");
+    if (keep && ta) { ta.value = keep.v; if (keep.f) { ta.focus(); try { ta.setSelectionRange(keep.s, keep.e); } catch {} } }
+    if (keep && wasBottom) window.scrollTo(0, document.body.scrollHeight);
+  }
+}
+function renderThread0() {
   $("mHead").classList.add("hidden"); $("mf").classList.add("hidden"); $("quickCard").classList.add("hidden");
   const code = convCode, p = plates.find(x => x.code === code) || {};
   const items = thread && threadCode === code ? thread : msgs.filter(m => m.plate_code === code).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));

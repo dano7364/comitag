@@ -41,6 +41,11 @@ self.addEventListener("push", e => {
     badge: "/icon.png",
     tag: d.tag || "comitag",
     data: { url: d.url || "/" },
+  }).then(() => {
+    // Aviso para el panel: si está abierto, que muestre lo nuevo al tiro
+    if (!String(d.tag || "").startsWith("comitag-admin")) return;
+    return clients.matchAll({ type: "window", includeUncontrolled: true })
+      .then(list => list.forEach(c => { if (c.url.includes("/admin")) c.postMessage({ type: "refresh" }); }));
   }));
 });
 
