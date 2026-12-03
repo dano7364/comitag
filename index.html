@@ -379,6 +379,9 @@ input{font-size:16px;padding:12px;width:100%;box-sizing:border-box;border:1px so
 .tlItem.done .tlSide{color:var(--ok,#15803d);font-weight:600}
 .tlItem.part .tlSide,.tlItem.now .tlSide{color:#b45309;font-weight:600}
 .tlItem.miss .tlSide{color:#dc2626;font-weight:600}
+.tlItem.late .tlDot{background:#f59e0b;border-color:#f59e0b}
+.tlItem.late .tlSide{color:#b45309;font-weight:600}
+.tlItem.late:not(:last-child)::before{background:#fcd34d}
 .tlPics{display:flex;flex-wrap:wrap;margin:8px 0 0 6px}
 .tlPics>*{width:32px;height:32px;border-radius:50%;object-fit:cover;box-sizing:border-box;border:2.5px solid #22c55e;margin-left:-6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;background-clip:padding-box}
 .tlPics>.off{border-color:var(--card,#fff);filter:grayscale(1);opacity:.4}
@@ -1706,6 +1709,13 @@ function render() {
       if (e) { used.add(e); matches.set(e, s); }
       res[x.idx][p || ""] = { e, to };
     });
+    // Se le dio tarde: un horario que pasó sin comida, pero después (antes del siguiente horario) sí comió
+    mine.forEach((x, k) => {
+      const r = res[x.idx][p || ""]; if (r.e || Date.now() < r.to) return;
+      const nextS = k < mine.length - 1 ? mine[k + 1].it.d.getTime() : Infinity;
+      const late = list.filter(y => !used.has(y) && y.t >= r.to && y.t < nextS).sort((a, b) => a.t - b.t)[0];
+      if (late) { used.add(late); matches.set(late, x.it.d); r.e = late; r.late = true; }
+    });
   }
   // Para la campana: horarios de hoy que ya pasaron sin comida registrada
   missedToday = items.map((it, idx) => {
@@ -1735,12 +1745,13 @@ function render() {
     const s = it.d, who = it.p ? [it.p] : (pets.length ? pets : [""]);
     const got = who.filter(p => res[idx][p].e), miss = who.filter(p => !res[idx][p].e);
     const to = Math.max(...who.map(p => res[idx][p].to));
-    const st = !miss.length ? "done" : Date.now() < s ? (got.length ? "part" : "later") : Date.now() < to ? (got.length ? "part" : "now") : (got.length ? "part" : "miss");
+    const isLate = !miss.length && who.some(p => res[idx][p].late);
+    const st = isLate ? "late" : !miss.length ? "done" : Date.now() < s ? (got.length ? "part" : "later") : Date.now() < to ? (got.length ? "part" : "now") : (got.length ? "part" : "miss");
     const many = who.length > 1;
     const first = got.length ? res[idx][got[0]].e : null;
-    const side = st === "done" ? shortDiff(first.t, s) : st === "part" ? `${got.length} de ${who.length}`
+    const side = st === "late" ? `Tarde · ${fmt(first.t)}` : st === "done" ? shortDiff(first.t, s) : st === "part" ? `${got.length} de ${who.length}`
       : st === "later" ? until(s) : st === "now" ? "Pendiente" : "No se registró";
-    const dot = st === "done" ? "✓" : st === "miss" ? "!" : st === "part" ? "…" : "";
+    const dot = st === "done" || st === "late" ? "✓" : st === "miss" ? "!" : st === "part" ? "…" : "";
     // Quién dio y a qué hora (juntando a los que se registraron juntos)
     const givers = [];
     got.forEach(p => { const e = res[idx][p].e, k = e.who + "|" + fmt(e.t); let g = givers.find(x => x.k === k);
