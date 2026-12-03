@@ -1264,7 +1264,7 @@ function renderChat() {
   const near = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
   const when = d => { const t = new Date(d); return t.toDateString() === todayKey() ? fmt(t) : t.toLocaleDateString("es-CL", { day: "numeric", month: "short" }) + ", " + fmt(t); };
   box.innerHTML = (chat.items || []).map(m => m.me ? `<div class="cb me">${esc(m.body)}<small>${when(m.at)}</small></div>`
-    : `<div class="cb them"><b>Comitag</b>${esc(m.body)}<small>${when(m.at)}</small></div>`).join("")
+    : `<div class="cb them"><b>Rulo</b>${esc(m.body)}<small>${when(m.at)}</small></div>`).join("")
     || '<p class="muted">Todavía no hay mensajes.</p>';
   if (near || !box.dataset.done) { box.scrollTop = box.scrollHeight; box.dataset.done = "1"; }
   if (!chat.open && $("chatEnd")) $("chatEnd").classList.remove("hidden");
@@ -1290,12 +1290,10 @@ function closeChat() {
 async function openChat() {
   closeChat(); try { closeModal(); } catch {}
   const ov = document.createElement("div"); ov.id = "chatOv"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Conversación con Comitag");
-  // Arriba va la mascota (foto y nombre), como un chat de WhatsApp
-  const pets = petsOf(), petName = pets.length > 1 ? joinNames(pets) : ((plate && plate.pet_name) || "Mi mascota");
-  const pic = platePhoto || (pets[0] ? photoOf(pets[0]) : null);
+  // Arriba va Rulo, el asistente de Comitag (como un contacto de WhatsApp)
   ov.innerHTML = `<div class="coHead"><button class="coBack" id="chatX" aria-label="Volver">‹</button>
-      <span class="coAv${pic ? " img" : ""}">${pic ? `<img src="${esc(pic)}" alt="">` : `<span>${esc(String(petName).charAt(0).toUpperCase())}</span>`}</span>
-      <span class="coWho"><b>${esc(petName)}</b><small>Chat con Comitag · te respondemos aquí</small></span></div>
+      <span class="coAv img"><img src="/rulo.jpg" alt=""></span>
+      <span class="coWho"><b>Rulo</b><small>Asistente de Comitag · te responde aquí</small></span></div>
     <div class="chatWrap" id="chatList"></div>
     <div class="coFoot">
       <p class="muted hidden" id="chatEnd" style="font-size:13px;margin:0 0 8px">✅ Marcamos tu duda como resuelta. Si necesitas algo más, escríbenos de nuevo.</p>
