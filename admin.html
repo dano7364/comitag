@@ -27,7 +27,7 @@ h2{font-size:17px;margin:0 0 8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
 .muted{color:var(--muted);font-size:14px;margin:0}
 label{display:block;font-weight:600;margin:14px 0 6px}
-input[type=text],input[type=password],input[type=url],input[type=number],input[type=search],input[type=datetime-local],textarea,select{
+input[type=text],input[type=password],input[type=url],input[type=number],input[type=search],input[type=datetime-local],input[type=time],textarea,select{
   width:100%;font:inherit;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text)}
 textarea{min-height:100px;resize:vertical}
 .count{float:right;font-weight:400;color:var(--muted);font-size:13px}
@@ -441,6 +441,19 @@ input.sw:checked{background:var(--ok)}input.sw:checked::after{transform:translat
 .cvBar span{flex:1;min-width:0}.cvBar b{display:block;font-size:14.5px}.cvBar small{color:var(--text2);font-size:12.5px}
 .bub.me small b{font-weight:700}
 .bub.me.auto{opacity:.8}.bub.me.auto .k{color:rgba(255,255,255,.85)}
+
+/* ===== Apps separadas ===== */
+.dim{opacity:.45}
+.tIc.app-ventas,.tIc.app-soporte,.tIc.app-familias,.tIc.app-sistema{color:#fff}
+.tIc.app-ventas{background:#16a34a!important}.tIc.app-soporte{background:#2563eb!important}.tIc.app-familias{background:#ea580c!important}.tIc.app-sistema{background:#475569!important}
+.tIc[class*="app-"] svg,.tIc[class*="app-"] .ei{color:#fff}
+body.wideChat main{max-width:1180px}
+body.wideChat [data-pane="mensajes"]:not(.hidden){display:grid;grid-template-columns:360px minmax(0,1fr);grid-template-areas:"side main" "quick main";gap:0 16px;align-items:start}
+body.wideChat #convCol{grid-area:side;position:sticky;top:70px;max-height:calc(100vh - 170px);overflow:auto}
+body.wideChat #quickCard{grid-area:quick}
+body.wideChat [data-pane="mensajes"] > .card:has(#msgList){grid-area:main;min-height:calc(100vh - 170px)}
+body.wideChat #convSide .conv{border-radius:12px;padding-left:8px;padding-right:8px}
+body.wideChat #convSide .conv.sel{background:var(--chip)}
 </style>
 </head>
 <body>
@@ -645,13 +658,6 @@ input.sw:checked{background:var(--ok)}input.sw:checked::after{transform:translat
         <div id="health" style="margin-top:6px"><p class="muted">Cargando…</p></div>
       </div>
       <div class="card">
-        <h2>🔔 Avisos en este teléfono</h2>
-        <p class="muted">Te llega una notificación cuando una familia manda un mensaje o si algo del sistema falla.</p>
-        <p class="muted" id="ownIos" style="margin-top:8px"></p>
-        <div class="actions"><button class="small primary" id="ownOn">Activar avisos</button><button class="small hidden" id="ownTest">Mandar prueba</button><button class="small hidden" id="ownOff">Desactivar en este teléfono</button></div>
-        <p id="ownMsg" class="msg hidden"></p>
-      </div>
-      <div class="card">
         <h2>🚧 Modo mantenimiento</h2>
         <p class="muted">Muestra una franja arriba en la página de todas las familias, por ejemplo mientras arreglas algo.</p>
         <label class="lbl" for="mText">Aviso <span class="count" id="mCount">0/200</span></label>
@@ -698,6 +704,45 @@ input.sw:checked{background:var(--ok)}input.sw:checked::after{transform:translat
       </div>
     </section>
 
+    <!-- ===== Avisos de esta app ===== -->
+    <section data-pane="avisos" class="hidden">
+      <div class="card">
+        <h2>🔔 Avisos en este dispositivo</h2>
+        <p class="muted" id="ownDesc">Te llega una notificación cuando una familia manda un mensaje o si algo del sistema falla.</p>
+        <p class="muted" id="ownIos" style="margin-top:8px"></p>
+        <div class="actions"><button class="small primary" id="ownOn">Activar avisos</button><button class="small hidden" id="ownTest">Mandar prueba</button><button class="small hidden" id="ownOff">Desactivar en este teléfono</button></div>
+        <p id="ownMsg" class="msg hidden"></p>
+      </div>
+      <div class="card">
+        <h2>🔢 Número en el ícono</h2>
+        <p class="muted" id="badgeDesc">El ícono de la app muestra cuántas cosas tienes pendientes.</p>
+      </div>
+    </section>
+
+    <!-- ===== Horario de soporte ===== -->
+    <section data-pane="soporteCfg" class="hidden">
+      <div class="card">
+        <h2>⏰ Horario de soporte</h2>
+        <p class="muted">Fuera de este horario, el primer mensaje de una familia recibe una respuesta automática diciendo cuándo le vas a responder.</p>
+        <label class="switchRow"><span><b>Usar horario de atención</b><small class="muted" style="display:block" id="hrNow"></small></span><input type="checkbox" id="hrOn" class="sw"></label>
+        <div id="hrBox">
+          <div class="grid2"><div><label class="lbl" for="hrFrom">Desde</label><input id="hrFrom" type="time" value="09:00"></div><div><label class="lbl" for="hrTo">Hasta</label><input id="hrTo" type="time" value="21:00"></div></div>
+          <label class="lbl" for="hrDays">Días</label>
+          <select id="hrDays"><option value="1-7">Todos los días</option><option value="1-6">Lunes a sábado</option><option value="1-5">Lunes a viernes</option></select>
+        </div>
+      </div>
+      <div class="card">
+        <h2>⚡ Respuesta automática</h2>
+        <p class="muted">Le llega a la familia en su chat apenas te escribe por primera vez.</p>
+        <label class="lbl" for="arIn">Dentro del horario</label>
+        <textarea id="arIn" maxlength="300" style="min-height:76px" placeholder="¡Hola! Recibimos tu mensaje 🐾 Te responderemos a la brevedad por este chat."></textarea>
+        <label class="lbl" for="arOff">Fuera del horario <span class="muted" style="font-weight:400">(<code>{hora}</code> pone tu hora de inicio)</span></label>
+        <textarea id="arOff" maxlength="300" style="min-height:76px" placeholder="¡Hola! Recibimos tu mensaje 🐾 Ahora estamos fuera de horario: te responderemos desde las {hora}."></textarea>
+        <button class="primary wide" id="hrSave">Guardar horario y respuestas</button>
+        <p id="hrMsg" class="msg hidden"></p>
+      </div>
+    </section>
+
     <!-- ===== Más ===== -->
     <section data-pane="mas" class="hidden">
       <div class="card mlist">
@@ -716,8 +761,11 @@ input.sw:checked{background:var(--ok)}input.sw:checked::after{transform:translat
         <button class="tile mrow" data-go="consentimientos"><span class="tIc">🔒</span><span class="mt"><b>Consentimientos</b><small id="tCons">Datos del dueño · Ley 21.719</small></span><span class="chev">›</span></button>
       </div>
       <div class="card mlist">
+        <button class="tile mrow" data-go="soporteCfg"><span class="tIc">⏰</span><span class="mt"><b>Horario y respuesta automática</b><small>Cuándo atiendes y qué responde el chat solo</small></span><span class="chev">›</span></button>
+        <button class="tile mrow" data-go="avisos"><span class="tIc">🔔</span><span class="mt"><b>Avisos en este dispositivo</b><small id="tAvisos">Notificaciones de esta app</small></span><span class="chev">›</span></button>
         <button class="tile mrow" data-go="ajustes"><span class="tIc">⚙️</span><span class="mt"><b>Cuenta</b><small>Tu correo de contacto, PIN del panel y salir</small></span><span class="chev">›</span></button>
       </div>
+      <div class="card mlist" id="otherApps"></div>
     </section>
 
     <!-- ===== Ventas ===== -->
@@ -862,7 +910,7 @@ input.sw:checked{background:var(--ok)}input.sw:checked::after{transform:translat
       <p style="text-align:center;margin:0"><button class="link hidden" id="pinBtn"></button></p>
       <p id="pinMsg" class="msg hidden" style="text-align:center"></p>
       <p style="text-align:center;margin-top:6px"><button class="link" id="logout">Salir de este teléfono</button></p>
-      <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Versión del panel: 2 dic · 20:50</p>
+      <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Versión del panel: 2 dic · 22:40</p>
     </div>
     </section>
 
@@ -1120,9 +1168,11 @@ const loaded = {};
 const TOP = new Set(["home", "platos", "mensajes", "pedidos"]);
 const NAVOF = { home: "home", platos: "platos", ficha: "platos", mensajes: "mensajes", pedidos: "pedidos", planilla: "pedidos", tienda: "pedidos" };
 const TITLES = { mas: "Ajustes y más", ajustes: "Cuenta", pedidos: "Ventas", planilla: "📋 Planilla", tienda: "🏪 Tienda", anuncios: "📣 Anuncios", mensajes: "💬 Mensajes", platos: "👥 Familias", pegatinas: "📟 Dispositivos", numeros: "📊 Números", sistema: "🚦 Sistema",
-  encuestas: "🗳️ Encuestas", actividad: "🕘 Actividad", consentimientos: "🔒 Consentimientos", ficha: "📇 Ficha" };
+  encuestas: "🗳️ Encuestas", actividad: "🕘 Actividad", consentimientos: "🔒 Consentimientos", ficha: "📇 Ficha",
+  avisos: "🔔 Avisos", soporteCfg: "⏰ Horario de soporte" };
 function showTab(t, push = true) {
   if (!TITLES[t]) t = "home";
+  if (t === "home" && typeof HOME !== "undefined" && HOME !== "home") t = HOME;   // cada app parte en lo suyo
   const home = t === "home";
   $("home").classList.toggle("hidden", !home);
   $("secBar").classList.toggle("hidden", home); $("secTitle").textContent = TITLES[t] || "";
@@ -1135,10 +1185,12 @@ function showTab(t, push = true) {
   document.querySelectorAll("[data-pane]").forEach(p => p.classList.toggle("hidden", p.dataset.pane !== t));
   if (push) try { history[home ? "replaceState" : "pushState"]({ tab: t }, ""); } catch {}
   window.scrollTo(0, 0);
-  if (home) { tileStats(); try { sessionStorage.setItem("comitag_admin_tab", t); } catch {} return; }
-  try { sessionStorage.setItem("comitag_admin_tab", t); } catch {}
+  if (home) { tileStats(); try { sessionStorage.setItem(TABKEY, t); } catch {} return; }
+  try { sessionStorage.setItem(TABKEY, t); } catch {}
   if (t === "numeros") loadStats();
-  if (t === "sistema") { if (!loaded.health) loadHealth(); loadSettings(); ownUI(); }
+  if (t === "sistema") { if (!loaded.health) loadHealth(); loadSettings(); }
+  if (t === "avisos") ownUI();
+  if (t === "soporteCfg") { loadSettings(true).then(hrUI); hrUI(); }
   if (t === "mensajes") { if (convCode) openConv(convCode, false); else loadMsgs(); loadSettings(); }
   if (t === "ajustes") { if (!loaded.contact) loadContact(); pinUI(); }
   if (t === "pedidos") { if (ordLoaded) renderOrders(); loadOrders(); loadSettings(); }
@@ -1150,8 +1202,104 @@ function showTab(t, push = true) {
   if (t === "consentimientos") loadConsents();
   if (t === "ficha") { if (!fichaCode) try { fichaCode = sessionStorage.getItem("comitag_admin_ficha") || ""; } catch {}
     if (!fichaCode) return showTab("home"); loadFicha(); }
-  try { sessionStorage.setItem("comitag_admin_tab", t); } catch {}
+  try { sessionStorage.setItem(TABKEY, t); } catch {}
 }
+// ---------- Cuatro apps: Ventas, Soporte, Familias y Sistema ----------
+// Es la misma página; cada app muestra solo lo suyo (el panel completo /admin muestra todo).
+const APP = document.documentElement.dataset.app || "admin";
+const APPCFG = {
+  ventas:   { name: "Ventas",   icon: "🛍️", url: "/ventas",   home: "pedidos",  desc: "Pedidos, planilla, cupones y stock",
+              nav: [["pedidos", "🛍️", "Pedidos", "ordBadge"], ["planilla", "📋", "Planilla"], ["tienda", "🏪", "Tienda"]],
+              panes: ["pedidos", "planilla", "tienda"] },
+  soporte:  { name: "Soporte",  icon: "💬", url: "/soporte",  home: "mensajes", desc: "Chats con las familias",
+              nav: [], panes: ["mensajes", "soporteCfg"] },
+  familias: { name: "Familias", icon: "👥", url: "/familias", home: "platos",   desc: "Fichas, dispositivos, anuncios y encuestas",
+              nav: [["platos", "👥", "Familias"], ["pegatinas", "📟", "Dispositivos"], ["anuncios", "📣", "Anuncios"], ["encuestas", "🗳️", "Encuestas"]],
+              panes: ["platos", "ficha", "pegatinas", "anuncios", "encuestas"] },
+  sistema:  { name: "Sistema",  icon: "⚙️", url: "/sistema",  home: "home",     desc: "Resumen, números, estado y actividad",
+              nav: [["home", "🏠", "Resumen"], ["numeros", "📊", "Números"], ["sistema", "🚦", "Estado"], ["actividad", "🕘", "Actividad"]],
+              panes: ["home", "numeros", "sistema", "actividad", "consentimientos"] },
+};
+const PANE_APP = {};
+for (const [a, c] of Object.entries(APPCFG)) c.panes.forEach(p => PANE_APP[p] = a);
+const MINE = APPCFG[APP];
+const TABKEY = "comitag_admin_tab_" + APP;
+const HOME = MINE ? MINE.home : "home";
+const COMMON = ["mas", "ajustes", "avisos"];
+const allowed = t => !MINE || MINE.panes.includes(t) || COMMON.includes(t);
+function goApp(app, hash) { location.href = (APPCFG[app] ? APPCFG[app].url : "/admin") + (hash || ""); }
+if (MINE) {
+  document.body.classList.add("app-" + APP);
+  document.title = "Comitag " + MINE.name;
+  // Barra de abajo propia (los contadores que no se muestran igual existen, escondidos)
+  const nav = $("bnav");
+  nav.innerHTML = MINE.nav.map(([p, ic, label, badge]) => `<button data-nav="${p}"><span>${ic}</span>${label}${badge ? `<i class="nBadge hidden" id="${badge}"></i>` : ""}</button>`).join("")
+    + ["ordBadge", "msgBadge"].filter(b => !MINE.nav.some(n => n[3] === b)).map(b => `<i class="nBadge hidden" id="${b}" style="display:none"></i>`).join("");
+  nav.style.gridTemplateColumns = `repeat(${Math.max(1, MINE.nav.length)},1fr)`;
+  if (!MINE.nav.length) nav.classList.add("hidden");
+  // En "Ajustes y más" solo queda lo de esta app
+  // Se esconden (no se borran: el resto del panel sigue actualizando sus textos)
+  document.querySelectorAll('[data-pane="mas"] [data-go]').forEach(b => { if (!allowed(b.dataset.go)) b.style.display = "none"; });
+  document.querySelectorAll('[data-pane="mas"] .mlist').forEach(c => { if (c.id !== "otherApps" && ![...c.querySelectorAll("[data-go]")].some(b => b.style.display !== "none")) c.style.display = "none"; });
+  // Pestañas principales de esta app (sin botón de volver)
+  TOP.clear(); MINE.nav.forEach(n => TOP.add(n[0])); TOP.add(HOME);
+  for (const k of Object.keys(NAVOF)) delete NAVOF[k];
+  MINE.nav.forEach(n => NAVOF[n[0]] = n[0]);
+  if (APP === "familias") NAVOF.ficha = "platos";
+  if (APP !== "sistema") $("barSearch").classList.add("hidden");
+  // Lo que ya está en la barra de abajo no se repite en "Ajustes y más"
+  document.querySelectorAll('[data-pane="mas"] [data-go]').forEach(b => { if (TOP.has(b.dataset.go)) b.style.display = "none"; });
+  document.querySelectorAll('[data-pane="mas"] .mlist').forEach(c => { if (c.id !== "otherApps" && ![...c.querySelectorAll("[data-go]")].some(b => b.style.display !== "none")) c.style.display = "none"; });
+  if (APP === "ventas") document.querySelectorAll('.vtools [data-go]').forEach(b => b.style.display = "none");
+  if (APP === "soporte") TITLES.mensajes = "💬 Chats";
+}
+(function otherApps() {
+  const box = $("otherApps"); if (!box) return;
+  const list = Object.entries(APPCFG).filter(([a]) => a !== APP);
+  box.innerHTML = `<p class="hH" style="margin:10px 0 2px">${MINE ? "Otras apps de Comitag" : "Apps separadas"}</p>` + list.map(([a, c]) =>
+    `<a class="tile mrow" href="${c.url}" style="text-decoration:none;color:inherit"><span class="tIc app-${a}">${c.icon}</span><span class="mt"><b>Comitag ${c.name}</b><small>${c.desc}</small></span><span class="chev">›</span></a>`).join("")
+    + `<p class="muted" style="font-size:12.5px;padding:8px 0 10px">Para tenerlas como apps: ábrelas en Safari y elige <b>Compartir → Agregar a inicio</b> (iPhone) o <b>Archivo → Agregar al Dock</b> (Mac).</p>`;
+})();
+// Número en el ícono de la app
+function appBadge() {
+  let n = 0;
+  try {
+    const so = () => convList().filter(c => c.pending).length, ve = () => orders.filter(o => o.status === "nuevo" || o.status === "pagado").length;
+    if (APP === "ventas") n = ve();
+    else if (APP === "soporte") n = so();
+    else if (APP === "sistema") n = sysState ? (sysState.bad || 0) + (sysState.warn || 0) : 0;
+    else if (APP === "admin") n = ve() + so();
+  } catch {}
+  try { if (navigator.setAppBadge) n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch {}
+}
+// Enlaces que llegan desde otra app o desde un aviso: #ir-planilla, #ficha-CODIGO, #chat-CODIGO
+function handleAppHash() {
+  const h = location.hash || ""; let m;
+  if ((m = /^#ir-(\w+)$/.exec(h))) { clearHash(); showTab(m[1]); return true; }
+  if ((m = /^#ficha-(.+)$/.exec(h))) { clearHash(); openFicha(decodeURIComponent(m[1])); return true; }
+  if ((m = /^#chat-(.+)$/.exec(h))) { clearHash(); convCode = null; openConv(decodeURIComponent(m[1])); return true; }
+  return false;
+}
+function clearHash() { try { history.replaceState(history.state, "", location.pathname + location.search); } catch {} }
+window.addEventListener("hashchange", () => { if (!$("panel").classList.contains("hidden")) handleAppHash(); });
+// Soporte en el Mac: lista de chats a la izquierda y conversación a la derecha
+const WIDE = () => APP === "soporte" && window.innerWidth >= 900;
+function chatLayout() {
+  const on = WIDE();
+  document.body.classList.toggle("wideChat", on);
+  const pane = document.querySelector('[data-pane="mensajes"]'); if (!pane) return;
+  let side = $("convCol");
+  if (on && !side) {
+    side = document.createElement("div"); side.className = "card convCol"; side.id = "convCol";
+    side.innerHTML = '<div id="convSide"></div>';
+    side.prepend($("mf")); side.prepend($("mHead"));
+    pane.prepend(side);
+  } else if (!on && side) {
+    const card = $("msgList").parentElement;
+    card.prepend($("mf")); card.prepend($("mHead")); side.remove();
+  }
+}
+
 document.querySelectorAll(".tile, .qa").forEach(b => b.onclick = () => showTab(b.dataset.go));
 document.querySelectorAll("#bnav [data-nav]").forEach(b => b.onclick = () => {
   const t = b.dataset.nav;
@@ -1600,7 +1748,7 @@ function openFromHash() {
 }
 window.addEventListener("hashchange", () => { if (/^#pedido-/.test(location.hash)) { rcache = {}; loadOrders(); } });
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => {
-  if (e.data && e.data.type === "open" && e.data.url) { const h = new URL(e.data.url).hash; if (h) { location.hash = h; } }
+  if (e.data && e.data.type === "open" && e.data.url) { const h = new URL(e.data.url, location.href).hash; if (h) { location.hash = h; } }
 });
 
 // Etiquetas de despacho: una por pedido, para pegar en el sobre
@@ -1921,7 +2069,7 @@ async function liveTick(force) {
   if (liveBusy || document.hidden || $("panel").classList.contains("hidden")) return;
   liveBusy = true; liveN++;
   try {
-    const inChat = !$("msgList").closest("[data-pane]").classList.contains("hidden");
+    const inChat = !document.querySelector('[data-pane="mensajes"]').classList.contains("hidden");
     if (force || inChat || liveN % 2 === 0) { delete rcache.messages; await loadMsgs(); }
     if (convCode && inChat) {
       const code = convCode;
@@ -1939,6 +2087,7 @@ async function liveTick(force) {
   } finally { liveBusy = false; }
 }
 setInterval(() => liveTick(false), 5000);
+setInterval(() => { try { appBadge(); } catch {} }, 4000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) liveTick(true); });
 window.addEventListener("focus", () => liveTick(true));
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "refresh") liveTick(true); });
@@ -1979,16 +2128,20 @@ function dayLabel(d) {
 function renderMsgs() {
   const cl = convList(), pend = cl.filter(c => c.pending).length; try { tileStats(); } catch {}
   $("msgBadge").textContent = pend > 9 ? "9+" : pend; $("msgBadge").classList.toggle("hidden", !pend);
-  if (convCode) { renderThread(); return; }
+  const wide = WIDE(); if (wide && !$("convSide")) chatLayout();
+  if (convCode && !wide) { renderThread(); return; }
   $("mHead").classList.remove("hidden"); $("mf").classList.remove("hidden"); $("quickCard").classList.remove("hidden");
   const list = cl.filter(c => msgFilter === "all" || (msgFilter === "unread" ? c.unread : msgFilter === "pend" ? c.pending : c.kinds.has(msgFilter)));
-  $("msgList").innerHTML = list.length ? list.map(c => `<button class="conv${c.pending ? " unread" : ""}" data-cv="${esc(c.code)}">
+  const tgt = wide ? $("convSide") : $("msgList");
+  tgt.innerHTML = list.length ? list.map(c => `<button class="conv${c.pending ? " unread" : ""}${wide && c.code === convCode ? " sel" : ""}" data-cv="${esc(c.code)}">
       <span class="av">${esc(String(c.name)[0].toUpperCase())}</span>
       <span class="cm"><span class="l1"><b>${esc(c.name)}</b><span>${esc(ago(c.last.at))}</span></span>
       <p>${c.last.me ? (c.lastRead ? "✓✓ " : "✓ ") + "Tú: " : ""}${esc(c.last.body)}</p>${c.open ? '<span class="cvSt open">Conversación abierta</span>' : c.resolved ? '<span class="cvSt">Resuelta</span>' : ""}</span>${c.pending ? '<span class="dotN" aria-label="Sin responder"></span>' : ""}</button>`).join("")
     : `<p class="muted">${msgs.length ? "No hay conversaciones con este filtro." : "Todavía no llegan mensajes."}</p>`;
-  $("msgList").querySelectorAll("[data-cv]").forEach(b => b.onclick = () => openConv(b.dataset.cv));
+  tgt.querySelectorAll("[data-cv]").forEach(b => b.onclick = () => openConv(b.dataset.cv));
+  if (wide) { if (convCode) renderThread(); else $("msgList").innerHTML = '<div class="empty" style="padding:80px 20px"><b>Elige una conversación</b>Las familias que te escriben aparecen a la izquierda.</div>'; }
 }
+window.addEventListener("resize", () => { const was = !!$("convSide"); chatLayout(); if (was !== !!$("convSide")) renderMsgs(); });
 async function openConv(code, push = true) {
   convCode = code;
   if (push) { showTab("mensajes"); return; }     // showTab vuelve a llamar aquí
@@ -2015,7 +2168,7 @@ function renderThread() {
   }
 }
 function renderThread0() {
-  $("mHead").classList.add("hidden"); $("mf").classList.add("hidden"); $("quickCard").classList.add("hidden");
+  if (!WIDE()) { $("mHead").classList.add("hidden"); $("mf").classList.add("hidden"); $("quickCard").classList.add("hidden"); }
   const code = convCode, p = plates.find(x => x.code === code) || {};
   const items = thread && threadCode === code ? thread : msgs.filter(m => m.plate_code === code).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
   const name = (items[0] && items[0].pet_name) || p.pet_name || code;
@@ -2048,6 +2201,7 @@ function renderThread0() {
       <p class="msg hidden" id="cvMsg"></p>`
       : '<p class="muted">No se puede responder desde aquí: esta familia no dejó correo y escribió desde un teléfono que no recibe el chat.</p>'}</div>`;
   $("cvBack").onclick = () => { convCode = null; thread = null; renderMsgs(); window.scrollTo(0, 0); };
+  if (WIDE()) { $("cvBack").classList.add("hidden"); document.querySelectorAll("#convSide .conv").forEach(b => b.classList.toggle("sel", b.dataset.cv === code)); }
   $("cvFicha").onclick = () => openFicha(code);
   const setRes = async (reopen, btn) => {
     btn.disabled = true;
@@ -2430,13 +2584,49 @@ $("mOn").onclick = () => {
 $("mOff").onclick = () => setMaint("");
 $("maintHome").onclick = () => showTab("sistema");
 
+// ---------- Horario de soporte y respuesta automática ----------
+function hrInside() {
+  const s = settings || {}; if (s.support_on !== "1") return null;
+  const n = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Santiago" }));
+  const hm = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"), dow = n.getDay() || 7;
+  const d = s.support_days || "1-7", okDay = d === "1-7" || (d === "1-6" && dow <= 6) || (d === "1-5" && dow <= 5);
+  return okDay && hm >= (s.support_from || "09:00") && hm < (s.support_to || "21:00");
+}
+function hrUI() {
+  if (!settings) return;
+  const act = document.activeElement, set = (id, v) => { if (act !== $(id)) $(id).value = v; };
+  $("hrOn").checked = settings.support_on === "1";
+  set("hrFrom", settings.support_from || "09:00"); set("hrTo", settings.support_to || "21:00"); set("hrDays", settings.support_days || "1-7");
+  set("arIn", settings.auto_reply || ""); set("arOff", settings.auto_reply_off || "");
+  $("hrBox").classList.toggle("dim", !$("hrOn").checked);
+  const ins = hrInside();
+  $("hrNow").textContent = ins === null ? "Desactivado: siempre se usa la respuesta de «dentro del horario»." : ins ? "Ahora estás dentro del horario." : "Ahora estás fuera del horario.";
+}
+$("hrOn").onchange = () => $("hrBox").classList.toggle("dim", !$("hrOn").checked);
+$("hrSave").onclick = async () => {
+  const f = $("hrFrom").value || "09:00", t = $("hrTo").value || "21:00";
+  if ($("hrOn").checked && f >= t) return sayIn("hrMsg", "La hora de término tiene que ser después de la de inicio.", true);
+  if (await cfgSave({ support_on: $("hrOn").checked ? "1" : "", support_from: f, support_to: t, support_days: $("hrDays").value,
+    auto_reply: $("arIn").value.trim(), auto_reply_off: $("arOff").value.trim() }, $("hrSave"), "hrMsg", "✅ Guardado. Se usa desde el próximo chat nuevo.")) hrUI();
+};
+
 // ---------- Avisos al dueño en este teléfono ----------
 const VAPID = "BCFMLLdbNHMbvwnAqw_1p5K5GFEh2DrJbSxsN0CbNYHA_4Au_MFU4qem_UZ4tgp1k3eAIZrI9jDYg_N7ATMRoD4";
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const standalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function u8(b64) { const s = atob((b64 + "=".repeat((4 - b64.length % 4) % 4)).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(s, c => c.charCodeAt(0)); }
-const ownEp = () => { try { return localStorage.getItem("comitag_admin_push") || ""; } catch { return ""; } };
+const OWNKEY = "comitag_admin_push" + (APP === "admin" ? "" : "_" + APP);
+const ownEp = () => { try { return localStorage.getItem(OWNKEY) || ""; } catch { return ""; } };
+const OWN_DESC = { admin: "Te llega una notificación de todo: pedidos, mensajes de las familias y fallas del sistema.",
+  ventas: "Te llega una notificación cuando entra un pedido nuevo o cuando uno lleva 24 horas sin pagar.",
+  soporte: "Te llega una notificación cuando una familia te escribe.",
+  familias: "Esta app no manda avisos por ahora: los mensajes llegan a Soporte y los pedidos a Ventas.",
+  sistema: "Te llega una notificación si alguna tarea automática del sistema falla." };
+const BADGE_DESC = { admin: "Muestra los pedidos por cobrar o despachar más los chats sin responder.", ventas: "Muestra cuántos pedidos están por cobrar o por despachar.",
+  soporte: "Muestra cuántos chats están sin responder.", familias: "Esta app no muestra número.", sistema: "Muestra cuántas cosas del sistema necesitan revisión." };
 async function ownUI() {
+  $("ownDesc").textContent = OWN_DESC[APP] || OWN_DESC.admin;
+  $("badgeDesc").textContent = (BADGE_DESC[APP] || "") + (navigator.setAppBadge ? "" : " (Se ve cuando la app está agregada a la pantalla de inicio o al Dock.)");
   const can = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
   let txt = "";
   if (!can) txt = isIOS && !standalone() ? "En iPhone primero agrega el panel a la pantalla de inicio: botón Compartir → “Agregar a inicio”. Después ábrelo desde ese ícono y vuelve aquí."
@@ -2456,22 +2646,22 @@ $("ownOn").onclick = async () => {
     const reg = await navigator.serviceWorker.register("/sw.js"); await navigator.serviceWorker.ready;
     // Si este teléfono ya recibe avisos de una mascota, se usa la misma suscripción (no se borra la de la familia)
     const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(VAPID) });
-    const r = await api({ action: "owner_push_save", sub: sub.toJSON() });
+    const r = await api({ action: "owner_push_save", sub: sub.toJSON(), app: APP });
     if (r.status !== 200) { say("ownMsg", `<span class="err">${failTxt(r, "No se pudo guardar. ¿Se corrió panel_extras.sql?")}</span>`); return ownUI(); }
-    try { localStorage.setItem("comitag_admin_push", sub.endpoint); } catch {}
-    say("ownMsg", "✅ Listo. Te avisaremos cuando llegue un mensaje o falle algo.");
+    try { localStorage.setItem(OWNKEY, sub.endpoint); } catch {}
+    say("ownMsg", "✅ Listo. " + (OWN_DESC[APP] || ""));
   } catch (e) { say("ownMsg", '<span class="err">No se pudo activar en este teléfono.</span>'); }
   ownUI();
 };
 $("ownTest").onclick = async () => {
   $("ownTest").disabled = true;
-  const r = await api({ action: "owner_push_test" }).catch(() => ({ status: 0 }));
+  const r = await api({ action: "owner_push_test", app: APP }).catch(() => ({ status: 0 }));
   $("ownTest").disabled = false;
   say("ownMsg", r.status === 200 ? `📨 Prueba enviada a ${plural(r.data.sent, "teléfono", "teléfonos")}.` : `<span class="err">${failTxt(r)}</span>`);
 };
 $("ownOff").onclick = async () => {
-  await api({ action: "owner_push_delete", endpoint: ownEp() }).catch(() => {});
-  try { localStorage.removeItem("comitag_admin_push"); } catch {}
+  await api({ action: "owner_push_delete", endpoint: ownEp(), app: APP }).catch(() => {});
+  try { localStorage.removeItem(OWNKEY); } catch {}
   say("ownMsg", "Avisos desactivados en este teléfono."); ownUI();
 };
 
@@ -2849,7 +3039,7 @@ async function loadConsents() {
 $("consBtn").onclick = loadConsents;
 
 function openPanel() {
-  let t = "home"; try { t = sessionStorage.getItem("comitag_admin_tab") || t; } catch {}   // se lee antes: entrar muestra el inicio
+  let t = "home"; try { t = sessionStorage.getItem(TABKEY) || t; } catch {}   // se lee antes: entrar muestra el inicio
   // Se muestra al tiro lo último que viste y se actualiza por detrás
   const justLoaded = rcache.count && Date.now() - rcache.count.at < 10000;   // recién llegó con el PIN
   const snap = justLoaded ? null : snapRead();
@@ -2863,7 +3053,9 @@ function openPanel() {
     });
     if (!ok) { $("key").value = ""; if ($("login").classList.contains("hidden")) showLogin(); return; }
     showTab("home");                                   // el inicio queda detrás, para volver con ‹ Inicio
-    if (t !== "home") showTab(t);
+    if (t !== "home" && t !== HOME) showTab(t);
+    try { handleAppHash(); } catch {}
+    try { chatLayout(); } catch {}
   });
 }
 if (session || key) openPanel();

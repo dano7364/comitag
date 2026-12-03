@@ -1,0 +1,25 @@
+{
+  "id": "/soporte",
+  "name": "Comitag Soporte",
+  "short_name": "Soporte",
+  "description": "Chats con las familias",
+  "start_url": "/soporte",
+  "scope": "/soporte",
+  "display": "standalone",
+  "background_color": "#f4f3ef",
+  "theme_color": "#2563eb",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "/soporte-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/soporte-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

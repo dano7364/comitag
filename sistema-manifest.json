@@ -1,0 +1,25 @@
+{
+  "id": "/sistema",
+  "name": "Comitag Sistema",
+  "short_name": "Sistema",
+  "description": "Resumen, números, estado y actividad",
+  "start_url": "/sistema",
+  "scope": "/sistema",
+  "display": "standalone",
+  "background_color": "#f4f3ef",
+  "theme_color": "#475569",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "/sistema-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/sistema-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

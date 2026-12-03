@@ -1,0 +1,25 @@
+{
+  "id": "/ventas",
+  "name": "Comitag Ventas",
+  "short_name": "Ventas",
+  "description": "Pedidos, planilla, cupones y stock",
+  "start_url": "/ventas",
+  "scope": "/ventas",
+  "display": "standalone",
+  "background_color": "#f4f3ef",
+  "theme_color": "#16a34a",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "/ventas-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/ventas-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

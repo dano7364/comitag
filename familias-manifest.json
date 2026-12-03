@@ -1,0 +1,25 @@
+{
+  "id": "/familias",
+  "name": "Comitag Familias",
+  "short_name": "Familias",
+  "description": "Fichas, dispositivos, anuncios y encuestas",
+  "start_url": "/familias",
+  "scope": "/familias",
+  "display": "standalone",
+  "background_color": "#f4f3ef",
+  "theme_color": "#ea580c",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "/familias-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/familias-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

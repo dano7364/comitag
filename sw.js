@@ -32,20 +32,23 @@ function networkFirst(req, key) {
 }
 
 // Aviso "X no ha comido" que manda Supabase cuando un horario queda pendiente
+const ADMIN_RE = /^\/(admin|ventas|soporte|familias|sistema)(\.html)?$/;
 self.addEventListener("push", e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(d.title || "Comitag", {
     body: d.body || "",
-    icon: "/icon.png",
+    icon: d.icon || "/icon.png",
     badge: "/icon.png",
     tag: d.tag || "comitag",
     data: { url: d.url || "/" },
   }).then(() => {
     // Aviso para el panel: si está abierto, que muestre lo nuevo al tiro
     if (!String(d.tag || "").startsWith("comitag-admin")) return;
+    // Número en el ícono de la app (Ventas, Soporte, Sistema)
+    try { if (typeof d.badge === "number" && self.navigator.setAppBadge) d.badge ? self.navigator.setAppBadge(d.badge) : self.navigator.clearAppBadge(); } catch {}
     return clients.matchAll({ type: "window", includeUncontrolled: true })
-      .then(list => list.forEach(c => { if (c.url.includes("/admin")) c.postMessage({ type: "refresh" }); }));
+      .then(list => list.forEach(c => { if (ADMIN_RE.test(new URL(c.url).pathname)) c.postMessage({ type: "refresh" }); }));
   }));
 });
 
@@ -55,8 +58,9 @@ self.addEventListener("notificationclick", e => {
   const url = new URL(e.notification.data && e.notification.data.url || "/", self.location.origin).href;
   e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
     for (const c of list) if (c.url === url && "focus" in c) return c.focus();
-    // Panel ya abierto: se le pide que muestre el pedido, sin recargar
-    if (url.includes("/admin#")) for (const c of list) if (c.url.includes("/admin") && "focus" in c) {
+    // Panel o app del dueño ya abierta: se le pide que muestre el pedido o el chat, sin recargar
+    const u = new URL(url);
+    if (ADMIN_RE.test(u.pathname) && u.hash) for (const c of list) if (new URL(c.url).pathname === u.pathname && "focus" in c) {
       c.postMessage({ type: "open", url }); return c.focus();
     }
     return clients.openWindow(url);
