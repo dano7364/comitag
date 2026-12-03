@@ -879,6 +879,7 @@ html.chatOpen,html.chatOpen body{overflow:hidden;overscroll-behavior:none}
       <div class="head"><p class="secT">Horarios de comida</p><button class="link" id="schedEditBtn" onclick="editSched()"><svg class="ic sic" aria-hidden="true"><use href="#i-pencil"/></svg>Editar</button></div>
       <div id="sched"></div>
       <button class="bellSw hidden" id="bellBtn" role="switch" aria-checked="false" onclick="toggleBell()"><span id="bellLbl">Avisarme si se olvida</span><span class="sw" aria-hidden="true"></span></button>
+      <button class="bellSw hidden" id="mealBtn" role="switch" aria-checked="true" onclick="toggleMeal()"><span>Avisarme cuando le den comida</span><span class="sw" aria-hidden="true"></span></button>
       <p class="muted hidden" id="bellMsg" style="margin-top:8px"></p>
       <div id="schedEdit" class="hidden">
         <p class="muted" style="margin-bottom:10px">Pon las horas en que hay que darle comida cada día.</p>
@@ -1528,7 +1529,7 @@ async function saveAt(kind, sel, atDate) {
   unlockAudio();
   const many = petsOf().length > 0;
   if (!many) sel = [null];
-  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10), at = atDate.toISOString();
+  const id = (deviceId() ? deviceId() + "." : "") + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), at = atDate.toISOString();
   const items = sel.map((pet, i) => ({ id: sel.length > 1 ? `${id}-${i}` : id, code, kind, who: me, at, note: null, pet }));
   queueSet([...queueGet(), ...items]);
   chime(kind);                                     // suena al tiro, sin esperar a internet
@@ -2100,7 +2101,7 @@ async function save() {
   $("cYes").disabled = true;
   // Primero queda guardado en el teléfono (con la hora real); después se envía.
   const note = $("cNote").value.trim().slice(0, 120);
-  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10), at = new Date().toISOString();
+  const id = (deviceId() ? deviceId() + "." : "") + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), at = new Date().toISOString();
   const items = sel.map((pet, i) => ({ id: sel.length > 1 ? `${id}-${i}` : id, code, kind, who: me, at, note: note || null, pet }));
   queueSet([...queueGet(), ...items]);
   // Suena al tiro: ya quedó guardado en el teléfono (no espera a internet)
@@ -2315,7 +2316,7 @@ function editSched() {
   const s = plate.schedule || [];
   (s.length ? s : [""]).forEach(v => addRow(v));
   $("schedHint").classList.toggle("hidden", !petsOf().length);
-  $("bellBtn").classList.add("hidden"); $("bellMsg").classList.add("hidden");
+  $("bellBtn").classList.add("hidden"); $("mealBtn").classList.add("hidden"); $("bellMsg").classList.add("hidden");
   $("schedErr").textContent = "";
   $("sched").classList.add("hidden");
   $("schedEditBtn").classList.add("hidden");
@@ -3233,6 +3234,40 @@ function bellUI() {
   $("bellBtn").classList.toggle("hidden", !(plate.schedule || []).length && !on);
   $("bellBtn").classList.toggle("on", on); $("bellBtn").setAttribute("aria-checked", on);
   $("bellLbl").textContent = "Avisarme si se olvida";
+  const m = mealOn();
+  $("mealBtn").classList.toggle("hidden", !on);
+  $("mealBtn").classList.toggle("on", m); $("mealBtn").setAttribute("aria-checked", m);
+  if (on) pushDevice();
+}
+// ---- Aviso cuando otra persona de la familia registra la comida ----
+const mealKey = () => "comitag_meal_" + code;
+function mealOn() { return lsGet(mealKey(), true) !== false; }
+async function toggleMeal() {
+  const want = !mealOn();
+  lsSet(mealKey(), want); bellUI();
+  try {
+    const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    if (!sub) return;
+    const r = await rpcP("set_meal_push", { p_code: code, p_endpoint: sub.endpoint, p_on: want });
+    if (r.error || pinStatus(r)) throw r.error || new Error("pin");
+  } catch (e) {
+    console.error(e); lsSet(mealKey(), !want); bellUI();
+    $("bellMsg").textContent = "No se pudo cambiar. Revisa tu internet e intenta de nuevo."; $("bellMsg").classList.remove("hidden");
+  }
+}
+// Los teléfonos que activaron avisos antes: se anota cuál es (así no se avisa a sí mismo)
+async function pushDevice() {
+  const k = "comitag_pushdev_" + code;
+  if (lsGet(k, false) || pushDevice.busy) return;
+  pushDevice.busy = true;
+  try {
+    const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    if (sub) {
+      const r = await rpcP("save_push", { p_code: code, p_sub: sub.toJSON(), p_device: deviceId() });
+      if (!r.error && !pinStatus(r)) lsSet(k, true);
+    }
+  } catch {}
+  pushDevice.busy = false;
 }
 async function toggleBell() {
   const say = t => { $("bellMsg").textContent = t; $("bellMsg").classList.remove("hidden"); };
@@ -3271,10 +3306,10 @@ async function toggleBell() {
           : "Este teléfono no pudo registrarse para recibir avisos. Intenta de nuevo en un rato.");
       }
     }
-    const r = await rpcP("save_push", { p_code: code, p_sub: sub.toJSON() });
+    const r = await rpcP("save_push", { p_code: code, p_sub: sub.toJSON(), p_device: deviceId() });
     const error = r.error || (pinStatus(r) ? { code: "PIN" } : null);
     if (error) return say(error.code === "PGRST202" ? "Falta configurar los avisos en Supabase (parte 2)." : "No se pudo activar. Intenta de nuevo.");
-    lsSet(bellKey(), true); bellUI();
+    lsSet(bellKey(), true); lsSet(mealKey(), true); lsSet("comitag_pushdev_" + code, true); bellUI();
   } catch (e) {
     console.error(e);
     say(e && e.message === "sw-timeout" ? "La página todavía se está preparando. Recárgala y vuelve a tocar el botón." : "No se pudo activar los avisos en este teléfono.");
