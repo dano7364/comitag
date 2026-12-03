@@ -471,6 +471,28 @@ body.wideChat #convSide .conv.sel{background:var(--chip)}
 .cvFoot .link{font-size:12.5px;white-space:nowrap}
 .card.chatBox .qchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}
 .card.chatBox .qchips button{flex:none}
+
+/* ===== Chat a pantalla completa en el teléfono (como WhatsApp) ===== */
+html.chatFull,html.chatFull body{overflow:hidden;overscroll-behavior:none}
+html.chatFull .card.chatBox{position:fixed;left:0;right:0;top:0;z-index:30;margin:0;border-radius:0;border:none;box-shadow:none;
+  padding:calc(8px + env(safe-area-inset-top)) 12px 0;max-width:none}
+html.chatFull #bnav,html.chatFull #secBar,html.chatFull .brand{visibility:hidden}
+html.chatFull .card.chatBox .thHead{padding-bottom:8px}
+html.chatFull .card.chatBox .thread{margin:0 -12px;padding:8px 12px 10px}
+html.chatFull .card.chatBox .composer{padding:8px 0 calc(8px + env(safe-area-inset-bottom));margin:0}
+html.chatFull .card.chatBox .cvFoot{display:none}
+.thHead .back{width:34px;height:34px;padding:0;flex:none}
+.thHead .av{width:38px!important;height:38px!important;flex:none}
+.thWho{flex:1;min-width:0;cursor:pointer}
+.thWho b{display:block;font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thAct{flex:none;padding:7px 11px!important;font-size:13px!important}
+.stDot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin-right:5px;vertical-align:1px}
+.stDot.on{background:#22c55e}
+html.chatFull .thMail{display:none}
+html.chatFull .bub{font-size:15px;padding:7px 11px;max-width:82%}
+html.chatFull .bub .k{font-size:11px;margin-bottom:1px}
+html.chatFull .bub small{font-size:11px}
+html.chatFull .thread{gap:6px}
 </style>
 </head>
 <body>
@@ -927,7 +949,7 @@ body.wideChat #convSide .conv.sel{background:var(--chip)}
       <p style="text-align:center;margin:0"><button class="link hidden" id="pinBtn"></button></p>
       <p id="pinMsg" class="msg hidden" style="text-align:center"></p>
       <p style="text-align:center;margin-top:6px"><button class="link" id="logout">Salir de este teléfono</button></p>
-      <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Versión del panel: 2 dic · 23:00</p>
+      <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Versión del panel: 2 dic · 23:10</p>
     </div>
     </section>
 
@@ -1199,6 +1221,7 @@ function showTab(t, push = true) {
   $("barGear").classList.toggle("hidden", t === "mas" || t === "ajustes");
   document.querySelectorAll("#bnav [data-nav]").forEach(b => b.classList.toggle("on", b.dataset.nav === NAVOF[t]));
   if (t !== "mensajes" && t !== "ficha") convCode = null;
+  if (t !== "mensajes") { try { chatBox(false); } catch {} }
   document.querySelectorAll("[data-pane]").forEach(p => p.classList.toggle("hidden", p.dataset.pane !== t));
   if (push) try { history[home ? "replaceState" : "pushState"]({ tab: t }, ""); } catch {}
   window.scrollTo(0, 0);
@@ -2195,13 +2218,26 @@ function renderThread() {
 function chatBox(on) {
   const card = $("msgList").closest(".card"); if (!card) return;
   card.classList.toggle("chatBox", !!on);
-  if (!on) { card.style.height = ""; thShown = ""; return; }
+  const full = !!on && !WIDE();
+  document.documentElement.classList.toggle("chatFull", full);
+  if (!on) { card.style.height = ""; card.style.top = ""; thShown = ""; return; }
+  if (full) { vvFit(); return; }
   if (window.scrollY > 0 && !WIDE()) window.scrollTo(0, 0);
   const nav = $("bnav"), navH = nav && !nav.classList.contains("hidden") && getComputedStyle(nav).display !== "none" ? nav.offsetHeight : 0;
   const h = window.innerHeight - card.getBoundingClientRect().top - navH - 12;
   card.style.height = Math.max(380, h) + "px";
 }
 window.addEventListener("resize", () => { if (convCode && document.querySelector("#msgList .thread")) chatBox(true); });
+// Se ajusta al espacio visible (cuando sale el teclado la conversación se achica, no se va hacia arriba)
+function vvFit() {
+  if (!document.documentElement.classList.contains("chatFull")) return;
+  const card = $("msgList").closest(".card"), vv = window.visualViewport;
+  const th = document.querySelector("#msgList .thread"), atB = th && th.scrollHeight - th.scrollTop - th.clientHeight < 80;
+  card.style.height = (vv ? vv.height : window.innerHeight) + "px";
+  card.style.top = (vv ? vv.offsetTop : 0) + "px";
+  if (th && atB) th.scrollTop = th.scrollHeight;
+}
+if (window.visualViewport) { visualViewport.addEventListener("resize", vvFit); visualViewport.addEventListener("scroll", vvFit); }
 function renderThread0() {
   if (!WIDE()) { $("mHead").classList.add("hidden"); $("mf").classList.add("hidden"); $("quickCard").classList.add("hidden"); }
   const code = convCode, p = plates.find(x => x.code === code) || {};
@@ -2225,10 +2261,9 @@ function renderThread0() {
   const dest = target ? [target.has_client ? "al chat de su app" : "", mail ? "a " + esc(mail) : ""].filter(Boolean).join(" y ") : "";
   $("msgList").innerHTML = `
     <div class="thHead"><button class="back small" id="cvBack" aria-label="Volver a las conversaciones">‹</button><span class="av">${esc(String(name)[0].toUpperCase())}</span>
-      <span style="flex:1;min-width:0"><b>${esc(name)}</b><small class="muted thSub">${esc(who)}</small>${email ? `<small class="muted thSub">✉️ ${esc(email)}</small>` : ""}</span>
-      <button class="small" id="cvFicha">Ver ficha</button></div>
-    ${open ? `<div class="cvBar open"><span><b>💬 Conversación abierta</b><small>La familia ve el ícono de chat en su app</small></span><button class="small primary" id="cvRes">✓ Duda resuelta</button></div>`
-      : wasRes ? `<div class="cvBar"><span><b>✅ Resuelta</b><small>El ícono de chat ya no aparece en su app</small></span><button class="small" id="cvReo">Reabrir</button></div>` : ""}
+      <span class="thWho" id="cvWho" role="button" tabindex="0" title="Ver ficha"><b>${esc(name)}</b><small class="muted thSub">${open ? '<i class="stDot on"></i>Abierta · ' : wasRes ? '<i class="stDot"></i>Resuelta · ' : ""}${esc(who)}</small>${email ? `<small class="muted thSub thMail">✉️ ${esc(email)}</small>` : ""}</span>
+      ${open ? `<button class="small primary thAct" id="cvRes" title="Duda resuelta: se apaga el chat en su app">✓ Resolver</button>` : wasRes ? `<button class="small thAct" id="cvReo">Reabrir</button>` : ""}
+      <button class="small thAct" id="cvFicha">Ficha</button></div>
     <div class="thread">${html || '<p class="muted">Cargando…</p>'}</div>
     <div class="composer">${target ? `
       ${quick.length ? `<div class="qchips">${quick.map((q, i) => `<button type="button" data-qi="${i}" title="${esc(q)}">⚡ ${esc(q.length > 34 ? q.slice(0, 34) + "…" : q)}</button>`).join("")}</div>` : ""}
@@ -2237,8 +2272,10 @@ function renderThread0() {
       <p class="msg hidden" id="cvMsg"></p>`
       : '<p class="muted">No se puede responder desde aquí: esta familia no dejó correo y escribió desde un teléfono que no recibe el chat.</p>'}</div>`;
   $("cvBack").onclick = () => { convCode = null; thread = null; chatBox(false); renderMsgs(); window.scrollTo(0, 0); };
+  if (!WIDE()) { const ta0 = $("cvText"); if (ta0) { ta0.addEventListener("focus", () => setTimeout(vvFit, 50)); ta0.addEventListener("blur", () => setTimeout(vvFit, 50)); } }
   if (WIDE()) { $("cvBack").classList.add("hidden"); document.querySelectorAll("#convSide .conv").forEach(b => b.classList.toggle("sel", b.dataset.cv === code)); }
-  $("cvFicha").onclick = () => openFicha(code);
+  $("cvFicha").onclick = () => { chatBox(false); openFicha(code); };
+  $("cvWho").onclick = $("cvFicha").onclick;
   const setRes = async (reopen, btn) => {
     btn.disabled = true;
     let r; try { r = await api({ action: "resolve", code, ...(reopen ? { disabled: true } : {}) }); } catch { r = { status: 0 }; }
