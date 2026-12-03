@@ -3339,16 +3339,24 @@ async function toggleMeal() {
     $("bellMsg").textContent = "No se pudo cambiar. Revisa tu internet e intenta de nuevo."; $("bellMsg").classList.remove("hidden");
   }
 }
-// Los teléfonos que activaron avisos antes: se anota cuál es (así no se avisa a sí mismo)
+// Cada vez que se abre la app, se vuelve a anotar este teléfono para los avisos
+// (si el servidor lo perdió, se recupera solo). Si el teléfono ya no tiene
+// permiso de avisos, el interruptor se apaga para que se vea.
 async function pushDevice() {
-  const k = "comitag_pushdev_" + code;
-  if (lsGet(k, false) || pushDevice.busy) return;
+  if (pushDevice.done || pushDevice.busy) return;
   pushDevice.busy = true;
   try {
-    const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
-    if (sub) {
+    const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error("sw")), 8000))]);
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub || Notification.permission !== "granted") {
+      pushDevice.done = true;
+      lsSet(bellKey(), false); bellUI();
+    } else {
       const r = await rpcP("save_push", { p_code: code, p_sub: sub.toJSON(), p_device: deviceId(), p_lang: LANG });
-      if (!r.error && !pinStatus(r)) lsSet(k, true);
+      if (!r.error && !pinStatus(r)) {
+        pushDevice.done = true;
+        if (!mealOn()) rpcP("set_meal_push", { p_code: code, p_endpoint: sub.endpoint, p_on: false }).then(() => {}, () => {});
+      }
     }
   } catch {}
   pushDevice.busy = false;
