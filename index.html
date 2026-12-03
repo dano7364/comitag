@@ -717,6 +717,10 @@ html.chatOpen,html.chatOpen body{overflow:hidden;overscroll-behavior:none}
 #chatOv .coBack{flex:none;width:38px!important;height:38px;padding:0!important;border-radius:50%;font-size:22px;line-height:1;border:none!important;background:var(--chip)!important;color:var(--text);box-shadow:none!important}
 #chatOv .coAv{flex:none;width:38px;height:38px;border-radius:50%;background:var(--blue);color:var(--on-blue);display:flex;align-items:center;justify-content:center}
 #chatOv .coAv .ic{width:22px;height:22px}
+#chatOv .coAv{font-weight:700;font-size:17px;overflow:hidden}
+#chatOv .coAv.img{background:var(--chip)}
+#chatOv .coAv img{width:100%;height:100%;object-fit:cover;display:block}
+#chatOv .coWho b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #chatOv .coWho{flex:1;min-width:0}#chatOv .coWho b{display:block;font-size:16px}#chatOv .coWho small{display:block;font-size:12.5px;color:var(--muted)}
 #chatOv .chatWrap{flex:1;min-height:0;max-height:none;margin:0;padding:12px 12px 10px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #chatOv .coFoot{flex:none;background:var(--card);border-top:1px solid var(--line);padding:10px 12px max(28px, calc(12px + env(safe-area-inset-bottom)))}
@@ -1286,9 +1290,12 @@ function closeChat() {
 async function openChat() {
   closeChat(); try { closeModal(); } catch {}
   const ov = document.createElement("div"); ov.id = "chatOv"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Conversación con Comitag");
+  // Arriba va la mascota (foto y nombre), como un chat de WhatsApp
+  const pets = petsOf(), petName = pets.length > 1 ? joinNames(pets) : ((plate && plate.pet_name) || "Mi mascota");
+  const pic = platePhoto || (pets[0] ? photoOf(pets[0]) : null);
   ov.innerHTML = `<div class="coHead"><button class="coBack" id="chatX" aria-label="Volver">‹</button>
-      <span class="coAv"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span>
-      <span class="coWho"><b>Comitag</b><small>Te respondemos aquí apenas podamos</small></span></div>
+      <span class="coAv${pic ? " img" : ""}">${pic ? `<img src="${esc(pic)}" alt="">` : `<span>${esc(String(petName).charAt(0).toUpperCase())}</span>`}</span>
+      <span class="coWho"><b>${esc(petName)}</b><small>Chat con Comitag · te respondemos aquí</small></span></div>
     <div class="chatWrap" id="chatList"></div>
     <div class="coFoot">
       <p class="muted hidden" id="chatEnd" style="font-size:13px;margin:0 0 8px">✅ Marcamos tu duda como resuelta. Si necesitas algo más, escríbenos de nuevo.</p>
