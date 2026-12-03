@@ -1222,7 +1222,7 @@ async function loadReplies() {
 // Al abrirla, las respuestas quedan como leídas (eso solo lo ve el dueño).
 let chat = { open: false, unread: 0, items: [] }, chatTimer = 0;
 async function loadChat() {
-  const id = deviceId(); if (!id || !code) return;
+  const id = deviceId(); if (!id || !code || isSupport()) return;   // en modo soporte no es el chat de la familia
   const r = await db.rpc("my_chat", { p_code: code, p_client: id });
   if (r.error || !r.data) return;
   chat = r.data;
@@ -3707,6 +3707,7 @@ async function needsGate() {
   const hp = await (pf.hp || db.rpc("has_pin", { p_code: code }));
   if (hp.error) return false;                      // Supabase sin el SQL del PIN, o sin conexión
   hasPin = hp.data === true; cachePut({ hasPin });
+  if (!hasPin && isSupport()) return false;        // soporte entra aunque la familia todavía no tenga PIN
   if (!hasPin) { showFound("create"); return true; }
   const pin = getPin();
   if (!pin) { showFound(); return true; }
