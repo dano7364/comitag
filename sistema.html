@@ -475,12 +475,12 @@ body.wideChat #convSide .conv.sel{background:var(--chip)}
 
 /* ===== Chat a pantalla completa en el teléfono (como WhatsApp) ===== */
 html.chatFull,html.chatFull body{overflow:hidden;overscroll-behavior:none}
-html.chatFull .card.chatBox{position:fixed;left:0;right:0;top:0;z-index:30;margin:0;border-radius:0;border:none;box-shadow:none;
+html.chatFull .card.chatBox{position:fixed;left:0;right:0;top:0;bottom:0;height:auto;z-index:30;margin:0;border-radius:0;border:none;box-shadow:none;
   padding:calc(8px + env(safe-area-inset-top)) 12px 0;max-width:none}
 html.chatFull #bnav,html.chatFull #secBar,html.chatFull .brand{visibility:hidden}
 html.chatFull .card.chatBox .thHead{padding-bottom:8px}
 html.chatFull .card.chatBox .thread{margin:0 -12px;padding:8px 12px 10px}
-html.chatFull .card.chatBox .composer{padding:8px 0 calc(8px + env(safe-area-inset-bottom));margin:0}
+html.chatFull .card.chatBox .composer{padding:8px 0 max(14px, calc(8px + env(safe-area-inset-bottom)));margin:0}
 html.chatFull .card.chatBox .cvFoot{display:none}
 .thHead .back{width:34px;height:34px;padding:0;flex:none}
 .thHead .av{width:38px!important;height:38px!important;flex:none}
@@ -957,7 +957,7 @@ html.chatFull .card.chatBox .thread{-webkit-mask-image:linear-gradient(to bottom
       <p style="text-align:center;margin:0"><button class="link hidden" id="pinBtn"></button></p>
       <p id="pinMsg" class="msg hidden" style="text-align:center"></p>
       <p style="text-align:center;margin-top:6px"><button class="link" id="logout">Salir de este teléfono</button></p>
-      <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Versión del panel: 2 dic · 23:15</p>
+      <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Versión del panel: 2 dic · 23:20</p>
     </div>
     </section>
 
@@ -2228,7 +2228,7 @@ function chatBox(on) {
   card.classList.toggle("chatBox", !!on);
   const full = !!on && !WIDE();
   document.documentElement.classList.toggle("chatFull", full);
-  if (!on) { card.style.height = ""; card.style.top = ""; thShown = ""; return; }
+  if (!on) { card.style.height = ""; card.style.top = ""; card.style.bottom = ""; thShown = ""; return; }
   if (full) { vvFit(); return; }
   if (window.scrollY > 0 && !WIDE()) window.scrollTo(0, 0);
   const nav = $("bnav"), navH = nav && !nav.classList.contains("hidden") && getComputedStyle(nav).display !== "none" ? nav.offsetHeight : 0;
@@ -2241,8 +2241,11 @@ function vvFit() {
   if (!document.documentElement.classList.contains("chatFull")) return;
   const card = $("msgList").closest(".card"), vv = window.visualViewport;
   const th = document.querySelector("#msgList .thread"), atB = th && th.scrollHeight - th.scrollTop - th.clientHeight < 80;
-  card.style.height = (vv ? vv.height : window.innerHeight) + "px";
-  card.style.top = (vv ? vv.offsetTop : 0) + "px";
+  // Sin teclado: la conversación va de borde a borde de la pantalla (top y bottom en 0).
+  // Con teclado: se achica al espacio que queda visible sobre él.
+  const kb = vv && vv.height < window.innerHeight - 80;
+  if (kb) { card.style.bottom = "auto"; card.style.height = vv.height + "px"; card.style.top = vv.offsetTop + "px"; }
+  else { card.style.height = ""; card.style.top = ""; card.style.bottom = ""; }
   if (th && atB) th.scrollTop = th.scrollHeight;
 }
 if (window.visualViewport) { visualViewport.addEventListener("resize", vvFit); visualViewport.addEventListener("scroll", vvFit); }
