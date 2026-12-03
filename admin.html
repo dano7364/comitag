@@ -488,11 +488,18 @@ html.chatFull .card.chatBox .cvFoot{display:none}
 .thAct{flex:none;padding:7px 11px!important;font-size:13px!important}
 .stDot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin-right:5px;vertical-align:1px}
 .stDot.on{background:#22c55e}
-html.chatFull .thMail{display:none}
+html.chatFull .thMail{display:none!important}
 html.chatFull .bub{font-size:15px;padding:7px 11px;max-width:82%}
 html.chatFull .bub .k{font-size:11px;margin-bottom:1px}
 html.chatFull .bub small{font-size:11px}
 html.chatFull .thread{gap:6px}
+
+/* Cabecera del chat en el teléfono: el nombre y su estado con espacio; botones redondos */
+html.chatFull .thLbl{display:none}
+html.chatFull .thIc{width:40px;height:40px;padding:0!important;border-radius:50%;font-size:17px!important;display:inline-flex;align-items:center;justify-content:center}
+html.chatFull .thWho b{font-size:17px}
+html.chatFull .thSub{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+html.chatFull .card.chatBox .thread{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14px);mask-image:linear-gradient(to bottom,transparent 0,#000 14px)}
 </style>
 </head>
 <body>
@@ -949,7 +956,7 @@ html.chatFull .thread{gap:6px}
       <p style="text-align:center;margin:0"><button class="link hidden" id="pinBtn"></button></p>
       <p id="pinMsg" class="msg hidden" style="text-align:center"></p>
       <p style="text-align:center;margin-top:6px"><button class="link" id="logout">Salir de este teléfono</button></p>
-      <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Versión del panel: 2 dic · 23:10</p>
+      <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Versión del panel: 2 dic · 23:15</p>
     </div>
     </section>
 
@@ -2262,8 +2269,8 @@ function renderThread0() {
   $("msgList").innerHTML = `
     <div class="thHead"><button class="back small" id="cvBack" aria-label="Volver a las conversaciones">‹</button><span class="av">${esc(String(name)[0].toUpperCase())}</span>
       <span class="thWho" id="cvWho" role="button" tabindex="0" title="Ver ficha"><b>${esc(name)}</b><small class="muted thSub">${open ? '<i class="stDot on"></i>Abierta · ' : wasRes ? '<i class="stDot"></i>Resuelta · ' : ""}${esc(who)}</small>${email ? `<small class="muted thSub thMail">✉️ ${esc(email)}</small>` : ""}</span>
-      ${open ? `<button class="small primary thAct" id="cvRes" title="Duda resuelta: se apaga el chat en su app">✓ Resolver</button>` : wasRes ? `<button class="small thAct" id="cvReo">Reabrir</button>` : ""}
-      <button class="small thAct" id="cvFicha">Ficha</button></div>
+      ${open ? `<button class="small primary thAct thIc" id="cvRes" title="Duda resuelta: se apaga el chat en su app" aria-label="Marcar duda resuelta">✓<span class="thLbl"> Resolver</span></button>` : wasRes ? `<button class="small thAct" id="cvReo">Reabrir</button>` : ""}
+      <button class="small thAct thIc" id="cvFicha" title="Ver ficha" aria-label="Ver ficha">👤<span class="thLbl"> Ficha</span></button></div>
     <div class="thread">${html || '<p class="muted">Cargando…</p>'}</div>
     <div class="composer">${target ? `
       ${quick.length ? `<div class="qchips">${quick.map((q, i) => `<button type="button" data-qi="${i}" title="${esc(q)}">⚡ ${esc(q.length > 34 ? q.slice(0, 34) + "…" : q)}</button>`).join("")}</div>` : ""}
