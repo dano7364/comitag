@@ -454,6 +454,23 @@ body.wideChat #quickCard{grid-area:quick}
 body.wideChat [data-pane="mensajes"] > .card:has(#msgList){grid-area:main;min-height:calc(100vh - 170px)}
 body.wideChat #convSide .conv{border-radius:12px;padding-left:8px;padding-right:8px}
 body.wideChat #convSide .conv.sel{background:var(--chip)}
+
+/* ===== Conversación estilo WhatsApp ===== */
+.card.chatBox{display:flex;flex-direction:column;overflow:hidden;padding-bottom:10px}
+.card.chatBox > #msgList{display:flex;flex-direction:column;flex:1;min-height:0;margin-top:0!important}
+.card.chatBox .thHead,.card.chatBox .cvBar,.card.chatBox .composer{flex:none}
+.card.chatBox .thread{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:10px -16px 0;padding:6px 16px 10px;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.card.chatBox .cvBar{margin-top:8px;padding:6px 6px 6px 12px}.card.chatBox .cvBar small{display:none}.card.chatBox .cvBar b{font-size:14px}
+.card.chatBox .composer{margin-top:8px;border-top:none;padding-top:0}
+.thSub{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cvIn{display:flex;gap:8px;align-items:flex-end}
+.cvIn textarea{flex:1;min-height:44px!important;max-height:140px;resize:none;border-radius:22px;padding:11px 14px;line-height:1.35}
+.cvIn button{flex:none;height:44px;border-radius:22px;padding:0 18px}
+.cvFoot{margin-top:4px!important;font-size:12px;gap:8px}
+.cvFoot .muted{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cvFoot .link{font-size:12.5px;white-space:nowrap}
+.card.chatBox .qchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}
+.card.chatBox .qchips button{flex:none}
 </style>
 </head>
 <body>
@@ -910,7 +927,7 @@ body.wideChat #convSide .conv.sel{background:var(--chip)}
       <p style="text-align:center;margin:0"><button class="link hidden" id="pinBtn"></button></p>
       <p id="pinMsg" class="msg hidden" style="text-align:center"></p>
       <p style="text-align:center;margin-top:6px"><button class="link" id="logout">Salir de este teléfono</button></p>
-      <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Versión del panel: 2 dic · 22:40</p>
+      <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Versión del panel: 2 dic · 22:55</p>
     </div>
     </section>
 
@@ -2132,6 +2149,7 @@ function renderMsgs() {
   if (convCode && !wide) { renderThread(); return; }
   $("mHead").classList.remove("hidden"); $("mf").classList.remove("hidden"); $("quickCard").classList.remove("hidden");
   const list = cl.filter(c => msgFilter === "all" || (msgFilter === "unread" ? c.unread : msgFilter === "pend" ? c.pending : c.kinds.has(msgFilter)));
+  if (!convCode) chatBox(false);
   const tgt = wide ? $("convSide") : $("msgList");
   tgt.innerHTML = list.length ? list.map(c => `<button class="conv${c.pending ? " unread" : ""}${wide && c.code === convCode ? " sel" : ""}" data-cv="${esc(c.code)}">
       <span class="av">${esc(String(c.name)[0].toUpperCase())}</span>
@@ -2158,15 +2176,32 @@ async function openConv(code, push = true) {
     api({ action: "message_read", id: m.id, read: true }).catch(() => {});
   }
 }
+let thShown = "";
 function renderThread() {
   const old = $("cvText"), keep = old ? { v: old.value, f: document.activeElement === old, s: old.selectionStart, e: old.selectionEnd } : null;
-  const wasBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 80;
+  const oth = document.querySelector("#msgList .thread"), same = thShown === convCode;
+  const atBottom = !oth || oth.scrollHeight - oth.scrollTop - oth.clientHeight < 60, top = oth ? oth.scrollTop : 0;
   try { renderThread0(); } finally {
     const ta = $("cvText");
-    if (keep && ta) { ta.value = keep.v; if (keep.f) { ta.focus(); try { ta.setSelectionRange(keep.s, keep.e); } catch {} } }
-    if (keep && wasBottom) window.scrollTo(0, document.body.scrollHeight);
+    if (keep && ta) { ta.value = keep.v; if (keep.f) { ta.focus({ preventScroll: true }); try { ta.setSelectionRange(keep.s, keep.e); } catch {} } }
+    if (ta) { const grow = () => { ta.style.height = "auto"; ta.style.height = Math.min(140, ta.scrollHeight + 2) + "px"; }; ta.addEventListener("input", grow); if (ta.value) grow(); }
+    chatBox(true);
+    const th = document.querySelector("#msgList .thread");
+    if (th) th.scrollTop = !same || atBottom ? th.scrollHeight : top;      // como WhatsApp: parte abajo, en lo último
+    thShown = convCode;
   }
 }
+// La conversación ocupa la pantalla: datos arriba, mensajes que se deslizan y la caja de respuesta abajo
+function chatBox(on) {
+  const card = $("msgList").closest(".card"); if (!card) return;
+  card.classList.toggle("chatBox", !!on);
+  if (!on) { card.style.height = ""; thShown = ""; return; }
+  if (window.scrollY > 0 && !WIDE()) window.scrollTo(0, 0);
+  const nav = $("bnav"), navH = nav && !nav.classList.contains("hidden") && getComputedStyle(nav).display !== "none" ? nav.offsetHeight : 0;
+  const h = window.innerHeight - card.getBoundingClientRect().top - navH - 12;
+  card.style.height = Math.max(380, h) + "px";
+}
+window.addEventListener("resize", () => { if (convCode && document.querySelector("#msgList .thread")) chatBox(true); });
 function renderThread0() {
   if (!WIDE()) { $("mHead").classList.add("hidden"); $("mf").classList.add("hidden"); $("quickCard").classList.add("hidden"); }
   const code = convCode, p = plates.find(x => x.code === code) || {};
@@ -2184,23 +2219,24 @@ function renderThread0() {
   }
   // Se responde al último mensaje que tenga a dónde llegar
   const target = [...items].reverse().find(m => m.has_client || MAIL_RE.test(m.reply_to || ""));
+  const lastWho = [...items].reverse().find(m => m.who), email = (p.email || ([...items].reverse().find(m => MAIL_RE.test(m.reply_to || "")) || {}).reply_to || "");
+  const who = [lastWho ? lastWho.who : "", code, p.phones ? plural(p.phones, "teléfono", "teléfonos") : ""].filter(Boolean).join(" · ");
   const mail = target && MAIL_RE.test(target.reply_to || "") ? target.reply_to : "";
-  const dest = target ? [target.has_client ? "el chat de su app" : "", mail ? esc(mail) : ""].filter(Boolean).join(" y ") : "";
+  const dest = target ? [target.has_client ? "al chat de su app" : "", mail ? "a " + esc(mail) : ""].filter(Boolean).join(" y ") : "";
   $("msgList").innerHTML = `
     <div class="thHead"><button class="back small" id="cvBack" aria-label="Volver a las conversaciones">‹</button><span class="av">${esc(String(name)[0].toUpperCase())}</span>
-      <span style="flex:1;min-width:0"><b>${esc(name)}</b><small class="muted" style="display:block;font-size:13px">${esc(code)}</small></span>
+      <span style="flex:1;min-width:0"><b>${esc(name)}</b><small class="muted thSub">${esc(who)}</small>${email ? `<small class="muted thSub">✉️ ${esc(email)}</small>` : ""}</span>
       <button class="small" id="cvFicha">Ver ficha</button></div>
     ${open ? `<div class="cvBar open"><span><b>💬 Conversación abierta</b><small>La familia ve el ícono de chat en su app</small></span><button class="small primary" id="cvRes">✓ Duda resuelta</button></div>`
       : wasRes ? `<div class="cvBar"><span><b>✅ Resuelta</b><small>El ícono de chat ya no aparece en su app</small></span><button class="small" id="cvReo">Reabrir</button></div>` : ""}
     <div class="thread">${html || '<p class="muted">Cargando…</p>'}</div>
     <div class="composer">${target ? `
       ${quick.length ? `<div class="qchips">${quick.map((q, i) => `<button type="button" data-qi="${i}" title="${esc(q)}">⚡ ${esc(q.length > 34 ? q.slice(0, 34) + "…" : q)}</button>`).join("")}</div>` : ""}
-      <textarea id="cvText" maxlength="2000" placeholder="Escribe tu respuesta…"></textarea>
-      <p class="muted" style="font-size:12.5px;margin-top:6px">Le llega a ${dest}.</p>
-      <div class="row"><button class="link" id="cvQs" style="font-size:13px">⚡ Guardar como rápida</button><button class="primary small" id="cvSend">Enviar</button></div>
+      <div class="cvIn"><textarea id="cvText" maxlength="2000" rows="1" placeholder="Escribe tu respuesta…"></textarea><button class="primary" id="cvSend" aria-label="Enviar">Enviar</button></div>
+      <div class="row cvFoot"><span class="muted">Le llega ${dest}.</span><button class="link" id="cvQs">⚡ Guardar como rápida</button></div>
       <p class="msg hidden" id="cvMsg"></p>`
       : '<p class="muted">No se puede responder desde aquí: esta familia no dejó correo y escribió desde un teléfono que no recibe el chat.</p>'}</div>`;
-  $("cvBack").onclick = () => { convCode = null; thread = null; renderMsgs(); window.scrollTo(0, 0); };
+  $("cvBack").onclick = () => { convCode = null; thread = null; chatBox(false); renderMsgs(); window.scrollTo(0, 0); };
   if (WIDE()) { $("cvBack").classList.add("hidden"); document.querySelectorAll("#convSide .conv").forEach(b => b.classList.toggle("sel", b.dataset.cv === code)); }
   $("cvFicha").onclick = () => openFicha(code);
   const setRes = async (reopen, btn) => {
@@ -2248,7 +2284,8 @@ function renderThread0() {
     const rep = { body: text, at: r.data.replied_at, mailed: mail ? r.data.mailed : null };
     for (const m of new Set([target, msgs.find(x => x.id === target.id)])) if (m) { m.replies = [...repliesOf(m), rep]; m.reply_body = text; m.replied_at = rep.at; m.read = true; }
     renderMsgs();
-    const th = document.querySelector(".thread"); if (th) th.lastElementChild.scrollIntoView({ block: "center" });
+    const th = document.querySelector("#msgList .thread"); if (th) th.scrollTop = th.scrollHeight;
+    const t2 = $("cvText"); if (t2) t2.style.height = "";
   };
 }
 document.querySelectorAll("#mf button").forEach(b => b.onclick = () => {
