@@ -957,8 +957,12 @@ html.chatFull .card.chatBox .thread{-webkit-mask-image:linear-gradient(to bottom
       <div id="homeFoot" class="card homeFoot"><h2>Panel</h2>
       <p style="text-align:center;margin:0"><button class="link hidden" id="pinBtn"></button></p>
       <p id="pinMsg" class="msg hidden" style="text-align:center"></p>
+      <div id="pmBox" class="hidden" style="margin:6px 0 10px;text-align:left">
+        <label class="switchRow"><span><b>Pedir PIN al abrir las apps</b><small class="muted" style="display:block" id="pmSub">Vale para Ventas, Soporte, Familias, Sistema y el panel completo, todas juntas.</small></span><input type="checkbox" id="pmOn" class="sw"></label>
+        <p id="pmMsg" class="msg"></p>
+      </div>
       <p style="text-align:center;margin-top:6px"><button class="link" id="logout">Salir de este teléfono</button></p>
-      <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Versión del panel: 2 dic · 23:35</p>
+      <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Versión del panel: 3 dic · 00:20</p>
     </div>
     </section>
 
@@ -1057,7 +1061,9 @@ function ago(d) {
 
 let key = "", session = "";
 try { key = localStorage.getItem("comitag_admin") || ""; } catch {}
-try { session = sessionStorage.getItem("comitag_admin_sesion") || ""; } catch {}
+try { session = sessionStorage.getItem("comitag_admin_sesion") || localStorage.getItem("comitag_admin_keep") || ""; } catch {}
+// PIN apagado: la sesión queda guardada en este teléfono (todas las apps a la vez)
+function keepSess(on) { try { on && session ? localStorage.setItem("comitag_admin_keep", session) : localStorage.removeItem("comitag_admin_keep"); } catch {} }
 let phones = 0, plates = [];
 
 // ---------- Rapidez: un solo pedido al entrar y lo último visto guardado ----------
@@ -1119,7 +1125,7 @@ async function enter() {
   catch { $("loginErr").textContent = "No hay conexión, o falta crear la función “anuncio” en Supabase."; return false; }
   if (r.status === 401) {
     rcache = {}; snapClear();
-    if (session) { session = ""; try { sessionStorage.removeItem("comitag_admin_sesion"); } catch {} showLogin(); return false; }
+    if (session) { session = ""; try { sessionStorage.removeItem("comitag_admin_sesion"); localStorage.removeItem("comitag_admin_keep"); } catch {} showLogin(); return false; }
     $("loginErr").textContent = "Clave incorrecta."; return false;
   }
   if (r.status !== 200) { $("loginErr").textContent = "Algo falló. Intenta de nuevo."; return false; }
@@ -1145,7 +1151,7 @@ $("loginBtn").onclick = async () => {
 $("key").onkeydown = e => { if (e.key === "Enter") $("loginBtn").click(); };
 $("logout").onclick = async () => {
   if (session) await api({ action: "logout" }).catch(() => {});
-  try { localStorage.removeItem("comitag_admin"); sessionStorage.removeItem("comitag_admin_sesion"); } catch {}
+  try { localStorage.removeItem("comitag_admin"); localStorage.removeItem("comitag_admin_keep"); sessionStorage.removeItem("comitag_admin_sesion"); } catch {}
   snapClear(); location.reload();
 };
 
@@ -1173,6 +1179,7 @@ async function pinLogin() {
       try { localStorage.setItem(SNAP, JSON.stringify({ at: Date.now(), parts: r.data.boot })); } catch {}
     }
     try { sessionStorage.setItem("comitag_admin_sesion", session); localStorage.removeItem("comitag_admin"); } catch {}
+    keepSess(!!r.data.pin_off);
     $("pinIn").value = ""; openPanel(); return;
   }
   $("pinIn").value = ""; $("pinIn").focus();
@@ -1190,7 +1197,26 @@ async function pinUI() {
   $("pinBtn").textContent = has ? "🔢 Cambiar PIN de entrada" : "🔢 Crear PIN de entrada";
   if (has && key && !session) try { localStorage.removeItem("comitag_admin"); } catch {}
   $("pinBtn").classList.remove("hidden");
+  $("pmBox").classList.toggle("hidden", !has || !session);
+  pinModeUI();
 }
+function pinModeUI() {
+  const off = (settings || {}).pin_off === "1";
+  $("pmOn").checked = !off;
+  $("pmSub").textContent = off
+    ? "Apagado: las apps abren directo en los teléfonos donde ya entraste. Un teléfono nuevo pide el PIN una sola vez."
+    : "Vale para Ventas, Soporte, Familias, Sistema y el panel completo, todas juntas.";
+  if (session) keepSess(off);
+}
+$("pmOn").onchange = async () => {
+  const on = $("pmOn").checked; $("pmOn").disabled = true; say("pmMsg", "Guardando…");
+  let r; try { r = await api({ action: "pin_mode_set", disabled: !on }); } catch { r = { status: 0 }; }
+  $("pmOn").disabled = false;
+  if (r.status !== 200) { $("pmOn").checked = !on; say("pmMsg", `<span class="err">${r.status === 400 ? "Falta actualizar la función “anuncio” en Supabase." : "No se pudo guardar. Intenta de nuevo."}</span>`); return; }
+  settings.pin_off = on ? "" : "1"; pinModeUI();
+  say("pmMsg", on ? "🔒 Listo: todas las apps vuelven a pedir el PIN."
+    : "🔓 Listo: ya no se pide el PIN. Abre cada app una vez con tu PIN y después entra directo.");
+};
 function pinSay(t) { $("pinMsg").innerHTML = t; $("pinMsg").classList.remove("hidden"); }
 $("pinBtn").onclick = () => {
   $("pinSetBox").classList.remove("hidden"); $("psA").value = ""; $("psB").value = ""; $("psErr").textContent = "";
@@ -2629,7 +2655,7 @@ async function loadSettings(force) {
   if (r.status !== 200) { $("qList").innerHTML = `<p class="muted err">${OLD_FN}</p>`; return; }
   settingsAt = Date.now(); settings = r.data; quick = settings.quick || [];
   if (ordLoaded) try { renderKpis(); } catch {}
-  renderQuick(); maintUI(); tileStats();
+  renderQuick(); maintUI(); tileStats(); try { pinModeUI(); } catch {}
   if (msgs.length && !$("msgList").querySelector(".replyBox:not(.hidden)")) renderMsgs();
 }
 function renderQuick() {
