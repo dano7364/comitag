@@ -957,7 +957,7 @@ html.chatFull .card.chatBox .thread{-webkit-mask-image:linear-gradient(to bottom
       <p style="text-align:center;margin:0"><button class="link hidden" id="pinBtn"></button></p>
       <p id="pinMsg" class="msg hidden" style="text-align:center"></p>
       <p style="text-align:center;margin-top:6px"><button class="link" id="logout">Salir de este teléfono</button></p>
-      <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Versión del panel: 2 dic · 23:30</p>
+      <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Versión del panel: 2 dic · 23:35</p>
     </div>
     </section>
 
@@ -2600,10 +2600,12 @@ async function loadHealth() {
   out.push(job("comitag-avisos", "Avisos “no ha comido”", 5, "Corre programar_avisos.sql."));
   out.push(job("comitag-anuncios", "Anuncios programados", 5, "Corre programar_anuncios.sql."));
   out.push(job("comitag-brevo-semanal", "Llave de Brevo (uso semanal)", 60 * 24 * 7 / 3, "Corre programar_ping_brevo.sql."));
-  const h = d.http_24h;
+  // Se miran las últimas 3 horas: un error viejo (ya arreglado) o uno suelto no marca "Revisar"
+  const h = d.http_recent || d.http_24h, win = d.http_recent ? "3 h" : "24 h";
   if (!h) out.push(light("warn", "Llamadas a las funciones", "No se pudo leer."));
-  else if (!h.fail) out.push(light("ok", "Llamadas a las funciones (24 h)", `${plural(h.ok, "llamada", "llamadas")} sin errores.`));
-  else out.push(light(h.fail > h.ok / 5 ? "bad" : "warn", "Llamadas a las funciones (24 h)", `${plural(h.fail, "llamada falló", "llamadas fallaron")} de ${h.ok + h.fail}. Si sigue pasando, revisa Edge Functions → Logs en Supabase.`));
+  else if (!h.fail) out.push(light("ok", `Llamadas a las funciones (${win})`, `${plural(h.ok, "llamada", "llamadas")} sin errores.`));
+  else if (h.fail < 3) out.push(light("ok", `Llamadas a las funciones (${win})`, `${plural(h.ok, "llamada", "llamadas")} bien y ${plural(h.fail, "falla suelta", "fallas sueltas")}: no hace falta hacer nada.`));
+  else out.push(light(h.fail > (h.ok + h.fail) * 0.3 ? "bad" : "warn", `Llamadas a las funciones (${win})`, `${plural(h.fail, "llamada falló", "llamadas fallaron")} de ${h.ok + h.fail}${h.timeouts ? ` (${h.timeouts} por tardar demasiado)` : ""}. Si sigue pasando, avísale a Claude.`));
   $("health").innerHTML = out.join("");
   const bad = out.filter(x => x.includes('tag bad')).length, warn = out.filter(x => x.includes('tag warn')).length;
   sysState = { bad, warn }; try { renderTodo(); } catch {}
