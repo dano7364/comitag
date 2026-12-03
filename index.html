@@ -3304,36 +3304,27 @@ async function sendMsg(kind, body, reply) {
   return r.data === "ok" ? true : "No se pudo enviar. Intenta de nuevo.";
 }
 async function openHelp() {
+  // Si ya hay una conversación abierta, se sigue ahí (como un chat)
+  if (chat && chat.open) { openChat(); return; }
   openModal(`<p style="font-size:18px;margin-top:4px"><b class="ttl"><svg class="ic tic" aria-hidden="true"><use href="#i-help"/></svg>Contacto y ayuda</b></p>
-    <p class="muted">¿Tienes un problema o una duda? Escríbenos.</p>
-    <div id="hpDirect" style="margin-top:12px"></div>
-    <p class="eLbl" style="margin-top:14px">O cuéntanos aquí qué pasó</p>
-    <textarea id="hpIn" maxlength="600" rows="4" placeholder="Ej: no me llegan los avisos, olvidé el PIN…" style="width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--border);resize:vertical"></textarea>
-    <input id="hpReply" type="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="120" autocomplete="email" placeholder="Tu correo para responderte" style="margin-top:8px">
-    <p class="muted" style="font-size:12px;margin-top:6px">La respuesta te llegará al chat 💬 de arriba en este teléfono (y a tu correo, si lo dejas). Junto con tu mensaje llega a qué mascota corresponde, para poder ayudarte.</p>
+    <p class="muted">¿Tienes un problema o una duda? Cuéntanos qué pasó.</p>
+    <textarea id="hpIn" maxlength="600" rows="4" placeholder="Ej: no me llegan los avisos, olvidé el PIN…" style="width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--border);resize:vertical;margin-top:12px"></textarea>
+    <p class="muted" style="font-size:12px;margin-top:6px">Te responderemos en el chat 💬 de arriba.</p>
     <p id="hpErr" class="muted warn" style="margin-top:6px"></p>
     <div class="grid" style="margin-top:8px"><button onclick="closeModal()">Cerrar</button><button class="primary" id="hpOk">Enviar</button></div>`);
+  setTimeout(() => $("hpIn") && $("hpIn").focus(), 80);
   $("hpOk").onclick = async () => {
-    const t = $("hpIn").value.trim(), rp = $("hpReply").value.trim();
+    const t = $("hpIn").value.trim();
     if (!t) { $("hpErr").textContent = "Cuéntanos qué pasó primero."; $("hpIn").focus(); return; }
-    if (rp && !MAIL_RE.test(rp)) { $("hpErr").textContent = "Revisa tu correo (o déjalo en blanco)."; $("hpReply").focus(); return; }
     $("hpOk").disabled = true; $("hpErr").textContent = "Enviando…";
-    const ok = await sendMsg("ayuda", t, rp);
+    const ok = await sendMsg("ayuda", t, null);
     $("hpOk").disabled = false;
     if (ok !== true) { $("hpErr").textContent = ok; return; }
-    closeModal(); showNote(rp ? "✅ Mensaje enviado. Te responderemos en el chat 💬 de arriba y en tu correo." : "✅ Mensaje enviado. Te responderemos en el chat 💬 de arriba.");
+    closeModal(); showNote("✅ Mensaje enviado. Te responderemos en el chat 💬 de arriba.");
     await loadChat();
     if (pushOk() && Notification.permission === "granted") chatPushLink(false);
     else if (pushOk() && Notification.permission === "default") setTimeout(openChat, 900);   // ahí se ofrece el aviso
   };
-  // Botón directo para escribir al correo del dueño, si está configurado
-  const r = await db.rpc("get_contact");
-  const c = !r.error && r.data && typeof r.data === "object" ? r.data : {};
-  if (!$("hpDirect")) return;
-  const msg = `Hola, necesito ayuda con Comitag${plate && plate.pet_name ? ` (${plate.pet_name}, ${code})` : code ? ` (${code})` : ""}.`;
-  const mail = String(c.contact_email || "");
-  $("hpDirect").innerHTML = MAIL_RE.test(mail)
-    ? `<a class="btnlike hpMail" href="mailto:${esc(mail)}?subject=${encodeURIComponent("Ayuda con Comitag")}&body=${encodeURIComponent(msg)}">✉️ Escribir un correo</a>` : "";
 }
 
 // ================= Datos de la mascota (dueño, dirección y teléfono) =================
