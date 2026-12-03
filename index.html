@@ -707,6 +707,24 @@ html,body{touch-action:pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%
 button,a,input,select,textarea,label,.chip{touch-action:manipulation}
 input,select,textarea{font-size:max(16px,1em)}
 .leaflet-container{touch-action:none}
+
+/* ===== Chat de la familia a pantalla completa ===== */
+html.chatOpen,html.chatOpen body{overflow:hidden;overscroll-behavior:none}
+#chatOv{position:fixed;left:0;right:0;top:0;bottom:0;z-index:300;display:flex;flex-direction:column;background:var(--bg);
+  padding-top:env(safe-area-inset-top);animation:coIn .22s ease-out}
+@keyframes coIn{from{opacity:0;transform:translateY(12px)}}
+#chatOv .coHead{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+#chatOv .coBack{flex:none;width:38px!important;height:38px;padding:0!important;border-radius:50%;font-size:22px;line-height:1;border:none!important;background:var(--chip)!important;color:var(--text);box-shadow:none!important}
+#chatOv .coAv{flex:none;width:38px;height:38px;border-radius:50%;background:var(--blue);color:var(--on-blue);display:flex;align-items:center;justify-content:center}
+#chatOv .coAv .ic{width:22px;height:22px}
+#chatOv .coWho{flex:1;min-width:0}#chatOv .coWho b{display:block;font-size:16px}#chatOv .coWho small{display:block;font-size:12.5px;color:var(--muted)}
+#chatOv .chatWrap{flex:1;min-height:0;max-height:none;margin:0;padding:12px 12px 10px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#chatOv .coFoot{flex:none;background:var(--card);border-top:1px solid var(--line);padding:10px 12px max(28px, calc(12px + env(safe-area-inset-bottom)))}
+#chatOv.kb .coFoot{padding-bottom:10px}
+#chatOv .chatIn{margin-top:0}
+#chatOv .chatIn textarea{border-radius:22px}
+#chatOv .chatIn button{border-radius:22px!important}
+#chatOv .chatPushBtn{margin:0 0 8px}
 </style>
 </head>
 <body>
@@ -1247,18 +1265,44 @@ function renderChat() {
   if (near || !box.dataset.done) { box.scrollTop = box.scrollHeight; box.dataset.done = "1"; }
   if (!chat.open && $("chatEnd")) $("chatEnd").classList.remove("hidden");
 }
+// El chat ocupa toda la pantalla, como WhatsApp: arriba quién es, al medio los mensajes y abajo la caja.
+// Con el teclado abierto se achica al espacio visible (no se va hacia arriba).
+function chatFit() {
+  const ov = $("chatOv"); if (!ov) return;
+  const vv = window.visualViewport, list = $("chatList");
+  const atB = list && list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+  const kb = vv && vv.height < window.innerHeight - 80;
+  ov.classList.toggle("kb", !!kb);
+  if (kb) { ov.style.height = vv.height + "px"; ov.style.top = vv.offsetTop + "px"; ov.style.bottom = "auto"; }
+  else { ov.style.height = ""; ov.style.top = ""; ov.style.bottom = ""; }
+  if (list && atB) list.scrollTop = list.scrollHeight;
+}
+if (window.visualViewport) { visualViewport.addEventListener("resize", chatFit); visualViewport.addEventListener("scroll", chatFit); }
+function closeChat() {
+  const ov = $("chatOv"); if (ov) ov.remove();
+  document.documentElement.classList.remove("chatOpen");
+  clearInterval(chatTimer);
+}
 async function openChat() {
-  openModal(`<p style="font-size:18px;margin-top:4px"><b class="ttl"><svg class="ic tic" aria-hidden="true"><use href="#i-chat"/></svg>Conversación con Comitag</b></p>
-    <p class="muted" style="font-size:13px">Te respondemos aquí apenas podamos.</p>
+  closeChat(); try { closeModal(); } catch {}
+  const ov = document.createElement("div"); ov.id = "chatOv"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Conversación con Comitag");
+  ov.innerHTML = `<div class="coHead"><button class="coBack" id="chatX" aria-label="Volver">‹</button>
+      <span class="coAv"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span>
+      <span class="coWho"><b>Comitag</b><small>Te respondemos aquí apenas podamos</small></span></div>
     <div class="chatWrap" id="chatList"></div>
-    <p class="muted hidden" id="chatEnd" style="font-size:13px;margin-top:8px">✅ Marcamos tu duda como resuelta. Si necesitas algo más, escribe de nuevo desde Contacto y ayuda.</p>
-    <div class="chatIn"><textarea id="chatTx" maxlength="600" rows="1" placeholder="Escribe tu mensaje…"></textarea><button class="primary" id="chatSend">Enviar</button></div>
-    <p id="chatErr" class="muted warn" style="margin-top:6px"></p>
-    <div id="chatPushBox"></div>
-    <button class="link" style="display:block;margin:6px auto 0" onclick="closeModal()">Cerrar</button>`, () => clearInterval(chatTimer));
-  renderChat(); chatPushUI();
+    <div class="coFoot">
+      <p class="muted hidden" id="chatEnd" style="font-size:13px;margin:0 0 8px">✅ Marcamos tu duda como resuelta. Si necesitas algo más, escríbenos de nuevo.</p>
+      <div id="chatPushBox"></div>
+      <div class="chatIn"><textarea id="chatTx" maxlength="600" rows="1" placeholder="Escribe tu mensaje…"></textarea><button class="primary" id="chatSend">Enviar</button></div>
+      <p id="chatErr" class="muted warn" style="margin:4px 0 0"></p>
+    </div>`;
+  document.body.appendChild(ov);
+  document.documentElement.classList.add("chatOpen");
+  $("chatX").onclick = closeChat;
+  renderChat(); chatPushUI(); chatFit();
   const tx = $("chatTx");
   tx.addEventListener("input", () => { tx.style.height = "auto"; tx.style.height = Math.min(120, tx.scrollHeight) + "px"; });
+  tx.addEventListener("focus", () => setTimeout(chatFit, 60)); tx.addEventListener("blur", () => setTimeout(chatFit, 60));
   $("chatSend").onclick = async () => {
     const t = tx.value.trim(); if (!t) { tx.focus(); return; }
     $("chatSend").disabled = true; $("chatErr").textContent = "";
