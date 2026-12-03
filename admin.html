@@ -957,7 +957,7 @@ html.chatFull .card.chatBox .thread{-webkit-mask-image:linear-gradient(to bottom
       <p style="text-align:center;margin:0"><button class="link hidden" id="pinBtn"></button></p>
       <p id="pinMsg" class="msg hidden" style="text-align:center"></p>
       <p style="text-align:center;margin-top:6px"><button class="link" id="logout">Salir de este teléfono</button></p>
-      <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Versión del panel: 2 dic · 23:25</p>
+      <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Versión del panel: 2 dic · 23:30</p>
     </div>
     </section>
 
@@ -2700,6 +2700,17 @@ $("hrSave").onclick = async () => {
     auto_reply: $("arIn").value.trim(), auto_reply_off: $("arOff").value.trim() }, $("hrSave"), "hrMsg", "✅ Guardado. Se usa desde el próximo chat nuevo.")) hrUI();
 };
 
+// Las apps nuevas ofrecen activar sus avisos (el panel antiguo deja de recibirlos cuando lo haces)
+async function askAppPush() {
+  if (!["ventas", "soporte", "sistema"].includes(APP) || ownEp()) return;
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
+  if (Notification.permission === "denied") return;
+  try { if (sessionStorage.getItem("comitag_askpush")) return; sessionStorage.setItem("comitag_askpush", "1"); } catch {}
+  const t = toast(`<span>🔔 ¿Quieres los avisos de ${MINE.name} en esta app?</span><button id="apOn">Activar</button><button id="apNo">Ahora no</button>`, 30000);
+  t.querySelector("#apNo").onclick = () => t.classList.add("hidden");
+  t.querySelector("#apOn").onclick = async () => { t.classList.add("hidden"); showTab("avisos"); $("ownOn").click(); };
+}
+
 // ---------- Avisos al dueño en este teléfono ----------
 const VAPID = "BCFMLLdbNHMbvwnAqw_1p5K5GFEh2DrJbSxsN0CbNYHA_4Au_MFU4qem_UZ4tgp1k3eAIZrI9jDYg_N7ATMRoD4";
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -2739,7 +2750,7 @@ $("ownOn").onclick = async () => {
     const r = await api({ action: "owner_push_save", sub: sub.toJSON(), app: APP });
     if (r.status !== 200) { say("ownMsg", `<span class="err">${failTxt(r, "No se pudo guardar. ¿Se corrió panel_extras.sql?")}</span>`); return ownUI(); }
     try { localStorage.setItem(OWNKEY, sub.endpoint); } catch {}
-    say("ownMsg", "✅ Listo. " + (OWN_DESC[APP] || ""));
+    say("ownMsg", "✅ Listo. " + (OWN_DESC[APP] || "") + (APP !== "admin" ? " La app antigua (Comitag Admin) ya no recibe avisos." : ""));
   } catch (e) { say("ownMsg", '<span class="err">No se pudo activar en este teléfono.</span>'); }
   ownUI();
 };
@@ -3146,6 +3157,7 @@ function openPanel() {
     if (t !== "home" && t !== HOME) showTab(t);
     try { handleAppHash(); } catch {}
     try { chatLayout(); } catch {}
+    setTimeout(askAppPush, 1500);
   });
 }
 if (session || key) openPanel();
