@@ -623,7 +623,8 @@ html.chatFull .card.chatBox .thread{-webkit-mask-image:linear-gradient(to bottom
       <div class="card" id="newBox">
         <div class="row"><h2 style="margin:0">Dispositivos sin entregar</h2><span class="tag" id="nFree">–</span></div>
         <p class="muted" style="margin-top:4px">Graba cada link en un dispositivo con NFC Tools (Escribir → Agregar registro → URL). El QR sirve de respaldo.</p>
-        <div class="actions"><button class="small" id="copyAll">Copiar todos los links</button><button class="small" id="printQr">Imprimir QR</button><button class="small" id="printWel">🏷️ Etiquetas de bienvenida</button></div>
+        <div class="actions"><button class="small" id="copyAll">Copiar todos los links</button><button class="small" id="printQr">Imprimir QR</button><button class="small" id="printWel">🏷️ Etiquetas de bienvenida</button><button class="small" id="delFree" style="color:var(--bad)">🗑️ Eliminar todos</button></div>
+        <p class="msg" id="delFreeMsg"></p>
         <div id="freeList" class="links" style="margin-top:10px"></div>
       </div>
       <div class="card">
@@ -964,7 +965,7 @@ html.chatFull .card.chatBox .thread{-webkit-mask-image:linear-gradient(to bottom
         <p id="pmMsg" class="msg"></p>
       </div>
       <p style="text-align:center;margin-top:6px"><button class="link" id="logout">Salir de este teléfono</button></p>
-      <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Versión del panel: 3 dic · 21:55</p>
+      <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Versión del panel: 3 dic · 22:20</p>
     </div>
     </section>
 
@@ -2513,7 +2514,7 @@ async function plateAction(a, p, btn) {
 function freePlates() { return plates.filter(p => !p.pet_name && !p.disabled); }
 function renderFree() {
   const f = freePlates();
-  $("nFree").textContent = f.length;
+  $("nFree").textContent = f.length; $("delFree").disabled = !f.length;
   $("freeList").innerHTML = f.length ? f.map(p => `<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="row"><span>${esc(nfcLink(p.code))}</span><button class="small" data-c="${esc(p.code)}">Copiar</button></div>
       <div style="display:flex;gap:16px;flex-wrap:wrap"><button class="link" data-pq="${esc(p.code)}" style="font-size:13.5px;padding:4px 0 0">🖨️ Imprimir QR</button><button class="link" data-pw="${esc(p.code)}" style="font-size:13.5px;padding:4px 0 0">🏷️ Imprimir etiqueta</button></div></div>`).join("")
     : '<p class="muted">No hay dispositivos sin entregar. Crea nuevos arriba.</p>';
@@ -2562,6 +2563,24 @@ async function printQrCodes(codes) {
 }
 $("printQr").onclick = () => printQrCodes(freePlates().map(p => p.code));
 $("printWel").onclick = () => printWelcome(freePlates().map(p => p.code));
+// Borra todos los dispositivos sin entregar (los de las familias no se tocan)
+$("delFree").onclick = async () => {
+  const codes = freePlates().map(p => p.code); if (!codes.length) return;
+  const ok = await ask(`¿Eliminar ${plural(codes.length, "dispositivo sin entregar", "dispositivos sin entregar")}?`,
+    "Se borran solo los que no tienen familia. Si alguno ya está grabado en un colgante, ese colgante dejará de funcionar. Los dispositivos de las familias no se tocan. Esto no se puede deshacer.",
+    "Eliminar", "ELIMINAR");
+  if (!ok) return;
+  $("delFree").disabled = true; $("delFreeMsg").textContent = "Eliminando…";
+  let n = 0, fail = false;
+  for (let i = 0; i < codes.length; i += 200) {
+    let r; try { r = await api({ action: "delete_plates", codes: codes.slice(i, i + 200) }); } catch { r = { status: 0 }; }
+    if (r.status !== 200) { fail = true; break; }
+    n += r.data.deleted || 0;
+  }
+  $("delFree").disabled = false;
+  await loadPlates(true);
+  $("delFreeMsg").innerHTML = fail ? '<span class="err">No se pudieron eliminar todos. Intenta de nuevo.</span>' : `🗑️ ${plural(n, "dispositivo eliminado", "dispositivos eliminados")}.`;
+};
 
 // ---------- Números ----------
 function barChart(el, days, vals, unit, lab) {
