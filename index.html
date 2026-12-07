@@ -4523,6 +4523,14 @@ const itHero = (it, photo, cls = "") => `<div class="itHero ${cls}" style="--ic:
 const itWhen = t => { try { return new Date(t).toLocaleString(LOC, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }); } catch { return ""; } };
 
 let itemPub = null, itemScanId = null, itemOwn = null, setupKeepPin = false;
+// Al cambiar de pantalla, siempre desde arriba (también al recargar; iPhone a veces no obedece a la primera)
+try { history.scrollRestoration = "manual"; } catch {}
+function toTop() {
+  try { document.activeElement && document.activeElement.blur(); } catch {}
+  const go = () => { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; };
+  go(); requestAnimationFrame(go); setTimeout(go, 80); setTimeout(go, 350);
+}
+function reloadTop() { toTop(); setTimeout(() => location.reload(), 30); }
 function itemBox() { const b = $("itemBox"); b.classList.remove("hidden"); $("petView").style.display = "none"; return b; }
 function itemHideAll() { ["found", "gate", "setup", "modeChoose"].forEach(id => $(id) && $(id).classList.add("hidden")); }
 
@@ -4745,7 +4753,7 @@ async function itSetState(st) {
   if (r.error || r.data !== "ok") { showNote(r.error && netErr(r.error) ? "No hay internet." : "No se pudo. Intenta de nuevo."); return; }
   const now = new Date().toISOString();
   itemOwn = st === "lost" ? { ...itemOwn, state: "lost", lost_at: now } : { ...itemOwn, state: "ok", recovered_at: now };
-  renderItemOwner(); window.scrollTo(0, 0);
+  renderItemOwner(); toTop();
   showNote(st === "lost" ? "Modo perdida activado. Ojalá aparezca pronto." : "¡Qué bueno! Modo perdida desactivado.");
 }
 function itAskToPet() {
@@ -4755,13 +4763,13 @@ function itAskToPet() {
   $("itTP").onclick = async () => {
     $("itTP").disabled = true;
     let r; try { r = await rpcP("item_to_pet", { p_code: code }); } catch (e) { r = { error: e }; }
-    if (r.data === "restored") { location.reload(); return; }       // ya tenía una mascota guardada: vuelve tal cual
+    if (r.data === "restored") { reloadTop(); return; }       // ya tenía una mascota guardada: vuelve tal cual
     if (r.error || r.data !== "ok") { $("itTP").disabled = false; showNote("No se pudo. Intenta de nuevo."); return; }
     closeModal();
     plate.mode = "pet"; plate.pet_name = null; plate.photo = null; itemOwn = null;
     hasPin = true; setupKeepPin = true;
     $("itemBox").classList.add("hidden"); $("petView").style.display = "";
-    showSetup(); window.scrollTo(0, 0);
+    showSetup(); toTop();
   };
 }
 // Desde el menú de la mascota: usar el colgante para cosas (los datos de la mascota quedan guardados)
@@ -4781,12 +4789,12 @@ function openUseForItems() {
   $("ufiOk").onclick = async () => {
     $("ufiOk").disabled = true;
     let r; try { r = await rpcP("pet_to_item", { p_code: code }); } catch (e) { r = { error: e }; }
-    if (r.data === "restored") { location.reload(); return; }
+    if (r.data === "restored") { reloadTop(); return; }
     if (r.data === "setup") {
       // Primera vez para cosas: se llenan los datos del objeto
       closeModal(); ready = false;
       ["app", "photoBox", "nameBox", "petEditBtn", "pets", "found"].forEach(id => $(id) && $(id).classList.add("hidden"));
-      renderItemForm("frompet"); window.scrollTo(0, 0);
+      renderItemForm("frompet"); toTop();
       return;
     }
     if (!$("ufiOk")) return;
@@ -4820,10 +4828,10 @@ async function chooseMode(m) {
   if (m === "item" && getPin()) {
     // ¿Ya tenía datos de cosas guardados? Se vuelve a ellos tal cual
     let r; try { r = await rpcP("item_back", { p_code: code }); } catch (e) { r = { error: e }; }
-    if (r.data === "ok") { location.reload(); return; }
+    if (r.data === "ok") { reloadTop(); return; }
   }
   $("modeChoose").classList.add("hidden");
-  if (m === "pet") { $("setBackT").textContent = "Volver"; $("setup").classList.remove("hidden"); $("pet").textContent = "¡Bienvenido a Comitag!"; window.scrollTo(0, 0); return; }
+  if (m === "pet") { $("setBackT").textContent = "Volver"; $("setup").classList.remove("hidden"); $("pet").textContent = "¡Bienvenido a Comitag!"; toTop(); return; }
   renderItemForm("setup");
 }
 // Botón «Volver» de la configuración de la mascota
@@ -4833,12 +4841,12 @@ async function setupBack() {
     $("setBack").disabled = true;
     let r; try { r = await rpcP("item_back", { p_code: code }); } catch (e) { r = { error: e }; }
     $("setBack").disabled = false;
-    if (r.data === "ok") { location.reload(); return; }
+    if (r.data === "ok") { reloadTop(); return; }
   }
   $("setup").classList.add("hidden");
   $("pet").textContent = "";
   $("modeChoose").classList.remove("hidden");
-  window.scrollTo(0, 0);
+  toTop();
 }
 
 // ---------- Formulario (configurar o editar) ----------
@@ -4937,10 +4945,10 @@ function renderItemForm(mode) {
     });
   };
   $("itBackB").onclick = () => {
-    if (fromPet) { location.reload(); return; }
+    if (fromPet) { reloadTop(); return; }
     if (setup) { $("itemBox").classList.add("hidden"); $("petView").style.display = ""; showSetup(); }
     else renderItemOwner();
-    window.scrollTo(0, 0);
+    toTop();
   };
   $("itSave").onclick = async () => {
     const err = m => { $("itErr").textContent = m; };
@@ -4982,7 +4990,7 @@ function renderItemForm(mode) {
     // Se vuelve a leer todo desde el servidor (así se ve lo que de verdad quedó guardado)
     let g; try { g = await rpcP("item_get", { p_code: code }); } catch (e) { g = { error: e }; }
     itemOwn = !g.error && g.data && !g.data.error ? g.data : { ...item, photo: st.photo, state: "ok" };
-    renderItemOwner(); window.scrollTo(0, 0);
+    renderItemOwner(); toTop();
     showNote(setup ? "✓ ¡Listo! Tu colgante ya protege tus cosas." : "✓ Cambios guardados.");
   };
 }
