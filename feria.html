@@ -19,28 +19,29 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .live.off i{background:#666;animation:none}
 @keyframes live{70%{box-shadow:0 0 0 12px rgba(255,69,69,0)}100%{box-shadow:0 0 0 0 rgba(255,69,69,0)}}
 main{flex:1;min-height:0;display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(14px,2vw,28px)}
-.hero{background:radial-gradient(120% 120% at 20% 10%,#1f3fa8 0%,#0d2a8a 38%,#0a1b55 100%);border-radius:32px;padding:clamp(20px,3vw,48px);display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.hero{text-align:center;align-items:center;background:radial-gradient(120% 120% at 20% 10%,#1f3fa8 0%,#0d2a8a 38%,#0a1b55 100%);border-radius:32px;padding:clamp(20px,3vw,48px);display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
 .hero h1{margin:0;font-size:clamp(20px,2.4vw,36px);font-weight:700;opacity:.92}
 .big{font-size:clamp(110px,17vw,300px);font-weight:900;line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:6px 0 4px;transition:transform .5s cubic-bezier(.34,1.6,.55,1)}
 .big.pop{transform:scale(1.12)}
-.hero p{margin:0;font-size:clamp(16px,1.6vw,24px);opacity:.85}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.4vw,18px);margin-top:clamp(18px,3vh,36px)}
+.hero p{margin:0 auto;max-width:30ch;font-size:clamp(16px,1.6vw,24px);opacity:.85}
+.tiles{width:100%;text-align:left;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.4vw,18px);margin-top:clamp(18px,3vh,36px)}
 .tile{background:rgba(255,255,255,.1);border-radius:22px;padding:clamp(12px,1.4vw,20px)}
 .tile b{display:block;font-size:clamp(34px,4.4vw,70px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
 .tile span{display:flex;align-items:center;gap:8px;font-size:clamp(13px,1.2vw,18px);opacity:.88;margin-top:6px}
 .tile svg{width:1.2em;height:1.2em;flex:none}
 .side{display:flex;flex-direction:column;gap:clamp(14px,2vw,28px);min-height:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(16px,2vw,28px);min-height:0}
-.card h2{margin:0 0 14px;font-size:clamp(16px,1.5vw,22px);color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.kinds{display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0 0 clamp(8px,1.6vh,14px);font-size:clamp(16px,1.5vw,22px);color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.kinds{display:flex;flex-direction:column;gap:clamp(4px,1.2vh,12px)}
 .kr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;font-size:clamp(15px,1.4vw,21px);font-weight:600}
 .kr svg{width:1.5em;height:1.5em;color:var(--blue)}
-.kr .bar{grid-column:1/-1;height:8px;border-radius:9px;background:#2a2a2a;overflow:hidden;margin-top:-4px}
+.kr .bar{grid-column:1/-1;height:6px;border-radius:9px;background:#2a2a2a;overflow:hidden;margin-top:-4px}
 .kr .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#7aa2ff);border-radius:9px;transition:width .8s ease}
 .kr b{font-variant-numeric:tabular-nums}
-.feed{flex:1;display:flex;flex-direction:column}
+.feed{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.side>.card:first-child{flex:none}
 .fl{display:flex;flex-direction:column;gap:10px;overflow:hidden}
-.fi{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:18px;background:#242424;font-size:clamp(15px,1.35vw,20px)}
+.fi{flex:none;display:flex;align-items:center;gap:14px;padding:clamp(6px,1vh,10px) 12px;border-radius:18px;background:#242424;font-size:clamp(15px,1.35vw,20px)}
 .fi.new{animation:fin .7s cubic-bezier(.34,1.5,.55,1)}
 @keyframes fin{from{opacity:0;transform:translateY(-14px) scale(.96)}}
 .fi .ic{width:2.2em;height:2.2em;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(47,107,255,.16);color:#7aa2ff;flex:none}
@@ -48,11 +49,20 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:1.35fr 1fr;gap:clamp
 .fi .ic svg{width:1.3em;height:1.3em}
 .fi b{flex:1;font-weight:700}
 .fi small{color:var(--muted);font-variant-numeric:tabular-nums}
-.empty{color:var(--muted);font-size:clamp(15px,1.3vw,19px)}
+.empty{color:var(--muted);font-size:clamp(15px,1.3vw,19px);margin:0}
+.kr.zero{opacity:.45}
+.wait{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px!important;align-items:center;justify-content:center;gap:18px;text-align:center;color:var(--muted);font-size:clamp(15px,1.35vw,20px)}
+.wait .st{flex:none;position:relative;width:clamp(64px,9vh,130px);height:clamp(64px,9vh,130px);display:flex;align-items:center;justify-content:center}
+.wait .st i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(47,107,255,.5);animation:ring 2.4s ease-out infinite}
+.wait .st i:nth-child(2){animation-delay:1.2s}
+@keyframes ring{from{transform:scale(.45);opacity:1}to{transform:scale(1.15);opacity:0}}
+.wait .st svg{width:46%;height:46%;color:#7aa2ff;position:relative}
+.wait b{display:block;color:var(--text);font-size:1.15em;margin-bottom:4px}
+.feed .fl{flex:1}
 footer{display:flex;align-items:center;justify-content:center;gap:14px;font-size:clamp(16px,1.6vw,24px);font-weight:600;color:var(--text);opacity:.92}
 footer svg{width:1.6em;height:1.6em;color:var(--green)}
-.toast{position:fixed;left:50%;top:28px;transform:translate(-50%,-160%);background:var(--green);color:#fff;font-weight:800;font-size:clamp(18px,2vw,30px);padding:16px 28px;border-radius:99px;box-shadow:0 12px 40px rgba(0,0,0,.45);transition:transform .55s cubic-bezier(.34,1.5,.55,1);z-index:9;display:flex;align-items:center;gap:12px;white-space:nowrap}
-.toast.on{transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;top:28px;transform:translate(-50%,calc(-100% - 60px));visibility:hidden;background:var(--green);color:#fff;font-weight:800;font-size:clamp(18px,2vw,30px);padding:16px 28px;border-radius:99px;box-shadow:0 12px 40px rgba(0,0,0,.45);transition:transform .55s cubic-bezier(.34,1.5,.55,1);z-index:9;display:flex;align-items:center;gap:12px;white-space:nowrap}
+.toast.on{transform:translate(-50%,0);visibility:visible}
 .toast svg{width:1.3em;height:1.3em}
 .spark{position:fixed;width:10px;height:10px;border-radius:3px;pointer-events:none;z-index:8;animation:fall 1.6s cubic-bezier(.2,.7,.4,1) forwards}
 @keyframes fall{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
@@ -77,8 +87,8 @@ footer svg{width:1.6em;height:1.6em;color:var(--green)}
     </div>
   </section>
   <section class="side">
-    <div class="card"><h2>Qué están protegiendo</h2><div class="kinds" id="kinds"><p class="empty">Todavía nada. ¡Sé el primero!</p></div></div>
-    <div class="card feed"><h2>Recién activados</h2><div class="fl" id="feed"><p class="empty">Aquí aparecerá cada colgante nuevo.</p></div></div>
+    <div class="card"><h2>Qué están protegiendo</h2><div class="kinds" id="kinds"></div></div>
+    <div class="card feed"><h2>Recién activados</h2><div class="fl" id="feed"></div></div>
   </section>
 </main>
 <footer><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M3 9a6 6 0 0 0 0 6M21 9a6 6 0 0 1 0 6"/></svg>Acerca tu teléfono a tu colgante para activarlo</footer>
@@ -145,6 +155,7 @@ function toast(html) {
 }
 
 let prev = null, seen = new Set();
+const WAIT = `<div class="wait"><div class="st"><i></i><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg></div><div><b>Esperando el primer colgante…</b>Acerca tu teléfono y aparecerá aquí al instante.</div></div>`;
 async function tick() {
   let d;
   try {
@@ -167,17 +178,19 @@ async function tick() {
   // Qué están protegiendo
   const kinds = Object.entries(d.kinds || {});
   if (d.pets) kinds.push(["Mascotas", d.pets, "mascota"]);
+  // Sin datos todavía: se muestran los más comunes en 0 (así la pantalla no queda vacía)
+  for (const [k, ic] of [["Mochila", "mochila"], ["Llaves", "llaves"], ["Estuche", "estuche"], ["Mascotas", "mascota"]])
+    if (kinds.length < 4 && !kinds.some(x => x[0] === k)) kinds.push([k, 0, ic]);
   kinds.sort((a, b) => b[1] - a[1]);
   const max = Math.max(1, ...kinds.map(k => k[1]));
   const iconOf = k => k[2] || ((d.last || []).find(x => x.kind === k[0]) || {}).icon || ({ Mochila: "mochila", Llaves: "llaves", Cuaderno: "notebook", Bicicleta: "bici", Estuche: "estuche", Billetera: "billetera", Maleta: "maleta" })[k[0]] || "otro";
-  $("kinds").innerHTML = kinds.length ? kinds.slice(0, 6).map(k => `<div class="kr">${svg(iconOf(k))}<span>${esc(k[0])}</span><b>${k[1]}</b><div class="bar"><i style="width:${(k[1] / max * 100).toFixed(0)}%"></i></div></div>`).join("")
-    : `<p class="empty">Todavía nada. ¡Sé el primero!</p>`;
+  $("kinds").innerHTML = kinds.length ? kinds.slice(0, 6).map(k => `<div class="kr${k[1] ? "" : " zero"}">${svg(iconOf(k))}<span>${esc(k[0])}</span><b>${k[1]}</b><div class="bar"><i style="width:${(k[1] / max * 100).toFixed(0)}%"></i></div></div>`).join("") : "";
   // Recién activados
   const last = d.last || [];
   $("feed").innerHTML = last.length ? last.slice(0, 6).map(x => {
     const id = x.t + x.kind, fresh = prev && seen.size && !seen.has(id);
     return `<div class="fi${fresh ? " new" : ""}"><span class="ic${x.icon === "mascota" ? " pet" : ""}">${svg(x.icon)}</span><b>${esc(x.kind)}</b><small>${ago(x.t)}</small></div>`;
-  }).join("") : `<p class="empty">Aquí aparecerá cada colgante nuevo.</p>`;
+  }).join("") : WAIT;
   last.forEach(x => seen.add(x.t + x.kind));
 }
 tick();
