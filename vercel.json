@@ -48,6 +48,10 @@
     {
       "source": "/sistema",
       "destination": "/sistema.html"
+    },
+    {
+      "source": "/feria",
+      "destination": "/feria.html"
     }
   ],
   "headers": [
@@ -161,6 +165,15 @@
     },
     {
       "source": "/sistema.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/feria",
       "headers": [
         {
           "key": "Cache-Control",
