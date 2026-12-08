@@ -2053,7 +2053,8 @@ function tourSteps() {
     { el: card("sched"), t: "Horarios y avisos", d: "Pon sus horarios de comida y toca «Avisarme si se olvida»: te llega un aviso si a alguien se le olvida." },
     { el: $("menuBtn"), pad: 6, t: "Más opciones", d: "En el menú ☰ puedes invitar a tu familia con un QR, registrar solo con acercar el teléfono, configurar avisos por WhatsApp, cambiar el PIN y más." },
     { el: $("notifBtn"), pad: 6, t: "Notificaciones", d: "En la campana ves los avisos del día: si alguien olvidó una comida o hay novedades de Comitag. Se borran solas a las 00:00." },
-    { t: "¡Listo!", d: "La próxima vez, acerca el teléfono al dispositivo Comitag y se abre esta página. Puedes ver este tutorial de nuevo en el menú ☰.", last: true },
+    { t: "¡Listo!", d: "La próxima vez, acerca el teléfono al dispositivo Comitag y se abre esta página. Puedes ver este tutorial de nuevo en el menú ☰." },
+    { t: "Ver video tutorial", d: "Rulo te lo cuenta en 2 minutos.", video: () => openVideo() },
   ].filter(x => !("el" in x) || (x.el && x.el.offsetParent));
 }
 function startTour(force) {
