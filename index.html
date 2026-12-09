@@ -885,6 +885,26 @@ button.itHero{padding:0!important;border:none!important;cursor:pointer}
 .itConsent input{width:22px;height:22px;flex:none;margin:0}
 .itPrevWrap{pointer-events:none;transform:scale(.94);transform-origin:top center}
 .itPrevBar{text-align:center;font-size:12.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+/* ---- Asistente Rulo (respuestas predeterminadas) ---- */
+#rbFab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;width:58px;height:58px;border-radius:50%;padding:0;border:2px solid var(--card);background:#f3e6cf;box-shadow:0 6px 18px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;overflow:visible}
+#rbFab img{width:54px;height:54px;border-radius:50%;object-fit:cover}
+#rbFab span{position:absolute;right:50px;bottom:40px;background:var(--card);color:var(--text);font-size:12px;font-weight:600;padding:5px 9px;border-radius:12px;box-shadow:0 3px 10px rgba(0,0,0,.15);white-space:nowrap;pointer-events:none}
+#rbFab.hidden{display:none}
+.rbHead{display:flex;align-items:center;gap:10px}
+.rbHead img{width:44px;height:44px;border-radius:50%;background:#f3e6cf;object-fit:cover;flex:none}
+.rbLog{height:48dvh;max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin:12px 0 8px;padding:2px}
+.rbMsg{max-width:88%;padding:10px 12px;border-radius:16px;font-size:14.5px;line-height:1.42;white-space:pre-line}
+.rbBot{align-self:flex-start;background:var(--soft,#f1efeb);border-bottom-left-radius:5px}
+.rbMe{align-self:flex-end;background:var(--accent,#33312e);color:#fff;border-bottom-right-radius:5px}
+.rbActs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rbActs button{width:auto;padding:7px 12px;font-size:13px;border-radius:999px}
+.rbChips{display:flex;flex-wrap:nowrap;gap:6px;margin:2px -4px 10px;padding:2px 4px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.rbChips::-webkit-scrollbar{display:none}
+.rbChips button{flex:none;white-space:nowrap;width:auto;padding:7px 11px;font-size:13px;border-radius:999px;background:var(--card);border:1px solid var(--border)}
+.rbIn{display:flex;gap:8px}
+.rbIn input{flex:1;min-width:0;font:inherit;padding:11px 12px;border-radius:12px;border:1px solid var(--border)}
+.rbIn button{width:auto;padding:0 14px}
+.rbFb{display:flex;gap:6px;margin-top:6px;font-size:12px;color:var(--muted,#857f76);align-items:center}
+.rbFb button{width:auto;padding:3px 9px;font-size:13px;border-radius:999px;background:none;border:1px solid var(--border)}
 </style>
 </head>
 <body>
@@ -4840,6 +4860,216 @@ function itAnonMsg() {
 }
 
 // ---------- El dueño ----------
+
+// ================= Asistente Rulo: respuestas predeterminadas (sin IA) =================
+const RB_FACE = "/rulo_face.png";
+const RB = [
+ // ---- Mascota ----
+ { c: "pet", k: ["registrar comida","registro comida","dar comida","di comida","marcar comida","anotar","como registro","como se usa","como funciona","register","log meal","log food","feed"],
+   q: ["¿Cómo registro la comida?", "How do I log a meal?"],
+   a: ["Cuando le des comida, toca «Ya le di comida». Si cambias el agua, toca «Cambié el agua». Toda la familia lo ve al instante. 🐾", "When you feed them, tap «I fed them». If you change the water, tap «I changed the water». The whole family sees it instantly. 🐾"] },
+ { c: "pet", k: ["acercar","al acercar","tap","nfc registrar","registrar solo","automatico","sin tocar"],
+   q: ["Registrar solo con acercar el celular", "Log just by tapping the phone"],
+   a: ["Abre ☰ → «Registrar al acercar» y elige qué registrar. Desde ahí, con solo acercar tu celular al colgante queda anotado. Se activa en cada teléfono por separado.", "Open ☰ → «Log on tap» and choose what to log. From then on, just holding your phone to the tag logs it. Each phone turns it on separately."],
+   act: [["Registrar al acercar", "Log on tap", () => openAuto()]] },
+ { c: "pet", k: ["invitar","familia","agregar persona","compartir","otra persona","mi pareja","mis hijos","invite","family","share"],
+   q: ["¿Cómo invito a mi familia?", "How do I invite my family?"],
+   a: ["Abre ☰ → «Invitar a la familia». Que escaneen el QR con la cámara o compárteles el link. La primera vez les pedirá el PIN familiar: dáselo solo a tu familia.", "Open ☰ → «Invite the family». They scan the QR code or you share the link. The first time they'll need the family PIN: share it only with your family."],
+   act: [["Invitar ahora", "Invite now", () => openInvite()]] },
+ { c: "pet", k: ["olvide el pin","olvide pin","olvide","pin","no me acuerdo","recuperar pin","perdi el pin","forgot","recover pin"],
+   q: ["Olvidé el PIN", "I forgot the PIN"],
+   a: ["Tranquilo 🐶. Cuando te pida el PIN toca «¿Olvidaste el PIN?» y te llega un enlace al correo de recuperación. Si no hay correo, alguien de la familia lo puede ver en su teléfono: ☰ → «Ver o cambiar PIN».", "No worries 🐶. When asked for the PIN, tap «Forgot the PIN?» and a link arrives at the recovery email. If there's no email, someone in the family can see it on their phone: ☰ → «View or change PIN»."] },
+ { c: "pet", k: ["cambiar pin","nuevo pin","cambiar el pin","pin familiar","change pin"],
+   q: ["¿Cómo cambio el PIN?", "How do I change the PIN?"],
+   a: ["Abre ☰ → «PIN familiar». Después avísale a tu familia, porque los demás teléfonos tendrán que escribir el nuevo.", "Open ☰ → «Family PIN». Then tell your family, because the other phones will have to enter the new one."],
+   act: [["Cambiar PIN", "Change PIN", () => openPinSettings()]] },
+ { c: "pet", k: ["correo","mail","email","recuperacion"],
+   q: ["Correo de recuperación", "Recovery email"],
+   a: ["Con el correo de recuperación, si alguien olvida el PIN, te llega un enlace para crear uno nuevo. Lo configuras en ☰ → «Correo de recuperación».", "With a recovery email, if someone forgets the PIN you get a link to create a new one. Set it up in ☰ → «Recovery email»."],
+   act: [["Configurar correo", "Set up email", () => openRecoveryMail()]] },
+ { c: "pet", k: ["notificacion","notificaciones","aviso","avisos","no me llega","no llegan","alerta","push","notification","alert"],
+   q: ["No me llegan los avisos", "I'm not getting alerts"],
+   a: ["Para recibir avisos:\n1. Agrega Comitag a la pantalla de inicio (iPhone: Compartir → «Agregar a inicio»; Android: menú ⋮ → «Instalar app»).\n2. Ábrelo desde ese ícono.\n3. Toca ☰ → «Activar notificaciones» y acepta el permiso.", "To get alerts:\n1. Add Comitag to your Home Screen (iPhone: Share → «Add to Home Screen»; Android: ⋮ menu → «Install app»).\n2. Open it from that icon.\n3. Tap ☰ → «Turn on notifications» and allow it."],
+   act: [["Activar notificaciones", "Turn on notifications", () => openNotifGuide()]] },
+ { c: "pet", k: ["horario","horarios","hora","se olvida","olvido","avisarme si","cuando come","schedule","time","forgot to feed"],
+   q: ["Horarios y aviso si se olvida", "Times and forgotten-meal alert"],
+   a: ["Toca «Editar» junto a los horarios para poner a qué hora come. Después activa «Avisarme si se olvida»: si pasan 15 minutos de la hora y nadie le dio comida, te llega un aviso.", "Tap «Edit» next to the times to set when they eat. Then turn on «Notify me if it's forgotten»: if 15 minutes pass and nobody fed them, you get an alert."] },
+ { c: "pet", k: ["dos veces","doble","repetir","otra vez","ya comio","sobrepeso","twice","double"],
+   q: ["¿Y si alguien le da comida dos veces?", "What if someone feeds them twice?"],
+   a: ["Si alguien ya le dio comida hace poco, Comitag te avisa antes de registrar otra vez. Así nadie repite la porción. 😉", "If someone fed them recently, Comitag warns you before logging again. That way nobody doubles the portion. 😉"] },
+ { c: "pet", k: ["borrar","error","registre error","marque error","sin querer","equivoque","deshacer","eliminar registro","me equivoque","undo","delete","mistake"],
+   q: ["Registré por error", "I logged by mistake"],
+   a: ["Justo después de registrar aparece «Deshacer». Si ya pasó, abre «Ver historial», toca el registro y elige «Borrar registro».", "Right after logging you'll see «Undo». If it's too late, open «View history», tap the entry and choose «Delete entry»."] },
+ { c: "pet", k: ["historial","quien le dio","a que hora","history","who fed"],
+   q: ["¿Dónde veo quién le dio comida?", "Where do I see who fed them?"],
+   a: ["Arriba ves la última comida y el último cambio de agua, con quién lo hizo. Toca «Ver historial» para ver los últimos 7 días.", "At the top you see the last meal and water change, and who did it. Tap «View history» to see the last 7 days."] },
+ { c: "pet", k: ["perdio","perdida","se perdio","se escapo","extraviado","encuentra","encontro","lost","found"],
+   q: ["Si mi mascota se pierde", "If my pet gets lost"],
+   a: ["Quien la encuentre acerca su celular al colgante y, sin el PIN, ve solo la foto, el nombre y los datos que tú marques como visibles. Los configuras en ☰ → «Datos de la mascota».", "Whoever finds them holds their phone to the tag and, without the PIN, only sees the photo, name and the details you mark as visible. Set them in ☰ → «Pet details»."],
+   act: [["Datos de la mascota", "Pet details", () => openPetInfo()]] },
+ { c: "pet", k: ["whatsapp","wsp","whats"],
+   q: ["Avisos por WhatsApp", "WhatsApp alerts"],
+   a: ["En ☰ → «Avisos por WhatsApp» agregas a quién avisar. Después de registrar, Comitag te ofrece mandarles el aviso.", "In ☰ → «WhatsApp alerts» you add who to notify. After logging, Comitag offers to send them the alert."],
+   act: [["Avisos por WhatsApp", "WhatsApp alerts", () => openWaMenu()]] },
+ { c: "pet", k: ["foto","perfil","mi nombre","quien soy","photo","profile"],
+   q: ["Cambiar mi foto o nombre", "Change my photo or name"],
+   a: ["Toca tu foto arriba en el menú ☰ para cambiar tu nombre, tu foto y quién eres en la familia. Para la foto de la mascota, toca su foto en la pantalla principal.", "Tap your photo at the top of the ☰ menu to change your name, photo and role in the family. For the pet's photo, tap it on the main screen."],
+   act: [["Mi perfil", "My profile", () => openProfile()]] },
+ { c: "pet", k: ["otra mascota","dos mascotas","varias mascotas","segundo perro","gato y perro","another pet","two pets"],
+   q: ["Tengo más de una mascota", "I have more than one pet"],
+   a: ["Cada mascota usa su propio colgante. Para pasar de una a otra, abre ☰ → «Abrir otra mascota» o acerca tu celular a su colgante.", "Each pet uses its own tag. To switch, open ☰ → «Open another pet» or hold your phone to its tag."],
+   act: [["Abrir otra mascota", "Open another pet", () => openAddPet()]] },
+ { c: "pet", k: ["mis cosas","mochila","llaves","objeto","usar para","cosas","items","backpack","keys"],
+   q: ["Usar el colgante para mis cosas", "Use the tag for my things"],
+   a: ["Puedes usar el colgante en tu mochila, llaves o estuche: abre ☰ → «Usar para mis cosas». Los datos de tu mascota quedan guardados por si vuelves.", "You can use the tag on your backpack, keys or case: open ☰ → «Use for my things». Your pet's data stays saved in case you switch back."],
+   act: [["Usar para mis cosas", "Use for my things", () => openUseForItems()]] },
+ { c: "pet", k: ["tutorial","video","aprender","explicar","explicacion","ayuda como","tutorial"],
+   q: ["Ver el tutorial o el video", "Watch the tutorial or video"],
+   a: ["Te lo muestro de nuevo 🐾. Puedes ver el tutorial paso a paso o el video donde te lo cuento en 2 minutos.", "I'll show you again 🐾. You can watch the step-by-step tutorial or the video where I explain it in 2 minutes."],
+   act: [["Ver tutorial", "Watch tutorial", () => startTour(true)], ["Ver video", "Watch video", () => openVideo()]] },
+ { c: "pet", k: ["quitar","sacar del telefono","no quiero","borrar mascota","remove"],
+   q: ["Quitar la mascota de este teléfono", "Remove the pet from this phone"],
+   a: ["En ☰ → «Quitar de este teléfono» deja de aparecer solo en tu celular. La mascota y sus registros siguen igual para el resto de la familia.", "In ☰ → «Remove from this phone» it disappears only from your phone. The pet and its entries stay the same for the rest of the family."] },
+ // ---- Mis cosas ----
+ { c: "item", k: ["que ve","quien lo encuentra","quien la encuentra","encuentra","finder","what do they see"],
+   q: ["¿Qué ve quien lo encuentra?", "What does the finder see?"],
+   a: ["Quien lo encuentre acerca su celular al colgante y, sin descargar nada, ve solo los datos que marcaste como «Visible». Puede avisarte por WhatsApp o correo, compartir dónde lo encontró o dejarte un mensaje anónimo. Toca «Vista previa» para verlo como él.", "The finder holds their phone to the tag and, without downloading anything, only sees the details you marked «Visible». They can contact you by WhatsApp or email, share where they found it or leave an anonymous message. Tap «Preview» to see it as they do."] },
+ { c: "item", k: ["visible","oculto","ocultar","mostrar","datos","privacidad","numero","telefono","privacy","hide","show"],
+   q: ["¿Mi número se ve?", "Is my number shown?"],
+   a: ["No. Tu número de WhatsApp nunca se muestra: solo aparece un botón para escribirte. Cada dato tiene un botón «Visible / Oculto». La dirección de casa te recomendamos dejarla oculta.", "No. Your WhatsApp number is never shown: only a button to message you. Each detail has a «Visible / Hidden» switch. We recommend keeping your home address hidden."] },
+ { c: "item", k: ["perdi","lo perdi","la perdi","perdido","perdida","modo perdida","urgente","recompensa","lost","reward"],
+   q: ["Lo perdí, ¿qué hago?", "I lost it, what do I do?"],
+   a: ["Toca «Lo perdí». Desde ahí, quien lo escanee verá un aviso urgente con tu recompensa destacada. Cuando lo recuperes, toca «Ya lo recuperé».", "Tap «I lost it». From then on, whoever scans it sees an urgent alert with your reward highlighted. When you get it back, tap «I got it back»."],
+   act: [["Marcar como perdido", "Mark as lost", () => itAskLost()]] },
+ { c: "item", k: ["correo","mail","email","aviso","avisos","notificacion","me avisan","alert"],
+   q: ["¿Cómo me entero si lo encuentran?", "How do I know if someone finds it?"],
+   a: ["Si pusiste tu correo, te llega un aviso cada vez que alguien lo escanea, con su mensaje o la ubicación que compartió. También lo ves en el historial.", "If you added your email, you get an alert every time someone scans it, with their message or shared location. You also see it in the history."] },
+ { c: "item", k: ["historial","escaneo","escanearon","ubicacion","mensaje","history","scan"],
+   q: ["Ver quién lo escaneó", "See who scanned it"],
+   a: ["En el historial, más abajo en esta pantalla, ves cada vez que lo escanearon, con los mensajes y las ubicaciones que te compartieron.", "In the history, further down this screen, you see every scan, with the messages and locations shared with you."] },
+ { c: "item", k: ["cambiar pin","pin","olvide","contraseña","change pin"],
+   q: ["Cambiar mi PIN", "Change my PIN"],
+   a: ["Toca «Cambiar PIN» abajo en esta pantalla. Con el PIN entras a editar tus datos.", "Tap «Change PIN» at the bottom of this screen. The PIN lets you edit your details."],
+   act: [["Cambiar PIN", "Change PIN", () => itChangePin()]] },
+ { c: "item", k: ["editar","cambiar datos","agregar dato","recompensa","whatsapp","edit"],
+   q: ["Editar mis datos", "Edit my details"],
+   a: ["Toca «Editar mis datos» para cambiar tus datos, agregar una recompensa o más datos con «+ Agregar otro dato».", "Tap «Edit my details» to change your details, add a reward or more info with «+ Add another detail»."] },
+ { c: "item", k: ["mascota","perro","gato","pet","dog","cat"],
+   q: ["Usarlo para mi mascota", "Use it for my pet"],
+   a: ["Puedes usar este mismo colgante para tu mascota y tus datos quedan guardados por si vuelves.", "You can use this same tag for your pet, and your details stay saved in case you switch back."],
+   act: [["Usar para mi mascota", "Use for my pet", () => itAskToPet()]] },
+ { c: "item", k: ["tutorial","video","como funciona","explicar"],
+   q: ["Ver el tutorial o el video", "Watch the tutorial or video"],
+   a: ["Te lo muestro de nuevo 🐾.", "I'll show you again 🐾."],
+   act: [["Ver tutorial", "Watch tutorial", () => itemTour(true)], ["Ver video", "Watch video", () => openItemVideo()]] },
+ // ---- Los dos ----
+ { c: "all", k: ["no lee","no funciona","no abre","no detecta","nfc","celular no","iphone","android","no reconoce","qr","doesn't work","not working"],
+   q: ["Mi celular no lee el colgante", "My phone doesn't read the tag"],
+   a: ["• iPhone XS o más nuevo: acerca la parte de arriba del celular.\n• iPhone 7 a X: abre el lector NFC desde el Centro de control.\n• Android: activa NFC en Ajustes y acerca el centro de la espalda.\n• Sin NFC: escanea el QR de atrás del colgante con la cámara.", "• iPhone XS or newer: hold the top of the phone near it.\n• iPhone 7 to X: open the NFC reader from Control Center.\n• Android: turn on NFC in Settings and hold the middle of the back near it.\n• No NFC: scan the QR on the back of the tag with your camera."] },
+ { c: "all", k: ["bateria","cargar","pila","carga","battery","charge"],
+   q: ["¿Necesita batería?", "Does it need a battery?"],
+   a: ["No 🐾. El colgante no usa batería ni hay que cargarlo: funciona con el chip NFC y tu celular.", "No 🐾. The tag has no battery and never needs charging: it works with the NFC chip and your phone."] },
+ { c: "all", k: ["mojar","agua","lluvia","bañar","water","wet"],
+   q: ["¿Se puede mojar?", "Can it get wet?"],
+   a: ["Aguanta el uso diario y alguna salpicadura. Evita dejarlo sumergido mucho rato, por ejemplo en baños largos.", "It handles daily use and splashes. Avoid leaving it underwater for long, for example during long baths."] },
+ { c: "all", k: ["precio","cuesta","comprar","valor","venden","price","buy","cost"],
+   q: ["¿Dónde consigo otro colgante?", "Where do I get another tag?"],
+   a: ["Para eso escríbele directo al equipo Comitag y te ayudamos. 🐾", "For that, write to the Comitag team directly and we'll help you. 🐾"], contact: true },
+ { c: "all", k: ["app","descargar","instalar","pantalla de inicio","icono","install","download","home screen"],
+   q: ["¿Tengo que descargar algo?", "Do I need to download anything?"],
+   a: ["No hay que descargar nada desde una tienda. Para tenerla a mano y recibir avisos, agrégala a la pantalla de inicio: iPhone: Compartir → «Agregar a inicio». Android: menú ⋮ → «Instalar app».", "There's nothing to download from a store. To keep it handy and get alerts, add it to your Home Screen: iPhone: Share → «Add to Home Screen». Android: ⋮ menu → «Install app»."] }
+];
+const RB_CHIPS = { pet: [0, 3, 6, 2, 11, 27], item: [18, 20, 19, 21, 23, 27] };
+const rbT = pair => pair[LANG === "en" ? 1 : 0];
+const rbNorm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9ñ ]+/g, " ").replace(/\s+/g, " ").trim();
+function rbCtx() { return $("app") && !$("app").classList.contains("hidden") ? "pet" : "item"; }
+function rbFind(text, ctx) {
+  const words = rbNorm(text).split(" ").filter(w => w.length > 1 && !["de","la","el","mi","me","un","una","como","que","a","en","lo","los","las","se","y","o","por","para","con","the","my","to","how","do","i","is","it","a"].includes(w));
+  let best = null, bs = 0;
+  RB.forEach((e, i) => {
+    if (e.c !== "all" && e.c !== ctx) return;
+    let s = 0;
+    e.k.forEach(k => { const kk = rbNorm(k); if (!kk) return;
+      const ok = kk.split(" ").every(w => { const st = w.length > 5 ? w.slice(0, w.length - 2) : w; return words.some(x => x.startsWith(st)); });
+      if (ok) s += kk.includes(" ") ? 2 : (kk.length > 5 ? 1.5 : 1); });
+    if (e.c === ctx) s += s ? 0.5 : 0;
+    if (s > bs) { bs = s; best = i; }
+  });
+  return bs >= 1 ? best : null;
+}
+function rbAdd(html, me) {
+  const log = $("rbLog"); if (!log) return null;
+  const d = document.createElement("div"); d.className = "rbMsg " + (me ? "rbMe" : "rbBot"); d.setAttribute("translate", "no");
+  d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+}
+function rbContactMsg(lead) {
+  const en = LANG === "en";
+  const d = rbAdd(esc(lead || (en ? "Hmm, I don't know that one 🐶. Write to the Comitag team in ☰ → «Contact and help» and they'll answer you." : "Uy, eso no lo sé 🐶. Escríbele al equipo Comitag en ☰ → «Contacto y ayuda» y te responden.")));
+  if (!d) return;
+  const a = document.createElement("div"); a.className = "rbActs";
+  const b = document.createElement("button"); b.className = "primary"; b.textContent = en ? "Go to Contact and help" : "Ir a Contacto y ayuda";
+  b.onclick = () => { closeModal(); setTimeout(openHelp, 60); };
+  a.appendChild(b); d.appendChild(a); rbScroll();
+}
+function rbScroll() { const l = $("rbLog"); if (l) l.scrollTop = l.scrollHeight; }
+function rbAnswer(i) {
+  const e = RB[i], en = LANG === "en";
+  const d = rbAdd(esc(rbT(e.a)));
+  if (!d) return;
+  if (e.contact) { rbContactMsg(en ? "Tap here to write to us:" : "Toca aquí para escribirnos:"); return; }
+  if (e.act && e.act.length) {
+    const a = document.createElement("div"); a.className = "rbActs";
+    e.act.forEach(([es_, en_, fn]) => { const b = document.createElement("button"); b.textContent = en ? en_ : es_; b.onclick = () => { closeModal(); setTimeout(fn, 60); }; a.appendChild(b); });
+    d.appendChild(a);
+  }
+  const f = document.createElement("div"); f.className = "rbFb";
+  f.innerHTML = `<span>${en ? "Did it help?" : "¿Te sirvió?"}</span><button>👍</button><button>👎</button>`;
+  const [y, n] = f.querySelectorAll("button");
+  y.onclick = () => { f.innerHTML = `<span>${en ? "Great! 🐾" : "¡Genial! 🐾"}</span>`; };
+  n.onclick = () => { f.remove(); rbContactMsg(en ? "Sorry 🐶. The Comitag team can help you better: write to them in «Contact and help»." : "Lo siento 🐶. El equipo Comitag te puede ayudar mejor: escríbeles en «Contacto y ayuda»."); };
+  d.appendChild(f); rbScroll();
+}
+function rbAsk(text) {
+  const t = String(text || "").trim(); if (!t) return;
+  rbAdd(esc(t), true);
+  const n = rbNorm(t), en = LANG === "en";
+  setTimeout(() => {
+    if (/^(hola|holi|buenas|hello|hi|hey)\b/.test(n) && n.split(" ").length <= 3) { rbAdd(esc(en ? "Hi! 🐾 Ask me anything about Comitag." : "¡Hola! 🐾 Pregúntame lo que quieras sobre Comitag.")); return; }
+    if (/^(gracias|muchas gracias|thanks|thank you|ok|listo|vale)\b/.test(n) && n.split(" ").length <= 3) { rbAdd(esc(en ? "You're welcome! 🐶" : "¡De nada! 🐶")); return; }
+    if (/(contacto|humano|persona real|hablar con|equipo|soporte|reclamo|support|human)/.test(n)) { rbContactMsg(en ? "Sure! Write to the Comitag team here:" : "¡Claro! Escríbele al equipo Comitag aquí:"); return; }
+    const i = rbFind(t, rbCtx());
+    if (i === null) rbContactMsg(); else rbAnswer(i);
+  }, 280);
+}
+function openRulo() {
+  const ctx = rbCtx(), en = LANG === "en";
+  const chips = RB_CHIPS[ctx].map(i => `<button data-i="${i}">${esc(rbT(RB[i].q))}</button>`).join("");
+  openModal(`<div class="rbHead" translate="no"><img src="${RB_FACE}" alt=""><div><b style="font-size:17px">${en ? "Ask Rulo" : "Pregúntale a Rulo"}</b><div class="muted" style="font-size:12.5px">${en ? "Quick answers about Comitag" : "Respuestas rápidas sobre Comitag"}</div></div></div>
+    <div class="rbLog" id="rbLog"></div>
+    <div class="rbChips" id="rbChips" translate="no">${chips}</div>
+    <div class="rbIn"><input id="rbInput" maxlength="200" placeholder="${en ? "Type your question…" : "Escribe tu pregunta…"}" translate="no"><button class="primary" id="rbSend" aria-label="${en ? "Send" : "Enviar"}">➤</button></div>
+    <button class="link" style="margin-top:10px;width:100%" onclick="closeModal()">${en ? "Close" : "Cerrar"}</button>`);
+  rbAdd(esc(en ? "Hi! I'm Rulo 🐾 How can I help? Tap a question or type yours." : "¡Hola! Soy Rulo 🐾 ¿En qué te ayudo? Toca una pregunta o escribe la tuya."));
+  $("rbChips").querySelectorAll("button").forEach(b => b.onclick = () => { rbAdd(esc(b.textContent), true); setTimeout(() => rbAnswer(+b.dataset.i), 250); });
+  const send = () => { const v = $("rbInput").value; $("rbInput").value = ""; rbAsk(v); };
+  $("rbSend").onclick = send; $("rbInput").onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); send(); } };
+}
+// Botón flotante: solo en la pantalla de la mascota (con acceso) o en "mis cosas" del dueño
+(function rbFabInit() {
+  const b = document.createElement("button");
+  b.id = "rbFab"; b.className = "hidden"; b.setAttribute("aria-label", LANG === "en" ? "Ask Rulo" : "Pregúntale a Rulo");
+  b.innerHTML = `<img src="${RB_FACE}" alt=""><span translate="no">${LANG === "en" ? "Help?" : "¿Ayuda?"}</span>`;
+  b.onclick = openRulo;
+  document.body.appendChild(b);
+  let tipHidden = false;
+  setInterval(() => {
+    const petOn = $("app") && !$("app").classList.contains("hidden");
+    const itemOn = typeof itemOwn !== "undefined" && itemOwn && $("itemBox") && !$("itemBox").classList.contains("hidden") && document.querySelector(".itRows");
+    b.classList.toggle("hidden", !(petOn || itemOn) || !!$("tourBox") || ($("modal") && !$("modal").classList.contains("hidden")) || ($("menuSheet") && !$("menuSheet").classList.contains("hidden")));
+    if (!tipHidden && !b.classList.contains("hidden")) { tipHidden = true; setTimeout(() => { const s = b.querySelector("span"); if (s) s.style.display = "none"; }, 6000); }
+  }, 700);
+})();
+
 // ---- Tutorial del modo "mis cosas" (una vez por teléfono) y su video ----
 const IT_TOUR_KEY = "comitag_tutorial_cosas";
 function openItemVideo() { openVideo("/cosas.mp4", "/cosas.jpg", "Rulo te lo cuenta en 1 minuto."); }
