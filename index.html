@@ -886,10 +886,10 @@ button.itHero{padding:0!important;border:none!important;cursor:pointer}
 .itPrevWrap{pointer-events:none;transform:scale(.94);transform-origin:top center}
 .itPrevBar{text-align:center;font-size:12.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 /* ---- Asistente Rulo (respuestas predeterminadas) ---- */
-#rbFab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;width:58px;height:58px;border-radius:50%;padding:0;border:2px solid var(--card);background:#f3e6cf;box-shadow:0 6px 18px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;overflow:visible}
-#rbFab img{width:54px;height:54px;border-radius:50%;object-fit:cover}
-#rbFab span{position:absolute;right:50px;bottom:40px;background:var(--card);color:var(--text);font-size:12px;font-weight:600;padding:5px 9px;border-radius:12px;box-shadow:0 3px 10px rgba(0,0,0,.15);white-space:nowrap;pointer-events:none}
-#rbFab.hidden{display:none}
+.menuList .rbMenu{background:#f6ead3;border-radius:14px;margin-bottom:6px;color:#3a2a12}
+.menuList .rbMenu .mi img{width:30px;height:30px;border-radius:50%;object-fit:cover;display:block;margin:-4px 0 -4px -4px;border:1.5px solid #e2c98f;background:#fff}
+.menuList .rbMenu span{display:flex;flex-direction:column;line-height:1.25}
+.menuList .rbMenu small{font-size:12px;opacity:.75;font-weight:400}
 .rbHead{display:flex;align-items:center;gap:10px}
 .rbHead img{width:44px;height:44px;border-radius:50%;background:#f3e6cf;object-fit:cover;flex:none}
 .rbLog{height:48dvh;max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin:12px 0 8px;padding:2px}
@@ -1091,6 +1091,7 @@ button.itHero{padding:0!important;border:none!important;cursor:pointer}
         <span class="profTxt"><b id="profName"></b><small id="profRole"></small></span>
       </div>
       <div id="menuList" class="menuList" role="menu">
+        <button role="menuitem" class="rbMenu" onclick="menuDo(openRulo)" translate="no"><i class="mi"><img src="/rulo_face.png" alt=""></i><span><b id="rbMenuT">Pregúntale a Rulo</b><small id="rbMenuS">Resuelve tus dudas al tiro</small></span></button>
         <button role="menuitem" onclick="menuDo(openAuto)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-tap"/></svg></i><span>Registrar al acercar</span></button>
         <button role="menuitem" onclick="menuDo(openPetInfo)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-id"/></svg></i><span>Datos de la mascota</span></button>
         <button role="menuitem" onclick="menuDo(openInvite)"><i class="mi"><svg class="ic" aria-hidden="true"><use href="#i-fam"/></svg></i><span>Invitar a la familia</span></button>
@@ -5192,21 +5193,8 @@ function openRulo() {
   const send = () => { const v = $("rbInput").value; $("rbInput").value = ""; rbAsk(v); };
   $("rbSend").onclick = send; $("rbInput").onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); send(); } };
 }
-// Botón flotante: solo en la pantalla de la mascota (con acceso) o en "mis cosas" del dueño
-(function rbFabInit() {
-  const b = document.createElement("button");
-  b.id = "rbFab"; b.className = "hidden"; b.setAttribute("aria-label", LANG === "en" ? "Ask Rulo" : "Pregúntale a Rulo");
-  b.innerHTML = `<img src="${RB_FACE}" alt=""><span translate="no">${LANG === "en" ? "Help?" : "¿Ayuda?"}</span>`;
-  b.onclick = openRulo;
-  document.body.appendChild(b);
-  let tipHidden = false;
-  setInterval(() => {
-    const petOn = $("app") && !$("app").classList.contains("hidden");
-    const itemOn = typeof itemOwn !== "undefined" && itemOwn && $("itemBox") && !$("itemBox").classList.contains("hidden") && document.querySelector(".itRows");
-    b.classList.toggle("hidden", !(petOn || itemOn) || !!$("tourBox") || ($("modal") && !$("modal").classList.contains("hidden")) || ($("menuSheet") && !$("menuSheet").classList.contains("hidden")));
-    if (!tipHidden && !b.classList.contains("hidden")) { tipHidden = true; setTimeout(() => { const s = b.querySelector("span"); if (s) s.style.display = "none"; }, 6000); }
-  }, 700);
-})();
+// Rulo va primero en el menú ☰ (y en los enlaces de "mis cosas")
+if (LANG === "en") { const t = $("rbMenuT"), u = $("rbMenuS"); if (t) t.textContent = "Ask Rulo"; if (u) u.textContent = "Get quick answers"; }
 
 // ---- Tutorial del modo "mis cosas" (una vez por teléfono) y su video ----
 const IT_TOUR_KEY = "comitag_tutorial_cosas";
@@ -5260,6 +5248,7 @@ function renderItemOwner() {
       <button class="itBtn white" id="itToPet">${itIcon("paw")}<span>Usar este colgante para mi mascota</span></button>
     </div>
     <div class="itLinks">
+      <button class="link" onclick="openRulo()" translate="no">🐶 ${LANG === "en" ? "Ask Rulo" : "Pregúntale a Rulo"}</button>
       <button class="link" onclick="itemTour(true)">Ver tutorial</button>
       <button class="link" onclick="openItemVideo()">Video tutorial</button>
       <button class="link" id="itPinB">Cambiar PIN</button>
